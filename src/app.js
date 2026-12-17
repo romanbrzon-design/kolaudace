@@ -66,7 +66,7 @@ function start(id) {
     </header>
     <p class="intro">${esc(room.uvod)}</p>
     <div class="kod" id="kod">${room.vady.map((v, i) => `<span class="slot" data-i="${i}"><small>vada ${i + 1}</small><b>?</b></span>`).join('')}</div>
-    <div class="stage" id="stage">${SCENES[room.id]()}</div>
+    <div class="stage styl-${GAME.styl}" id="stage">${(SCENES[room.id + ({plan: 'plan', vykres: 'plan', csn: 'csn'}[GAME.styl] || '')] || SCENES[room.id])()}</div>
     <div class="tools">
       <button id="lupa">Lupa <small>−${PRAVIDLA.lupa}</small></button>
       <button id="ukaz">Ukazovátko <small>−${PRAVIDLA.ukazovatko}</small></button>

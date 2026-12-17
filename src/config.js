@@ -2,7 +2,9 @@
 const GAME = {
   nazev: 'Kolaudace',
   podtitul: 'Únikovka pro technický dozor investora',
-  verze: '0.1 prototyp'
+  verze: '0.2 prototyp',
+  // styl scén: 'csn' (výkres podle ČSN 01 3420), 'ilustrace' (barevná), 'plan' (tmavý plán), 'vykres' (zjednodušený výkres)
+  styl: 'csn'
 };
 
 /* Fáze stavby = místnosti. Odemčené jsou ty, které mají data v rooms/. */
