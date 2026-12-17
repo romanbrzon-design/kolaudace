@@ -14,10 +14,10 @@ const FAZE = [
   {id: 'm1', nazev: 'Základy a hydroizolace'},
   {id: 'm2', nazev: 'Zdivo'},
   {id: 'm3', nazev: 'Překlady a stropy'},
-  {id: 'm4', nazev: 'Krov a střecha'},
+  {id: 'm4', nazev: 'Krov, střecha a komín'},
   {id: 'm5', nazev: 'Okna a dveře'},
   {id: 'm6', nazev: 'Příčky, podlahy a schodiště'},
-  {id: 'm7', nazev: 'Instalace a komín'},
+  {id: 'm7', nazev: 'Koupelna a instalace'},
   {id: 'm8', nazev: 'Fasáda'},
   {id: 'finale', nazev: 'Kolaudace'}
 ];

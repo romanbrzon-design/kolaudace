@@ -43,5 +43,14 @@ const CSN = () => {
   const hydroL = (x, y, w) => area(x, y, w, 5, 'hydro', 0);
   // svislá vrstva: šrafa otočená o 90°, aby značka sledovala směr vrstvy
   const areaV = (x, y, w, h, f) => `<g transform="translate(${x + w} ${y}) rotate(90)">${area(0, 0, h, w, f)}</g>`;
-  return {K, P, TEN, OBR, VTL, CER, ln, F, RAL, barvy, pod, area, poly, txt, popis, vyska, kotaV, sw, hydroL, areaV};
+  // vodorovná délková kóta
+  const kotaH = (y, a, b, s, nad = true) => ln(a - 8, y, b + 8, y) + [a, b].map(x => ln(x, y - 12, x, y + 12) + ln(x - 5, y + 5, x + 5, y - 5, 1.8)).join('') + `<text x="${(a + b) / 2}" y="${nad ? y - 6 : y + 16}" class="csn kota" text-anchor="middle">${s}</text>`;
+  // popisové pole vpravo dole
+  const ramec = (faze, obsah, meritko) => `<g><rect x="800" y="560" width="370" height="130" fill="${P}" stroke="${K}" stroke-width="${OBR}"/>${ln(800, 596, 1170, 596)}${ln(800, 636, 1170, 636)}${ln(800, 663, 1170, 663)}${ln(1060, 636, 1060, 690)}${txt(812, 585, 'RD „Kolaudace“ · kontrola TDI', 'class="csn nad"')}${txt(812, 622, faze)}${txt(812, 655, obsah)}${txt(1070, 655, meritko)}${txt(812, 682, 'kóty v mm')}${txt(1070, 682, 'formát A4')}</g>`;
+  // legenda hmot vlevo dole: položky [značka, text]; značka 'hydro' kreslí čáru izolace, 'malta' šedou plochu
+  const legenda = (pol, x = 40, y = 575, w = 560) => { const rad = Math.ceil(pol.length / 2); let o = `<rect x="${x}" y="${y}" width="${w}" height="${36 + rad * 28}" fill="${P}" stroke="${K}" stroke-width="1.2"/>${txt(x + 16, y + 24, 'legenda hmot (ČSN 01 3406)', 'class="csn nad"')}`;
+    pol.forEach(([f, t], i) => { const sx = x + 16 + (i < rad ? 0 : 290), sy = y + 36 + (i % rad) * 28;
+      o += f === 'hydro' ? `${area(sx, sy + 8, 46, 5, 'hydro', 0)}${txt(sx + 56, sy + 16, t)}` : f === 'malta' ? `<rect x="${sx}" y="${sy}" width="46" height="22" fill="#9a9a94" stroke="${K}" stroke-width="${TEN}"/>${txt(sx + 56, sy + 16, t)}` : sw(sx, sy, f, t); });
+    return o; };
+  return {K, P, TEN, OBR, VTL, CER, ln, F, RAL, barvy, pod, area, poly, txt, popis, vyska, kotaV, sw, hydroL, areaV, kotaH, ramec, legenda, rnd};
 };
