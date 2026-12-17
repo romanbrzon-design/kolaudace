@@ -153,3 +153,18 @@ input:focus { outline: 2px solid var(--line); outline-offset: 1px; }
   .slot { min-width: 54px; padding: 3px 6px; }
   .score { grid-template-columns: 1fr; }
 }
+
+/* bonus: fotky z dozoru */
+.bonus-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 14px 0 4px; padding: 14px 16px; border: 1px dashed var(--amber, #f0a020); border-radius: var(--r); background: var(--bg2); font-weight: 700; text-align: left; }
+.bonus-btn small { font-family: var(--mono); color: var(--mute); font-weight: 400; }
+.galerie h2 { font-size: 15px; margin: 18px 0 8px; color: var(--mute); text-transform: uppercase; letter-spacing: 1px; }
+.fotky { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.foto { position: relative; padding: 0; aspect-ratio: 1; overflow: hidden; border: 2px solid var(--dim); border-radius: 10px; background: #000; cursor: pointer; }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto span { position: absolute; right: 6px; top: 6px; min-width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; background: rgba(4,10,22,.8); color: #fff; font-weight: 700; }
+.foto.ok { border-color: #3fb950; } .foto.ok span { background: #3fb950; }
+.foto.bad { border-color: #e5534b; } .foto.bad span { background: #e5534b; }
+.bonus-card { max-height: calc(100vh - 32px); overflow: auto; }
+.bonus-img { display: block; width: 100%; max-height: 46vh; object-fit: contain; background: #000; border-radius: 8px; margin: 8px 0 12px; }
+button.zavrit, button.druhe { margin-top: 10px; width: 100%; background: transparent; border: 1px solid var(--dim); }
+.galerie > .primary { margin-top: 18px; width: 100%; }

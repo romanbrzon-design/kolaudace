@@ -50,35 +50,31 @@ SCENES.m1csn = () => {
   <rect width="1200" height="720" fill="${P}"/>
 
   <!-- terén (rostlá zemina): značka jen u obrysu výkopu, pod pasem a pod štěrkopískem -->
-  ${poly([[0, 262], [110, 262], [240, 360], [502, 360], [502, 350], [1200, 350], [1200, 372], [524, 372], [524, 382], [232, 382], [102, 284], [0, 284]], 'teren', 0)}
+  ${poly([[0, 262], [110, 262], [240, 360], [502, 360], [502, 350], [1200, 304], [1200, 326], [524, 326], [524, 382], [232, 382], [102, 284], [0, 284]], 'teren', 0)}
   <!-- zásyp výkopu -->
-  ${poly([[110, 262], [347, 262], [347, 360], [240, 360]], 'zasyp', 0)}
-  <!-- zhutněný štěrkopísek pod podlahou: dno nad základovou spárou (vada 4: jedna vrstva 430 mm) -->
-  ${area(502, 264, 698, 86, 'kamenivo', OBR)}
+  ${poly([[110, 262], [372, 262], [372, 360], [240, 360]], 'zasyp', 0)}
+  <!-- zhutněný štěrkopísek tl. 200 mm pod podlahou, dno nad základovou spárou -->
+  ${area(502, 264, 698, 40, 'kamenivo', OBR)}
   <!-- základový pas z prostého betonu -->
   ${area(372, 264, 130, 96, 'beton')}
   <!-- podkladní beton přes pas -->
   ${area(372, 234, 828, 30, 'beton')}
   <!-- vodorovná hydroizolace na podkladním betonu, souvislá i pod zdivem -->
   ${hydroL(372, 229, 828)}
-  <!-- podlaha: tepelná izolace, roznášecí beton, dřevo -->
-  ${area(460, 200, 740, 29, 'vata', OBR)}
-  ${area(460, 176, 740, 24, 'beton', OBR)}
-  ${area(460, 170, 740, 6, 'drevo', OBR)}
+  <!-- podlaha: tepelná izolace jen 50 mm (vada 4), roznášecí beton, dřevo -->
+  ${area(460, 219, 740, 10, 'vata', OBR)}
+  ${area(460, 195, 740, 24, 'beton', OBR)}
+  ${area(460, 189, 740, 6, 'drevo', OBR)}
   <!-- zdivo s lomovou čarou -->
   ${area(372, 40, 88, 189, 'zdivo')}
   <rect x="367" y="22" width="98" height="20" fill="${P}"/>
   <path d="M360 40h34l5 -9l8 18l5 -9h52" fill="none" stroke="${K}" stroke-width="${TEN}"/>
-  <!-- svislá hydroizolace vytažená na stěnu, končí jen 180 mm nad terénem (vada 2) -->
-  <svg x="367" y="226" width="5" height="8" overflow="visible"><rect x="0" y="0" width="5" height="8" fill="${K}"/></svg>
-  <g transform="translate(367 226) rotate(-90)">${hydroL(0, 0, 36)}</g>
-  <!-- tepelná izolace XPS (perimetr) na pasu, podkladním betonu a soklu -->
-  ${areaV(347, 172, 20, 57, 'vata')}${areaV(347, 229, 25, 131, 'vata')}
+  <!-- hydroizolace končí ve vodorovné spáře jen 165 mm nad terénem, není vytažená (vada 1); chybí tepelná izolace soklu a základu (vada 2) -->
 
   <!-- obrys výkopu a upravený terén -->
-  <path d="M0 262H110L240 360H502V350H1200" fill="none" stroke="${K}" stroke-width="${VTL}"/>
-  ${ln(0, 262, 347, 262, VTL)}
-  ${ln(372, 40, 372, 172, VTL)}${ln(460, 40, 460, 170, VTL)}${ln(460, 170, 1200, 170, VTL)}
+  <path d="M0 262H110L240 360H502V304H1200" fill="none" stroke="${K}" stroke-width="${VTL}"/>
+  ${ln(0, 262, 372, 262, VTL)}
+  ${ln(372, 40, 372, 262, VTL)}${ln(460, 40, 460, 189, VTL)}${ln(460, 189, 1200, 189, VTL)}
   ${txt(120, 256, 'upravený terén')}
 
   <!-- nezámrzná hloubka -->
@@ -86,21 +82,20 @@ SCENES.m1csn = () => {
   ${txt(16, 494, 'nezámrzná hloubka – lokalita Vysočina, jílovitá zemina')}
 
   <!-- výškové kóty a délková kóta hloubky založení -->
-  ${vyska(1120, 170, '0,000', true)}
-  ${vyska(40, 262, '−0,460')}
-  ${vyska(560, 360, '−0,950')}
+  ${vyska(1120, 189, '0,000', true)}
+  ${vyska(40, 262, '−0,365')}
+  ${vyska(560, 360, '−0,855')}
   ${kotaV(300, 262, 360, '490')}
 
   <!-- popisy -->
   ${popis(330, 80, 'keramické zdivo tl. 440 mm', 410, 120, true)}
-  ${popis(330, 150, 'konec svislé hydroizolace', 368, 192, true)}
-  ${popis(330, 214, 'XPS tl. 100 mm', 357, 280, true)}
+  ${popis(330, 190, 'konec hydroizolace', 372, 231, true)}
   ${popis(60, 318, 'zásyp výkopu', 170, 300)}
-  ${popis(560, 62, 'dřevěná podlaha, roznášecí beton tl. 120 mm', 600, 182)}
-  ${popis(620, 92, 'tepelná izolace podlahy EPS tl. 150 mm', 680, 214)}
-  ${popis(680, 122, 'hydroizolace: asfaltový pás typu R', 760, 231)}
+  ${popis(560, 62, 'dřevěná podlaha, roznášecí beton tl. 120 mm', 600, 207)}
+  ${popis(620, 92, 'tepelná izolace podlahy EPS tl. 50 mm', 680, 224)}
+  ${popis(680, 122, 'hydroizolace: oxidovaný asfaltový pás', 760, 231)}
   ${popis(740, 152, 'podkladní beton tl. 150 mm', 840, 250)}
-  ${popis(1190, 318, 'štěrkopísek zhutněný v jedné vrstvě 430 mm', 1000, 300, true)}
+  ${popis(1190, 350, 'zhutněný štěrkopísek tl. 200 mm', 1000, 290, true)}
   ${popis(600, 430, 'základový pas, prostý beton', 440, 320)}
   ${txt(860, 40, 'obytná místnost', 'class="csn nad" text-anchor="middle"')}
   ${txt(40, 40, 'exteriér', 'class="csn nad"')}

@@ -37,6 +37,7 @@ function domu() {
         </li>`;
       }).join('')}
     </ol>
+    <button class="bonus-btn" id="bonus">📷 Fotky z dozoru <small>bonus · ${Object.keys(data.bonus || {}).length} / ${BONUS.length}</small></button>
     <section class="pravidla">
       <h2>Jak se hraje</h2>
       <ol>
@@ -50,6 +51,54 @@ function domu() {
   </main>`;
   $('#nick').addEventListener('input', e => { data.prezdivka = e.target.value.trim(); Ulozeni.uloz(data); });
   app.querySelectorAll('.faze.open').forEach(li => li.addEventListener('click', () => start(li.dataset.id)));
+  $('#bonus').onclick = () => galerie();
+}
+
+/* ---------- bonus: fotky z dozoru ---------- */
+function galerie(jenFaze) {
+  clearInterval(tik); S = null;
+  data.bonus = data.bonus || {};
+  const skupiny = [...FAZE.filter(f => f.id !== 'finale'), {id: 'bozp', nazev: 'BOZP na stavbě'}]
+    .filter(f => !jenFaze || f.id === jenFaze)
+    .map(f => ({f, fotky: BONUS.filter(b => b.faze === f.id)})).filter(g => g.fotky.length);
+  const body = Object.values(data.bonus).filter(Boolean).length * BONUS_BODY;
+  app.innerHTML = `<main class="home galerie">
+    <header class="hud" style="grid-template-columns:auto 1fr auto"><button class="ghost" id="zpet" aria-label="Zpět na mapu">←</button>
+      <div class="title"><small>bonus</small><b>Fotky z dozoru</b></div><div class="stat"><small>body</small><b>${body}</b></div></header>
+    <p class="story">Skutečné fotky ze staveb. Najděte, co je na nich špatně. Za správnou odpověď na první pokus +${BONUS_BODY} body.</p>
+    ${skupiny.map(g => `<section><h2>${esc(g.f.nazev)}</h2><div class="fotky">${g.fotky.map(b => {
+      const st = b.id in data.bonus ? (data.bonus[b.id] ? 'ok' : 'bad') : '';
+      return `<button class="foto ${st}" data-id="${b.id}"><img src="img/bonus/${b.id}.jpg" alt="" loading="lazy"><span>${st === 'ok' ? '✓' : st === 'bad' ? '✗' : '?'}</span></button>`; }).join('')}</div></section>`).join('')}
+    ${jenFaze ? '<button class="primary" id="vse">Všechny fotky z dozoru</button>' : ''}
+    <div id="modal" class="modal" hidden></div>
+  </main>`;
+  $('#zpet').onclick = domu;
+  if (jenFaze) $('#vse').onclick = () => galerie();
+  app.querySelectorAll('.foto').forEach(el => el.onclick = () => bonusOtazka(BONUS.find(b => b.id === el.dataset.id), jenFaze));
+}
+
+function bonusOtazka(b, jenFaze) {
+  const m = $('#modal'); m.hidden = false;
+  m.innerHTML = `<div class="card bonus-card">
+    <div class="tag">Fotka z dozoru</div>
+    <img class="bonus-img" src="img/bonus/${b.id}.jpg" alt="">
+    <h3>${esc(b.q)}</h3>
+    <div class="opts">${Q.michej(b.c).map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <button class="zavrit" id="zavrit">Zavřít</button>
+  </div>`;
+  $('#zavrit').onclick = () => { m.hidden = true; };
+  m.querySelectorAll('.opt').forEach(o => o.onclick = () => {
+    const ok = Q.spravne(b, o.dataset.v);
+    if (!(b.id in data.bonus)) { data.bonus[b.id] = ok; Ulozeni.uloz(data); }
+    m.innerHTML = `<div class="card bonus-card ${ok ? 'ok' : 'bad'}">
+      <div class="tag">${ok ? 'Správně' : 'Špatně'}</div>
+      <img class="bonus-img" src="img/bonus/${b.id}.jpg" alt="">
+      <p class="expl">${b.x}</p>
+      ${!ok ? `<p class="spravna">Správná odpověď: <b>${esc(b.c[0])}</b></p>` : ''}
+      <button class="primary" id="dal">Další fotka</button>
+    </div>`;
+    $('#dal').onclick = () => galerie(jenFaze);
+  });
 }
 
 /* ---------- místnost ---------- */
@@ -271,9 +320,11 @@ function hotovo() {
     <h4>Žebříček na tomto zařízení</h4>
     <ol class="zeb">${radky.map(r => `<li><span>${esc(r.kdo)}</span><b>${r.skore}</b><small>${cas(r.cas)}</small></li>`).join('')}</ol>
     <p class="pozn">Žebříček skupiny (přes server) přijde v další verzi.</p>
-    <button class="primary" id="mapa">Zpět na mapu stavby</button>
+    ${BONUS.some(b => b.faze === S.room.id) ? '<button class="primary" id="bonusf">📷 Bonus: fotky z dozoru této fáze</button>' : ''}
+    <button class="${BONUS.some(b => b.faze === S.room.id) ? 'druhe' : 'primary'}" id="mapa">Zpět na mapu stavby</button>
   </div>`;
   $('#mapa').onclick = domu;
+  const bf = $('#bonusf'); if (bf) { const id = S.room.id; bf.onclick = () => galerie(id); }
 }
 
 domu();
