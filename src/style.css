@@ -63,6 +63,14 @@ input:focus { outline: 2px solid var(--line); outline-offset: 1px; }
 .nalez { margin-left: auto; font-family: var(--mono); color: var(--mute); }
 
 /* SVG scéna */
+.stage.styl-vykres { --bg: #fbfaf6; --bg2: #f1eee5; --grid: #ece8dc; --line: #1d2633; --dim: #55606e; --ink: #1d2633; --mute: #3c4652; --amber: #c0392b; --soil: #8a7a63; --frost: #2b6cb0; --water: #2b6cb0; }
+.stage.styl-ilustrace { border-color: #2c3e5c; }
+.scene2 .s2 { font-family: var(--sans); font-size: 13.5px; fill: #20252e; }
+.scene2 .s2.big { font-weight: 700; letter-spacing: .5px; font-size: 14.5px; }
+.scene2 .s2.kota { font-weight: 800; font-size: 15px; }
+.scene2 .s2.sv { fill: #fff; font-weight: 600; paint-order: stroke; stroke: #3b5b7a; stroke-width: 3px; }
+.scene2 .s2.dim { fill: #6b7280; }
+.scene2 .mark text { fill: #1b1205; }
 .scene .lbl { font-family: var(--mono); font-size: 13px; fill: var(--mute); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
 .scene .lbl.big { font-size: 14px; fill: var(--ink); letter-spacing: 1px; }
 .scene .lbl.kota { font-size: 17px; font-weight: 700; }
