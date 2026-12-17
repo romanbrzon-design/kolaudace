@@ -1,8 +1,11 @@
-/* Scéna místnosti 1 ve výkresovém zobrazení (ČSN 01 3420): bílý papír, černé čáry, grafické značky materiálů.
+/* Scéna místnosti 1 ve výkresovém zobrazení podle ČSN 01 3420: čáry tenká : tlustá : velmi tlustá = 1 : 2 : 4 (čl. 3.3),
+   kolmé písmo velké abecedy (3.4.2), délkové kóty v mm s hraničními úsečkami 45° (3.5.1), výškové kóty v m na tři desetinná místa
+   nad praporkem kótovací značky (3.5.3 d), obrys výkopu velmi tlustou čarou (6.2.5), sklon za značkou trojúhelníku (3.5.2 d).
+   Grafické značky materiálů (ČSN 01 3406)
    Šrafy převzaté z úloh „detail s chybami“ v Chytrolíncích (part_vsimg.js). viewBox 1200 × 720, 200 px = 1 m. */
 SCENES.m1csn = () => {
   const K = '#111', P = '#fffefb';
-  const OBR = 2.6, TEN = 1.1;               // čára obrysu řezu a tenká čára (šrafy, kóty, odkazy)
+  const TEN = .9, OBR = 1.8, VTL = 3.6;      // tenká (šrafy, kóty, odkazy) : tlustá (obrysy a rozhraní v řezu) : velmi tlustá (výkop, styk se vzduchem)
   const CER = '13 3.5 2 3.5';               // čerchovaná čára prostého betonu
   const rnd = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const ln = (x1, y1, x2, y2, w = TEN, o = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${K}" stroke-width="${w}" ${o}/>`;
@@ -24,12 +27,13 @@ SCENES.m1csn = () => {
   let clipN = 0;
   const poly = (pts, f, obrys = OBR) => { const id = `csnc${clipN++}`, d = `M${pts.map(p => p.join(' ')).join('L')}Z`, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
     return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${P}"/><g transform="translate(${x0} ${y0})">${F[f](w, h)}</g></g>${obrys ? `<path d="${d}" fill="none" stroke="${K}" stroke-width="${obrys}" stroke-linejoin="miter"/>` : ''}`; };
-  const txt = (x, y, s, o = '') => `<text x="${x}" y="${y}" class="csn" ${o}>${s}</text>`;
+  const txt = (x, y, s, o = '') => `<text x="${x}" y="${y}" class="csn" ${o}>${s.toLocaleUpperCase('cs').replace(/ MM\b/g, ' mm').replace(/ TL\. /g, ' TL. ')}</text>`;
   // popis s odkazovou čarou: text nad vodorovnou poličkou, tečka na materiálu
-  const popis = (tx, ty, s, bx, by, doleva = false) => { const w = s.length * 7.2 + 8, x1 = doleva ? tx - w : tx;
+  const popis = (tx, ty, s, bx, by, doleva = false) => { const w = s.length * 8.4 + 10, x1 = doleva ? tx - w : tx;
     return `${ln(bx, by, doleva ? tx : tx, ty)}${ln(x1, ty, x1 + w, ty)}<circle cx="${bx}" cy="${by}" r="2.8" fill="${K}"/>${txt(x1 + 4, ty - 5, s)}`; };
   // výšková kóta: trojúhelník na úrovni + hodnota
-  const vyska = (x, y, s, vlevo = false) => `<path d="M${x} ${y}l-7 -11h14z" fill="${P}" stroke="${K}" stroke-width="1.2"/>${ln(x - 7, y - 11, vlevo ? x - 70 : x + 70, y - 11)}${txt(vlevo ? x - 68 : x + 10, y - 15, s, vlevo ? '' : '')}`;
+  const vyska = (x, y, s, vlevo = false) => { const w = s.length * 8.6 + 12, x2 = vlevo ? x - w : x + w;
+    return `<path d="M${x - 7} ${y - 7}L${x} ${y}L${x + 7} ${y - 7}" fill="none" stroke="${K}" stroke-width="${TEN}"/>${ln(x, y, x, y - 30)}${ln(x, y - 30, x2, y - 30)}${txt(vlevo ? x2 + 4 : x + 5, y - 35, s, 'class="csn kota"')}`; };
   // délková kóta se šikmými značkami
   const kotaV = (x, a, b, s) => ln(x, a - 8, x, b + 8) + [a, b].map(y => ln(x - 12, y, x + 12, y) + ln(x - 5, y + 5, x + 5, y - 5, 1.8)).join('') + `<text x="${x - 6}" y="${(a + b) / 2}" class="csn kota" transform="rotate(-90 ${x - 6} ${(a + b) / 2})" text-anchor="middle">${s}</text>`;
   const kameny = [[240, 300, 16, 10, 20], [285, 322, 20, 13, -15], [318, 300, 14, 9, 30], [322, 345, 17, 11, 10], [262, 340, 13, 9, -30], [205, 330, 12, 8, 15], [300, 275, 11, 7, -10], [228, 282, 10, 7, 25]]
@@ -40,7 +44,7 @@ SCENES.m1csn = () => {
 
   <!-- rostlá zemina: značka podél obrysu výkopu a pod základy -->
   ${poly([[0, 262], [80, 262], [230, 380], [340, 380], [340, 360], [540, 360], [540, 380], [1200, 380], [1200, 408], [218, 408], [70, 290], [0, 290]], 'zemina', 0)}
-  <path d="M0 262H80L230 380H340V360M540 360V380H1200" fill="none" stroke="${K}" stroke-width="${OBR}"/>
+  <path d="M0 262H80L230 380H340V360M540 360V380H1200" fill="none" stroke="${K}" stroke-width="${VTL}"/>
 
   <!-- zásyp výkopu s kameny (vada 4) -->
   ${poly([[80, 262], [387, 262], [387, 277], [340, 277], [340, 350], [262, 350], [262, 380], [230, 380]], 'zasyp', 0)}
@@ -71,42 +75,45 @@ SCENES.m1csn = () => {
   ${area(388, 275, 90, 5, 'hydro', 1.2)}
 
   <!-- upravený terén -->
-  ${ln(0, 262, 387, 262, OBR)}
+  ${ln(0, 262, 387, 262, VTL)}
+  <!-- styk se vzduchem: velmi tlustá čára -->
+  ${ln(390, 42, 390, 262, VTL)}${ln(478, 42, 478, 170, VTL)}${ln(478, 170, 1200, 170, VTL)}
+  ${txt(120, 256, 'upravený terén')}
 
   <!-- nezámrzná hloubka -->
-  ${ln(0, 440, 760, 440, TEN, 'stroke-dasharray="24 5 3 5"')}
+  ${ln(0, 440, 760, 440, TEN, 'stroke-dasharray="24 4 2 4 2 4"')}
   ${txt(16, 432, 'nezámrzná hloubka – lokalita Vysočina, jílovitá zemina')}
 
   <!-- výškové kóty -->
-  ${vyska(1110, 170, '±0,000 = podlaha 1.NP', true)}
-  ${vyska(40, 262, '−0,460 upravený terén')}
-  ${vyska(660, 360, '−0,950 základová spára')}
+  ${vyska(1120, 170, '0,000', true)}
+  ${vyska(40, 262, '−0,460')}
+  ${vyska(660, 360, '−0,950')}
   ${kotaV(590, 262, 360, '490')}
   ${ln(560, 262, 602, 262, TEN)}${ln(545, 360, 602, 360, TEN)}
 
   <!-- popisy -->
   ${popis(520, 70, 'keramické zdivo tl. 440 mm', 440, 120)}
-  ${popis(700, 140, 'dřevěná podlaha, roznášecí beton, tepelná izolace', 760, 190)}
+  ${popis(600, 140, 'dřevěná podlaha, roznášecí beton, tepelná izolace', 700, 200)}
   ${popis(880, 300, 'podkladní beton, asfaltové pásy typu S', 860, 252)}
   ${popis(1180, 356, 'zhutněný štěrkopísek', 1080, 330, true)}
   ${popis(700, 418, 'základový pas, prostý beton', 500, 340)}
   ${popis(250, 196, 'konec svislé hydroizolace', 387, 262, true)}
   ${popis(60, 490, 'drenáž DN 100 v obsypu', 300, 372)}
-  ${popis(200, 228, 'zásyp výkopu', 150, 300, true)}
+  ${popis(30, 345, 'zásyp výkopu', 170, 300)}
   ${txt(840, 100, 'OBYTNÁ MÍSTNOST', 'class="csn nad" text-anchor="middle"')}
   ${txt(40, 120, 'EXTERIÉR', 'class="csn nad"')}
 
   <!-- pohled A: podélný řez drenáží (vada 5) -->
   <rect x="40" y="540" width="520" height="150" fill="${P}" stroke="${K}" stroke-width="1.2"/>
-  ${txt(56, 566, 'POHLED A – podélný řez drenáží', 'class="csn nad"')}
+  ${txt(56, 566, 'řez B–B drenáží (1:20)', 'class="csn nad"')}
   ${area(70, 614, 410, 40, 'sterk', 0)}
   <rect x="70" y="626" width="410" height="16" fill="${P}" stroke="${K}" stroke-width="${OBR}"/>
   ${ln(60, 634, 492, 634, .9, 'stroke-dasharray="24 5 3 5"')}
   ${area(480, 590, 50, 86, 'beton')}
   <rect x="490" y="600" width="30" height="76" fill="${P}" stroke="${K}" stroke-width="1.4"/>
   ${txt(505, 584, 'šachtice', 'text-anchor="middle"')}
-  <path d="M190 606h170" stroke="${K}" stroke-width="1.2"/><path d="M360 606l-10 -4v8z" fill="${K}"/>
-  ${txt(275, 600, 'sklon 0,0 %', 'class="csn kota" text-anchor="middle"')}
+  <path d="M222 604h26v-8z" fill="none" stroke="${K}" stroke-width="${TEN}"/>
+  ${txt(254, 604, '0,0 %', 'class="csn kota"')}
   ${txt(72, 678, 'roh domu')}
 
   <!-- popisové pole -->
@@ -115,7 +122,7 @@ SCENES.m1csn = () => {
     ${ln(800, 596, 1170, 596)}${ln(800, 636, 1170, 636)}${ln(800, 663, 1170, 663)}${ln(1060, 636, 1060, 690)}
     ${txt(812, 585, 'RD „Kolaudace“ · kontrola TDI', 'class="csn nad"')}
     ${txt(812, 622, 'Fáze 1: Základy a hydroizolace')}
-    ${txt(812, 655, 'Řez 1–1')}${txt(1070, 655, 'M 1:20')}
+    ${txt(812, 655, 'Řez A–A')}${txt(1070, 655, 'M 1:20')}
     ${txt(812, 682, 'kóty v mm, výšky v m')}${txt(1070, 682, 'formát A4')}
   </g>
 </svg>`;
