@@ -124,6 +124,11 @@ input:focus { outline: 2px solid var(--line); outline-offset: 1px; }
 .kodform input { width: 52px; height: 60px; text-align: center; font: 700 28px var(--mono); }
 .kodform .sign { margin-left: auto; }
 .err { color: var(--red); }
+.ziskane { list-style: none; padding: 0; margin: 10px 0 4px; display: grid; gap: 6px; }
+.ziskane li { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 10px; border: 1px solid var(--dim); border-radius: 10px; padding: 6px 12px; }
+.ziskane small { font-family: var(--mono); color: var(--mute); font-size: 11px; text-transform: uppercase; }
+.ziskane span { color: var(--ink); font-size: 14px; }
+.ziskane b { font: 700 22px var(--mono); color: var(--amber); }
 .denik { border-color: var(--amber); }
 .razitko { position: absolute; right: 18px; top: 52px; transform: rotate(-12deg); border: 3px solid var(--green); color: var(--green); font: 800 20px var(--mono); letter-spacing: 3px; padding: 4px 10px; border-radius: 6px; animation: stamp .4s ease-out; }
 @keyframes stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } }
