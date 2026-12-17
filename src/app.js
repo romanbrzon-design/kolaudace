@@ -30,28 +30,33 @@ function domu() {
       ${FAZE.map((f, i) => {
         const room = ROOMS.find(r => r.id === f.id);
         const v = data.vysledky[f.id];
-        return `<li class="faze ${room ? 'open' : 'lock'} ${f.id === 'finale' ? 'fin' : ''}" data-id="${f.id}">
+        const otevreno = room || f.id === 'finale';
+        return `<li class="faze ${otevreno ? 'open' : 'lock'} ${f.id === 'finale' ? 'fin' : ''}" data-id="${f.id}">
           <span class="num">${f.id === 'finale' ? '★' : i + 1}</span>
           <span class="nm">${esc(f.nazev)}</span>
-          <span class="st">${v ? `${v.skore} b · ${cas(v.cas)}` : room ? 'vstoupit' : 'připravujeme'}</span>
+          <span class="st">${v ? `${v.skore} b · ${cas(v.cas)}` : otevreno ? (f.id === 'finale' ? '15 otázek' : 'vstoupit') : 'připravujeme'}</span>
         </li>`;
       }).join('')}
     </ol>
+    <button class="bonus-btn" id="trenink">📚 Trénink otázek z Chytrolínců <small>${Object.keys(data.banka || {}).length} / ${BANKA.length}</small></button>
     <button class="bonus-btn" id="bonus">📷 Fotky z dozoru <small>bonus · ${Object.keys(data.bonus || {}).length} / ${BONUS.length}</small></button>
     <section class="pravidla">
       <h2>Jak se hraje</h2>
       <ol>
         <li>Klikněte na místo, kde vidíte vadu. Klik vedle je planá reklamace: −${PRAVIDLA.minuti} bod.</li>
         <li>Nalezená vada otevře otázku. Za správnou odpověď dostanete číslici kódu.</li>
+        <li>Po nalezení všech vad přijde kontrolní den: investor položí 3 otázky z Chytrolínců, každá správná odpověď +1 bod.</li>
         <li>Číslice zapište do stavebního deníku v pořadí vad 1 až 5 a podepište převzetí.</li>
+        <li>Finále Kolaudace: 15 otázek ze všech fází, kolaudační souhlas dostanete za 11 správných.</li>
         <li>Nápověda stojí body: lupa ${PRAVIDLA.lupa}, ukazovátko ${PRAVIDLA.ukazovatko}.</li>
       </ol>
     </section>
     <footer class="foot">${esc(GAME.nazev)} · ${esc(GAME.verze)} · otázky z přednášek Pozemního stavitelství</footer>
   </main>`;
   $('#nick').addEventListener('input', e => { data.prezdivka = e.target.value.trim(); Ulozeni.uloz(data); });
-  app.querySelectorAll('.faze.open').forEach(li => li.addEventListener('click', () => start(li.dataset.id)));
+  app.querySelectorAll('.faze.open').forEach(li => li.addEventListener('click', () => li.dataset.id === 'finale' ? kolaudace() : start(li.dataset.id)));
   $('#bonus').onclick = () => galerie();
+  $('#trenink').onclick = () => trenink();
 }
 
 /* ---------- bonus: fotky z dozoru ---------- */
@@ -265,9 +270,141 @@ function vyhodnot(q, odp) {
       m.hidden = true; S.aktivni = null;
       const n = Object.keys(S.found).length;
       $('#nalez').textContent = `Nalezeno ${n} / ${S.room.vady.length}`;
-      if (n === S.room.vady.length) denik();
+      if (n === S.room.vady.length) kontrolniDen();
     } else { S.aktivni.pokus++; ukazOtazku(); }
   };
+}
+
+
+/* ---------- otázky z banky Chytrolínců (src/banka.js) ---------- */
+const POZNAMKA = '<p class="src">Otázka %K z Chytrolínců</p>';
+const obrazek = q => q.img ? `<img class="bonus-img" src="${q.img}" alt="">` : q.svg && BANKA_SVG[q.svg] ? `<div class="banka-svg">${BANKA_SVG[q.svg]}</div>` : '';
+function vstupHTML(q) {
+  const t = Q.typ(q);
+  if (t === 'c') return `<div class="opts">${Q.michej(q.c).map(o => `<button class="opt" data-v="${esc(o)}">${o}</button>`).join('')}</div>`;
+  if (t === 'm') return `<p class="pozn">${q.any ? 'Vyberte aspoň jednu správnou možnost.' : 'Vyberte všechny správné možnosti.'}</p><div class="opts multi">${Q.michej([...q.m, ...q.w]).map(o => `<label class="opt"><input type="checkbox" value="${esc(o)}"> ${o}</label>`).join('')}</div><button class="primary" id="odeslat">Odpovědět</button>`;
+  return `<form class="numform" id="numform"><input id="num" inputmode="decimal" autocomplete="off" placeholder="hodnota"><span class="unit">${q.u || ''}</span><button class="primary">Odpovědět</button></form>`;
+}
+function napoj(m, q, cb) {
+  const t = Q.typ(q);
+  if (t === 'c') m.querySelectorAll('.opt').forEach(b => b.onclick = () => cb(b.dataset.v));
+  if (t === 'm') $('#odeslat').onclick = () => cb([...m.querySelectorAll('input:checked')].map(x => x.value));
+  if (t === 'n') { $('#numform').onsubmit = e => { e.preventDefault(); cb($('#num').value); }; setTimeout(() => $('#num') && $('#num').focus(), 50); }
+}
+const zBanky = (f, n, krome = new Set()) => {
+  const pool = BANKA.filter(q => (!f || f.includes(q.f)) && !krome.has(q.k));
+  const neznam = Q.michej(pool.filter(q => !(data.banka || {})[q.k])), znam = Q.michej(pool.filter(q => (data.banka || {})[q.k]));
+  return [...neznam, ...znam].slice(0, n);
+};
+const zapamatuj = (q, ok) => { data.banka = data.banka || {}; if (ok) data.banka[q.k] = 1; Ulozeni.uloz(data); };
+
+// kontrolní den s investorem: po nalezení všech vad 3 otázky z banky dané fáze, správná odpověď +1 bod
+function kontrolniDen() {
+  const pouzite = new Set(S.room.vady.flatMap(v => v.otazky.map(o => o.k)));
+  const sada = zBanky([S.room.id], 3, pouzite);
+  if (!sada.length) return denik();
+  let i = 0, dobre = 0;
+  const m = $('#modal'); m.hidden = false;
+  const ukaz = () => {
+    const q = sada[i];
+    m.innerHTML = `<div class="card">
+      <div class="tag">Kontrolní den s investorem · otázka ${i + 1} / ${sada.length}</div>
+      <p class="pozn">Investor se ptá, než podepíšete zápis. Za správnou odpověď +1 bod.</p>
+      ${obrazek(q)}<h3>${q.q}</h3>${vstupHTML(q)}${POZNAMKA.replace('%K', esc(q.k))}</div>`;
+    napoj(m, q, odp => {
+      const ok = Q.spravne(q, odp); zapamatuj(q, ok);
+      if (ok) { dobre++; uber(-1); }
+      m.innerHTML = `<div class="card ${ok ? 'ok' : 'bad'}"><div class="tag">${ok ? 'Správně · +1 bod' : 'Špatně'}</div>
+        <p class="expl">${q.x || ''}</p>${!ok ? `<p class="spravna">Správná odpověď: <b>${Q.text(q)}</b></p>` : ''}
+        <button class="primary" id="dal">${i + 1 < sada.length ? 'Další otázka' : 'K podpisu zápisu'}</button></div>`;
+      $('#dal').onclick = () => { i++; if (i < sada.length) ukaz(); else denik(); };
+    });
+  };
+  ukaz();
+}
+
+// obecná stránka kvízu: dalsi() vrací další otázku nebo null
+function kviz({titul, podtitul, dalsi, stav, poOdpovedi, konec, tlacitkoKonec = 'Ukončit'}) {
+  clearInterval(tik); S = null;
+  app.innerHTML = `<main class="home kviz">
+    <header class="hud" style="grid-template-columns:auto 1fr auto"><button class="ghost" id="zpet" aria-label="Zpět na mapu">←</button>
+      <div class="title"><small>${esc(podtitul)}</small><b>${esc(titul)}</b></div><div class="stat"><small>stav</small><b id="kstav"></b></div></header>
+    <div id="kbox"></div>
+  </main>`;
+  $('#zpet').onclick = domu;
+  const box = $('#kbox');
+  const ukaz = () => {
+    $('#kstav').textContent = stav();
+    const q = dalsi();
+    if (!q) return konec(box);
+    box.innerHTML = `<div class="card kcard"><div class="tag">${esc(tema(q))}</div>${obrazek(q)}<h3>${q.q}</h3>${vstupHTML(q)}${POZNAMKA.replace('%K', esc(q.k))}<button class="zavrit" id="kkonec">${tlacitkoKonec}</button></div>`;
+    $('#kkonec').onclick = () => konec(box, true);
+    napoj(box, q, odp => {
+      const ok = Q.spravne(q, odp); zapamatuj(q, ok); poOdpovedi(q, ok);
+      $('#kstav').textContent = stav();
+      box.innerHTML = `<div class="card kcard ${ok ? 'ok' : 'bad'}"><div class="tag">${ok ? 'Správně' : 'Špatně'}</div>${obrazek(q)}<h3>${q.q}</h3>
+        <p class="expl">${q.x || ''}</p>${!ok ? `<p class="spravna">Správná odpověď: <b>${Q.text(q)}</b></p>` : ''}
+        <button class="primary" id="dal">Další</button><button class="zavrit" id="kkonec">${tlacitkoKonec}</button></div>`;
+      $('#dal').onclick = ukaz; $('#kkonec').onclick = () => konec(box, true);
+      window.scrollTo(0, 0);
+    });
+    window.scrollTo(0, 0);
+  };
+  ukaz();
+}
+const NAZEV_FAZE = id => ({m7: 'Koupelna a instalace (TZB)', m8: 'Fasáda a tepelná technika'})[id] || (FAZE.find(f => f.id === id) || {}).nazev || id;
+const tema = q => q.f === 'finale' ? 'Předpisy, bezbariérovost, LCA a další' : NAZEV_FAZE(q.f);
+
+// trénink: výběr tématu (fáze), pak otázky dokola, nejdřív ty, které ještě neumíte
+function trenink() {
+  clearInterval(tik); S = null;
+  const sk = [...FAZE.filter(f => f.id !== 'finale').map(f => ({id: f.id, nazev: NAZEV_FAZE(f.id)})), {id: 'finale', nazev: 'Předpisy, bezbariérovost, LCA a další'}, {id: '*', nazev: 'Všechno dohromady'}];
+  const umi = data.banka || {};
+  app.innerHTML = `<main class="home galerie">
+    <header class="hud" style="grid-template-columns:auto 1fr auto"><button class="ghost" id="zpet" aria-label="Zpět na mapu">←</button>
+      <div class="title"><small>trénink</small><b>Otázky z Chytrolínců</b></div><div class="stat"><small>umím</small><b>${Object.keys(umi).length}</b></div></header>
+    <p class="story">Všech ${BANKA.length} otázek z přednášek Pozemního stavitelství, TZB, tepelné techniky a LCA, roztříděných podle fází stavby. Otázky, které už umíte, přijdou na řadu až nakonec.</p>
+    <ol class="mapa">${sk.map(t => { const pool = BANKA.filter(q => t.id === '*' || q.f === t.id), u = pool.filter(q => umi[q.k]).length;
+      return `<li class="faze open" data-id="${t.id}"><span class="num">${t.id === '*' ? '∑' : t.id === 'finale' ? '§' : t.id.slice(1)}</span><span class="nm">${esc(t.nazev)}</span><span class="st">${u} / ${pool.length}</span></li>`; }).join('')}</ol>
+  </main>`;
+  $('#zpet').onclick = domu;
+  app.querySelectorAll('.faze').forEach(li => li.onclick = () => {
+    const id = li.dataset.id, nazev = sk.find(t => t.id === id).nazev;
+    let fronta = zBanky(id === '*' ? null : [id], 9999), n = 0, ok = 0;
+    kviz({titul: nazev, podtitul: 'trénink', dalsi: () => fronta.length ? fronta.shift() : null, stav: () => `${ok}/${n}`,
+      poOdpovedi: (q, d) => { n++; if (d) ok++; else fronta.splice(Math.min(fronta.length, 5), 0, q); },
+      konec: () => trenink(), tlacitkoKonec: 'Zpět na témata'});
+  });
+}
+
+// finále Kolaudace: 15 otázek – po jedné z každé fáze a zbytek z předpisů a ostatních, splněno od 11 správných
+function kolaudace() {
+  const sada = [];
+  FAZE.filter(f => f.id !== 'finale').forEach(f => sada.push(...zBanky([f.id], 1)));
+  sada.push(...zBanky(['finale'], 15 - sada.length));
+  const sada2 = Q.michej(sada), start0 = Date.now();
+  let i = 0, ok = 0;
+  kviz({titul: 'Kolaudace', podtitul: 'finále · kolaudační komise', stav: () => `${ok}/${i}`,
+    dalsi: () => sada2[i] || null,
+    poOdpovedi: (q, d) => { i++; if (d) ok++; },
+    tlacitkoKonec: 'Vzdát kolaudaci',
+    konec: (box, predcasne) => {
+      if (predcasne) return domu();
+      const sec = Math.round((Date.now() - start0) / 1000), prosel = ok >= 11;
+      const skore = ok * 100 + (prosel ? Math.round(PRAVIDLA.casBonusMax * Math.max(0, 1 - sec / 900)) : 0);
+      const prev = data.vysledky.finale, novy = !prev || skore > prev.skore;
+      if (novy) data.vysledky.finale = {skore, cas: sec, kdy: new Date().toISOString().slice(0, 10)};
+      data.zebricek = (data.zebricek || []).concat({room: 'finale', kdo: data.prezdivka || 'anonym', skore, cas: sec}).sort((a, b) => b.skore - a.skore).slice(0, 20);
+      Ulozeni.uloz(data);
+      box.innerHTML = `<div class="card denik done">
+        ${prosel ? '<div class="razitko">KOLAUDOVÁNO</div>' : ''}
+        <div class="tag">Kolaudační komise · ${new Date().toLocaleDateString('cs-CZ')}</div>
+        <h3>${prosel ? 'Kolaudační souhlas vydán' : 'Kolaudace zamítnuta'}</h3>
+        <p>${prosel ? 'Stavba je způsobilá k užívání.' : 'Komise požaduje odstranit nedostatky. Potřebujete aspoň 11 správných odpovědí z 15.'}</p>
+        <div class="score"><div><small>správně</small><b>${ok} / ${sada2.length}</b></div><div><small>čas ${cas(sec)}</small><b>${prosel ? '+ ' + (skore - ok * 100) : '–'}</b></div><div class="tot"><small>skóre${novy ? ' · nový rekord' : ''}</small><b>${skore}</b></div></div>
+        <button class="primary" id="znovu">Zkusit znovu</button><button class="druhe" id="mapa">Zpět na mapu stavby</button></div>`;
+      $('#znovu').onclick = kolaudace; $('#mapa').onclick = domu;
+    }});
 }
 
 /* ---------- stavební deník ---------- */

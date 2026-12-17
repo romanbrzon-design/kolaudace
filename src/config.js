@@ -2,7 +2,7 @@
 const GAME = {
   nazev: 'Kolaudace',
   podtitul: 'Únikovka pro technický dozor investora',
-  verze: '0.2 prototyp',
+  verze: '0.3 prototyp',
   // styl scén: 'csn' (výkres podle ČSN 01 3420), 'ilustrace' (barevná), 'plan' (tmavý plán), 'vykres' (zjednodušený výkres)
   styl: 'csn',
   // kolorovaný výkres: barvy hmot podle ČSN 01 3406 (RAL); false = černobílý výkres

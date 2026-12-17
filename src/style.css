@@ -168,3 +168,9 @@ input:focus { outline: 2px solid var(--line); outline-offset: 1px; }
 .bonus-img { display: block; width: 100%; max-height: 46vh; object-fit: contain; background: #000; border-radius: 8px; margin: 8px 0 12px; }
 button.zavrit, button.druhe { margin-top: 10px; width: 100%; background: transparent; border: 1px solid var(--dim); }
 .galerie > .primary { margin-top: 18px; width: 100%; }
+
+/* otázky z banky */
+.banka-svg { background: #fff; border-radius: 8px; margin: 8px 0 12px; padding: 4px; }
+.banka-svg svg { display: block; width: 100%; height: auto; max-height: 46vh; }
+.kviz .kcard { margin-top: 16px; max-width: 720px; margin-left: auto; margin-right: auto; }
+.kviz .kcard .primary { width: 100%; margin-top: 12px; }
