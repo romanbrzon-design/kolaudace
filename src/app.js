@@ -229,6 +229,7 @@ function denik(chyba = '') {
     <div class="tag">Stavební deník · zápis TDI</div>
     <h3>Převzetí fáze ${S.room.cislo}: ${esc(S.room.nazev)}</h3>
     <p>Všechny vady jsou nalezené. Zapište kód z číslic v pořadí vad 1 až ${n} a podepište zápis.</p>
+    <ul class="ziskane">${S.room.vady.map((v, k) => `<li><small>vada ${k + 1}</small><span>${esc(v.nazev)}</span><b>${v.cislice}</b></li>`).join('')}</ul>
     <form id="kodform" class="kodform">
       ${Array.from({length: n}, (_, k) => `<input maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="číslice ${k + 1}">`).join('')}
       <button class="primary sign">Podepsat zápis</button>
