@@ -278,7 +278,9 @@ function vyhodnot(q, odp) {
 
 /* ---------- otázky z banky Chytrolínců (src/banka.js) ---------- */
 const POZNAMKA = '<p class="src">Otázka %K z Chytrolínců</p>';
-const obrazek = q => q.img ? `<img class="bonus-img" src="${q.img}" alt="">` : q.svg && BANKA_SVG[q.svg] ? `<div class="banka-svg">${BANKA_SVG[q.svg]}</div>` : '';
+const obrazek = q => q.img ? `<figure class="banka-foto"><img class="bonus-img" src="${q.img}" alt="">${q.kredit ? `<figcaption>${esc(q.kredit)}</figcaption>` : ''}</figure>`
+  : q.svg && BANKA_SVG[q.svg] ? `<div class="banka-svg">${BANKA_SVG[q.svg]}</div>`
+  : q.vp && VI[q.vp[0]] ? `<div class="banka-svg vi vi-${q.vp[0]}">${VI[q.vp[0]](...q.vp.slice(1))}</div>` : '';
 function vstupHTML(q) {
   const t = Q.typ(q);
   if (t === 'c') return `<div class="opts">${Q.michej(q.c).map(o => `<button class="opt" data-v="${esc(o)}">${o}</button>`).join('')}</div>`;
@@ -294,7 +296,7 @@ function napoj(m, q, cb) {
 const zBanky = (f, n, krome = new Set()) => {
   const pool = BANKA.filter(q => (!f || f.includes(q.f)) && !krome.has(q.k));
   const neznam = Q.michej(pool.filter(q => !(data.banka || {})[q.k])), znam = Q.michej(pool.filter(q => (data.banka || {})[q.k]));
-  return [...neznam, ...znam].slice(0, n);
+  return [...neznam, ...znam].slice(0, n).map(rozbal);   // rozbal: generované výpočty dostanou nová čísla, poznávačky náhodné špatné odpovědi
 };
 const zapamatuj = (q, ok) => { data.banka = data.banka || {}; if (ok) data.banka[q.k] = 1; Ulozeni.uloz(data); };
 
@@ -311,6 +313,7 @@ function kontrolniDen() {
       <div class="tag">Kontrolní den s investorem · otázka ${i + 1} / ${sada.length}</div>
       <p class="pozn">Investor se ptá, než podepíšete zápis. Za správnou odpověď +1 bod.</p>
       ${obrazek(q)}<h3>${q.q}</h3>${vstupHTML(q)}${POZNAMKA.replace('%K', esc(q.k))}</div>`;
+    window.aktOtazka = q;
     napoj(m, q, odp => {
       const ok = Q.spravne(q, odp); zapamatuj(q, ok);
       if (ok) { dobre++; uber(-1); }
@@ -337,6 +340,7 @@ function kviz({titul, podtitul, dalsi, stav, poOdpovedi, konec, tlacitkoKonec = 
     $('#kstav').textContent = stav();
     const q = dalsi();
     if (!q) return konec(box);
+    window.aktOtazka = q;
     box.innerHTML = `<div class="card kcard"><div class="tag">${esc(tema(q))}</div>${obrazek(q)}<h3>${q.q}</h3>${vstupHTML(q)}${POZNAMKA.replace('%K', esc(q.k))}<button class="zavrit" id="kkonec">${tlacitkoKonec}</button></div>`;
     $('#kkonec').onclick = () => konec(box, true);
     napoj(box, q, odp => {
@@ -363,7 +367,7 @@ function trenink() {
   app.innerHTML = `<main class="home galerie">
     <header class="hud" style="grid-template-columns:auto 1fr auto"><button class="ghost" id="zpet" aria-label="Zpět na mapu">←</button>
       <div class="title"><small>trénink</small><b>Otázky z Chytrolínců</b></div><div class="stat"><small>umím</small><b>${Object.keys(umi).length}</b></div></header>
-    <p class="story">Všech ${BANKA.length} otázek z přednášek Pozemního stavitelství, TZB, tepelné techniky a LCA, roztříděných podle fází stavby. Otázky, které už umíte, přijdou na řadu až nakonec.</p>
+    <p class="story">Všech ${BANKA.length} otázek z přednášek Pozemního stavitelství, TZB, tepelné techniky a LCA, roztříděných podle fází stavby, včetně výpočtů (pokaždé jiná čísla) a obrázkových poznávaček. Otázky, které už umíte, přijdou na řadu až nakonec.</p>
     <ol class="mapa">${sk.map(t => { const pool = BANKA.filter(q => t.id === '*' || q.f === t.id), u = pool.filter(q => umi[q.k]).length;
       return `<li class="faze open" data-id="${t.id}"><span class="num">${t.id === '*' ? '∑' : t.id === 'finale' ? '§' : t.id.slice(1)}</span><span class="nm">${esc(t.nazev)}</span><span class="st">${u} / ${pool.length}</span></li>`; }).join('')}</ol>
   </main>`;
