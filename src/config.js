@@ -6,7 +6,7 @@ const GAME = {
   // styl scén: 'csn' (výkres podle ČSN 01 3420), 'ilustrace' (barevná), 'plan' (tmavý plán), 'vykres' (zjednodušený výkres)
   styl: 'csn',
   // kolorovaný výkres: barvy hmot podle ČSN 01 3406 (RAL); false = černobílý výkres
-  barvy: false
+  barvy: true
 };
 
 /* Fáze stavby = místnosti. Odemčené jsou ty, které mají data v rooms/. */
