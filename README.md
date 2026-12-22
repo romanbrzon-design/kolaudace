@@ -9,3 +9,13 @@ Prototyp 0.1: místnost 1 Základy a hydroizolace (5 vad), body, čas, nápověd
 - `src/core.js` – vyhodnocení otázek (stejný formát jako v Chytrolíncích)
 - `rooms/m1.js` – data místnosti: vady, klikací zóny, otázky (k = ID otázky v Chytrolíncích)
 - `src/scene-m1.js` – scéna místnosti jako SVG řez
+
+## Šichta (varianta s postavou, domem a souboji)
+
+Složka `sichta/`, na webu `/kolaudace/sichta/`. Krátké lekce ve stylu Duolinga nad stejnou bankou otázek (`src/banka.js`). Únikovka v kořeni zůstává beze změny.
+
+- `sichta/hra.js` – lekce, opakování s odstupem, reklamace, obludy, obchod, souboje
+- `sichta/dum.js` – dům v řezu, 45 kroků stavby
+- `sichta/postava.js` – vzhled postavy, výbava a obludy (SVG)
+- Souboj na dálku nepotřebuje server: odkaz `#s=…` nese otázky, odpovědi a časy vyzyvatele. Postup se ukládá jen v prohlížeči hráče.
+- Písmo Barlow (SIL OFL) je přibalené v `sichta/font/`.
