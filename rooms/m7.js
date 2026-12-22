@@ -64,7 +64,7 @@ ROOMS.push({
       zona: [{x: 290, y: 398, w: 330, h: 28}, {x: 240, y: 476, w: 340, h: 20}],
       oprava: 'Potěr vyspádovat 0,5–2 % k podlahové vpusti, teprve pak provést stěrku a dlažbu.',
       otazky: [
-        {k: 'Z10-02', q: 'Potěr je vodorovný. Jaký spád mají mít podlahy k podlahovým vpustem?', c: ['0,5–2 %', '5–8 %', '0 %', '10 %'], x: 'Spád <b>0,5–2 %</b>, hydroizolace vytažená na stěny 200 mm.'}
+        {k: 'Z10-02', q: 'Potěr je vodorovný. Jaký spád mají mít podlahy k podlahovým vpustem?', c: ['0,5–2 %', '5–8 %', '0 % (vodorovně)', '10–12 %'], x: 'Spád <b>0,5–2 %</b>, hydroizolace vytažená na stěny 200 mm.'}
       ]
     },
     {

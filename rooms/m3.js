@@ -63,7 +63,7 @@ ROOMS.push({
       oprava: 'Překlad vyměnit nebo prodloužit na uložení aspoň 150 mm na kvalitní zdivo nebo podložku, nosníky obetonovat nebo omítnout na pletivo.',
       otazky: [
         {k: 'Z04-04', q: 'Ocelový překlad je uložený jen 100 mm. Jaké je minimální uložení ocelového překladu (I nebo U profil)?', n: 150, u: 'mm', x: 'Ocelové nosníky se ukládají aspoň <b>150 mm</b> na kvalitní zdivo nebo beton.'},
-        {k: 'Z04-05', q: 'Proč se ocelové překlady obetonovávají nebo omítají na pletivo?', c: ['kvůli požární ochraně', 'kvůli akustice', 'aby se nekroutily', 'aby byly lehčí'], x: 'Ocel při požáru rychle ztrácí únosnost – <b>chrání se</b> obetonováním nebo omítkou.'}
+        {k: 'Z04-05', q: 'Proč se ocelové překlady obetonovávají nebo omítají na pletivo?', c: ['kvůli požární ochraně', 'kvůli lepší akustice', 'aby se při zatížení nekroutily', 'aby byly lehčí a levnější'], x: 'Ocel při požáru rychle ztrácí únosnost – <b>chrání se</b> obetonováním nebo omítkou.'}
       ]
     },
     {
@@ -71,7 +71,7 @@ ROOMS.push({
       zona: [{x: 370, y: 144, w: 260, h: 92}],
       oprava: 'Nad plochými překlady vyzdít nadezdívku nebo vybetonovat tlakovou zónu podle tabulek výrobce, do té doby překlady podepřít.',
       otazky: [
-        {k: 'Z04-07', q: 'Nad plochým překladem není nadezdívka ani nabetonávka. Kdy jsou ploché keramické překlady (KP 11,5) plně únosné?', c: ['až po spřažení s nadezdívkou nebo nabetonávkou (tlakovou zónou)', 'hned po osazení', 'po 24 hodinách', 'nikdy – jsou nenosné'], x: 'Plochý překlad je jen tažená část – <b>tlakovou zónu tvoří nadezdívka</b>. Při montáži podepřít.'}
+        {k: 'Z04-07', q: 'Nad plochým překladem není nadezdívka ani nabetonávka. Kdy jsou ploché keramické překlady (KP 11,5) plně únosné?', c: ['až po spřažení s nadezdívkou nebo nabetonávkou', 'hned po osazení do malty, bez dalšího podepření', 'po 24 hodinách, kdy zatvrdne malta v uložení', 'nikdy, jsou to jen nenosné obkladové prvky'], x: 'Plochý překlad je jen tažená část – <b>tlakovou zónu tvoří nadezdívka</b>. Při montáži podepřít.'}
       ]
     },
     {
@@ -79,7 +79,7 @@ ROOMS.push({
       zona: [{x: 784, y: 252, w: 100, h: 48}, {x: 700, y: 245, w: 30, h: 62}],
       oprava: 'Věnec navrhnout aspoň 150 mm vysoký se 4 pruty Ø 10–12 mm a třmínky, výztuž v rozích zatáhnout k protilehlému líci.',
       otazky: [
-        {k: 'Z04-09', q: 'Věnec má jen 2 pruty. Jakou nejmenší výztuž má mít ztužující věnec?', c: ['4 pruty průměru 10–12 mm', '1 prut průměru 6 mm', 'KARI síť bez prutů', 'věnec se nevyztužuje'], x: 'Věnec má aspoň <b>4 pruty Ø 10–12 mm</b> a třmínky.'},
+        {k: 'Z04-09', q: 'Věnec má jen 2 pruty. Jakou nejmenší výztuž má mít ztužující věnec?', c: ['4 pruty průměru 10–12 mm', '1 prut průměru 6 mm', 'jen KARI síť bez prutů', 'věnec se nevyztužuje'], x: 'Věnec má aspoň <b>4 pruty Ø 10–12 mm</b> a třmínky.'},
         {k: 'Z04-11', q: 'Věnec je vysoký 120 mm. Jaká je minimální výška ztužujícího věnce?', n: 150, u: 'mm', x: 'Věnec má výšku aspoň <b>150 mm</b>, obvykle jako výška stropu.'}
       ]
     },

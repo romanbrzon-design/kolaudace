@@ -29,7 +29,6 @@ const VS_CALC = {
     const good=vsD(U,2); const set=[good]; for(const x of shuffle([U*1.6,U*0.6,U*2.3,U*1.3,RT])){ const t=vsD(x,2); if(set.length<4 && !set.includes(t)) set.push(t); }
     return {q:`Stěna má odpor zdiva ${vsD(rz)} m²·K/W, izolaci tl. ${d} mm s λ = 0,04 W/(m·K) a odpory při přestupu R<sub>si</sub> + R<sub>se</sub> = 0,17 m²·K/W. Jaký má součinitel prostupu tepla U ve W/(m²·K)?`, set, good, ex:`Odpor izolace: ${vsD(d/1000)} : 0,04 = ${vsD(d/1000/l)}. Celkem R<sub>T</sub> = 0,17 + ${vsD(rz)} + ${vsD(d/1000/l)} = ${vsD(RT)}. U = 1 : ${vsD(RT)} = <b>${good}</b> W/(m²·K).`}; },
 };
-
 const VS_DET_BAD = ["Základ je založen příliš mělko","Minerální izolace je dotažena až k zemině","Chybí zateplení základu / soklu","Keramická tvarovka tl. 150 mm je na obvodovou nosnou stěnu málo","Tepelná izolace tl. 50 mm je málo","Podlaha na terénu nemá tepelnou izolaci","Podkladní beton končí u základu, měl by přes něj přesahovat","Základ je příliš široký oproti zdivu","Není zakreslen výkop (pracovní prostor) u základu","Hydroizolace není vytažena nahoru nad terén","Podlaha interiéru je téměř v úrovni terénu","Kóty vlevo a vpravo si neodpovídají (450 proti 80 + 420)","Chybí omítky (vnitřní i vnější)"];
 const VS_DET_OK = ["Tepelná izolace je umístěna z vnější strany zdiva","Hydroizolace je vedena pod nosnou stěnou","Obývací pokoj je zakreslen bez nábytku","V detailu chybí komín","Základ je navržen z betonu"];
 function rozbal(q) {

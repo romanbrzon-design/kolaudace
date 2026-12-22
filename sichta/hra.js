@@ -1,4 +1,4 @@
-/* Šichta – herní logika. Otázky bere z banky Kolaudace (../src/banka.js, 949 otázek), nic nového si nevymýšlí. */
+/* Šichta – herní logika. Otázky bere z banky Kolaudace (../src/banka.js, 933 otázek), nic nového si nevymýšlí. */
 (() => {
 const app = document.getElementById('app'), $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -297,6 +297,7 @@ function souboj() {
   <button class="b" id="vyzva">Vyzvat kamaráda</button><p style="font-size:15px;color:var(--mute)">Zahraješ svoje kolo a pošleš odkaz nebo kód přes WhatsApp, Teams, cokoli. Soupeř hraje, kdy má čas, proti tvému záznamu.</p>
   <button class="b m" id="jeden">Dva na jednom telefonu</button>
   <button class="b w" id="franta">Cvičně proti počítači</button>
+  <a class="b w" href="hraj.html" style="text-decoration:none">Vyřazovačka na přednášce</a>
   <div class="sk"><b>Přišel ti kód?</b><textarea class="t" id="kod" rows="2" aria-label="Kód od soupeře" placeholder="Vlož sem odkaz nebo kód"></textarea><button class="b w" id="vloz">Otevřít</button></div></div>`);
   const nova = () => { const t = $('#tema').value, p = pickN(DUELOVE.filter(q => t === '*' || q.f === t), OT_DUEL); return {id: Math.random().toString(36).slice(2, 10), tema: t, ks: p.map(q => q.k)}; };
   $('#vyzva').onclick = () => duel(nova(), null);

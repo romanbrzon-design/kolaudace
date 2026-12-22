@@ -42,7 +42,7 @@ ROOMS.push({
       zona: [{x: 460, y: 214, w: 740, h: 18}, {x: 615, y: 70, w: 330, h: 28}],
       oprava: 'Tloušťku tepelné izolace podlahy navrhnout výpočtem podle požadovaného součinitele prostupu tepla U (ČSN 73 0540-2), u RD obvykle 120 až 200 mm.',
       otazky: [
-        {k: '15', q: 'Tepelná izolace podlahy má jen 50 mm. Tloušťka se navrhuje výpočtem součinitele prostupu tepla. Jak se U spočítá?', c: ['U = 1 / R_T, kde R_T = R_si + Σ(d/λ) + R_se', 'U = d · λ', 'U = R_si + R_se', 'U = λ · R_T'], x: 'Sečti odpory všech vrstev (d/λ) a odpory při přestupu tepla. U je <b>převrácená hodnota</b> součtu, takže tenká izolace = velké U.'},
+        {k: '15', q: 'Tepelná izolace podlahy má jen 50 mm. Tloušťka se navrhuje výpočtem součinitele prostupu tepla. Jak se U spočítá?', c: ['U = 1 / R_T, kde R_T = R_si + Σ(d/λ) + R_se', 'U = Σ(d · λ), kde d je tloušťka každé vrstvy', 'U = R_si + Σ(d/λ) + R_se, tedy přímo součet odporů', 'U = λ · R_T, kde R_T je odpor celé konstrukce'], x: 'Sečti odpory všech vrstev (d/λ) a odpory při přestupu tepla. U je <b>převrácená hodnota</b> součtu, takže tenká izolace = velké U.'},
         {k: '16', q: 'Co je to tepelná vodivost?', c: ['schopnost materiálu vést teplo – λ [W/(m·K)]', 'teplo naakumulované v materiálu – c [J/(kg·K)]', 'odpor konstrukce proti průchodu tepla – R [m²·K/W]', 'teplota rosného bodu – θ [°C]'], x: 'Značí se λ. Čím menší λ a čím větší tloušťka, tím lépe vrstva izoluje.'}
       ]
     },
@@ -51,7 +51,7 @@ ROOMS.push({
       zona: [{x: 670, y: 98, w: 330, h: 30}],
       oprava: 'Hydroizolaci spodní stavby provést z pásů typu S z modifikovaného asfaltu (SBS, APP).',
       otazky: [
-        {k: 'Z11-02', q: 'V popisu je hydroizolace z oxidovaného asfaltového pásu. Jaké pásy se používají na hydroizolaci spodní stavby?', c: ['pásy typu S z modifikovaného asfaltu (SBS, APP)', 'pásy z oxidovaného asfaltu typu A', 'pásy typu R', 'jakékoli'], x: 'Spodní stavba = <b>typ S, modifikované</b>, oxidované spíš ne.'}
+        {k: 'Z11-02', q: 'V popisu je hydroizolace z oxidovaného asfaltového pásu. Jaké pásy se používají na hydroizolaci spodní stavby?', c: ['pásy typu S z modifikovaného asfaltu (SBS, APP)', 'pásy typu A z oxidovaného asfaltu s lepenkou', 'pásy typu R se skelným rounem, bez kotvení', 'jakékoli asfaltové pásy, typ nerozhoduje'], x: 'Spodní stavba = <b>typ S, modifikované</b>, oxidované spíš ne.'}
       ]
     }
   ]

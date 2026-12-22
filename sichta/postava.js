@@ -107,3 +107,9 @@ function obluda(f, zranena) {
   };
   return tela[f] || tela.m1;
 }
+
+/* vzhled jako krátký text pro přenos po síti; při čtení se každá hodnota ověří */
+const VZ = ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty'], VB = ['helma', 'vrch', 'nastroj', 'zvire'];
+const lookText = l => [...VZ, ...VB].map(k => l[k]).join('.');
+function lookZ(t) { const a = String(t).split('.'), l = {}; VZ.forEach((k, i) => l[k] = Math.min(6, Math.max(0, a[i] | 0))); VB.forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id); return l; }
+const nahodnyLook = () => { const n = m => Math.floor(Math.random() * m); return {kuze: n(5), vlasy: n(7), barva: n(7), tvar: n(6), kalhoty: n(4), helma: ['h1', 'h1', 'h2'][n(3)], vrch: ['v0', 'v1', 'v2'][n(3)], nastroj: ['n0', 'n1'][n(2)], zvire: 'p0'}; };
