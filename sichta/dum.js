@@ -18,14 +18,14 @@ const BARVY_DOMU = {
 };
 /* nábytek a vybavení z obchodu; od = od kterého kroku se dá umístit */
 const DUM_VECI = [
-  {id: 'gauc', n: 'Gauč', cena: 1200, od: 27},
-  {id: 'tv', n: 'Televize', cena: 1800, od: 27},
-  {id: 'postel', n: 'Postel', cena: 1500, od: 27},
-  {id: 'kytka', n: 'Monstera', cena: 600, od: 27},
-  {id: 'fve', n: 'Fotovoltaika', cena: 4500, od: 19},
-  {id: 'strom', n: 'Vánoční stromek', cena: 900, od: 5},
-  {id: 'virivka', n: 'Vířivka', cena: 6000, od: 40},
-  {id: 'gril', n: 'Gril', cena: 1400, od: 5}
+  {id: 'gauc', n: 'Gauč', cena: 3000, od: 27},
+  {id: 'tv', n: 'Televize', cena: 5000, od: 27},
+  {id: 'postel', n: 'Postel', cena: 4000, od: 27},
+  {id: 'kytka', n: 'Monstera', cena: 1500, od: 27},
+  {id: 'fve', n: 'Fotovoltaika', cena: 15000, od: 19},
+  {id: 'strom', n: 'Vánoční stromek', cena: 2500, od: 5},
+  {id: 'virivka', n: 'Vířivka', cena: 20000, od: 40},
+  {id: 'gril', n: 'Gril', cena: 4000, od: 5}
 ];
 const dum = (() => {
   const K = '#22303c';

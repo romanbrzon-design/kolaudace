@@ -8,15 +8,15 @@ const VZHLED = {
 };
 const VYBAVA = [
   {id: 'h0', t: 'helma', n: 'Bez přilby', cena: 0}, {id: 'h1', t: 'helma', n: 'Žlutá přilba', cena: 0},
-  {id: 'h2', t: 'helma', n: 'Oranžová přilba', cena: 700}, {id: 'h3', t: 'helma', n: 'Přilba se sluchátky', cena: 2500, ef: '+1 život v lekci', zivot: 1},
-  {id: 'h4', t: 'helma', n: 'Vikinská přilba', cena: 4200, ef: '+1 život v lekci', zivot: 1}, {id: 'h5', t: 'helma', n: 'Zlatá přilba', cena: 9000, ef: '+2 životy v lekci', zivot: 2},
-  {id: 'v0', t: 'vrch', n: 'Tričko', cena: 0}, {id: 'v1', t: 'vrch', n: 'Reflexní vesta', cena: 600, ef: '+10 % mzda', mzda: .1},
-  {id: 'v2', t: 'vrch', n: 'Flanelka', cena: 1300, ef: '+15 % mzda', mzda: .15}, {id: 'v3', t: 'vrch', n: 'Montérky', cena: 2600, ef: '+25 % mzda', mzda: .25},
-  {id: 'v4', t: 'vrch', n: 'Sako stavbyvedoucího', cena: 7000, ef: '+40 % mzda', mzda: .4},
-  {id: 'n0', t: 'nastroj', n: 'Lopata', cena: 0}, {id: 'n1', t: 'nastroj', n: 'Vodováha', cena: 900, ef: 'Jednou za lekci škrtne dvě špatné odpovědi', skrt: 1},
-  {id: 'n2', t: 'nastroj', n: 'Vrtačka', cena: 2800, ef: 'Dvojitý zásah obludy už od 2 správných za sebou', krit: 2}, {id: 'n3', t: 'nastroj', n: 'Rotační laser', cena: 5200, ef: 'Třikrát za lekci škrtne dvě špatné odpovědi', skrt: 3},
-  {id: 'p0', t: 'zvire', n: 'Bez parťáka', cena: 0}, {id: 'p1', t: 'zvire', n: 'Holub z lešení', cena: 800, ef: 'Jen dělá společnost'},
-  {id: 'p2', t: 'zvire', n: 'Stavební kocour', cena: 2000, ef: 'Odpustí první chybu v lekci', stit: 1}, {id: 'p3', t: 'zvire', n: 'Hlídací pes', cena: 3800, ef: 'Odpustí první dvě chyby v lekci', stit: 2}
+  {id: 'h2', t: 'helma', n: 'Oranžová přilba', cena: 2000}, {id: 'h3', t: 'helma', n: 'Přilba se sluchátky', cena: 7000, ef: '+1 život v lekci', zivot: 1},
+  {id: 'h4', t: 'helma', n: 'Vikinská přilba', cena: 12000, ef: '+1 život v lekci', zivot: 1}, {id: 'h5', t: 'helma', n: 'Zlatá přilba', cena: 30000, ef: '+2 životy v lekci', zivot: 2},
+  {id: 'v0', t: 'vrch', n: 'Tričko', cena: 0}, {id: 'v1', t: 'vrch', n: 'Reflexní vesta', cena: 1500, ef: '+5 % výplata', mzda: .05},
+  {id: 'v2', t: 'vrch', n: 'Flanelka', cena: 4000, ef: '+10 % výplata', mzda: .1}, {id: 'v3', t: 'vrch', n: 'Montérky', cena: 10000, ef: '+15 % výplata', mzda: .15},
+  {id: 'v4', t: 'vrch', n: 'Sako stavbyvedoucího', cena: 25000, ef: '+25 % výplata', mzda: .25},
+  {id: 'n0', t: 'nastroj', n: 'Lopata', cena: 0}, {id: 'n1', t: 'nastroj', n: 'Vodováha', cena: 2500, ef: 'Jednou za lekci škrtne dvě špatné odpovědi', skrt: 1},
+  {id: 'n2', t: 'nastroj', n: 'Vrtačka', cena: 9000, ef: 'Dvojitý zásah obludy už od 2 správných za sebou', krit: 2}, {id: 'n3', t: 'nastroj', n: 'Rotační laser', cena: 18000, ef: 'Třikrát za lekci škrtne dvě špatné odpovědi', skrt: 3},
+  {id: 'p0', t: 'zvire', n: 'Bez parťáka', cena: 0}, {id: 'p1', t: 'zvire', n: 'Holub z lešení', cena: 1500, ef: 'Jen dělá společnost'},
+  {id: 'p2', t: 'zvire', n: 'Stavební kocour', cena: 6000, ef: 'Odpustí první chybu v lekci', stit: 1}, {id: 'p3', t: 'zvire', n: 'Hlídací pes', cena: 14000, ef: 'Odpustí první dvě chyby v lekci', stit: 2}
 ];
 const VEC = id => VYBAVA.find(v => v.id === id);
 const tmav = (hex, k = .8) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
