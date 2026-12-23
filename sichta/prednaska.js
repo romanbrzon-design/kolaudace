@@ -53,6 +53,7 @@ function uvod(chyba) {
   <div class="vyber"><h2>Obluda: vyučující</h2><div class="uvob">${vyucujiciSvg('')}<p>Na plátně stojí obří vyučující a každá správná odpověď mu ubere jeden život, od třetí v řadě dva. Zasahují i ti, kdo už vypadli, takže mají proč hrát dál. Životů má podle toho, kolik lidí se přihlásí: při třiceti hráčích 210. K tomu posílají na plátno nálepky a tipují vítěze.</p></div>
   <div class="dvo"><label>Síla obludy<select class="t ci" id="sil"><option value="7">Tvrdý soupeř, 7 životů na hráče</option><option value="5">Slabší, 5 životů na hráče</option><option value="10">Skoro neporazitelný, 10 na hráče</option><option value="0">Hrát bez obludy</option></select></label>
   <label>Jméno nad životy<input class="t" id="jmo" maxlength="24" placeholder="Vyučující" value="${esc(N.jmeno)}"></label><label>Odměna pro všechny, když ho porazí<input class="t" id="ods" maxlength="60" placeholder="může zůstat prázdné" value="${esc(N.odmenaS)}"></label></div></div>
+  <div class="vyber"><h2>Zvuky</h2><p>Rána při zásahu obludy, tlukot a tikání v posledních vteřinách, gong a fanfára pro vítěze. Hrají z tohoto počítače, telefony mlčí. Během hry je vypnete i klávesou M.</p><div class="rad">${tlZvuk()}<button class="b w s" type="button" id="zkz">Vyzkoušet zvuk</button></div></div>
   <div class="vyber"><h2>Síň slávy</h2><p>Kdo se umístí, zůstane v síni slávy s postavou a přezdívkou. Po každé přednášce přibudou další.</p>${HESLO_MISTNOST ? '' : '<div id="hesb"></div>'}<a class="b w s" href="sin.html" style="text-decoration:none;justify-self:start">Otevřít síň slávy</a></div>
   ${HESLO_MISTNOST ? '<div id="hesb"></div>' : ''}<button class="b" id="zive" ${jde ? '' : 'disabled'}>Otevřít místnost pro studenty</button>${jde ? '' : '<p class="poz">Server ještě není připojený, takže telefony se zatím nepřipojí. Zkouška nanečisto funguje.</p>'}
   <button class="b w" id="zkus">Zkouška nanečisto se 40 hráči počítače</button></main>`;
@@ -63,6 +64,7 @@ function uvod(chyba) {
   if (jde && SinSlavy.heslo()) { const box = $('#hesb'); hesB(); Sit.prihlas().then(() => SinSlavy.over(SinSlavy.heslo())).catch(e => { if (e.heslo && box.isConnected) ptej(); }); } else if (jde) ptej();
   $('#vad').value = N.vady; if (!$('#vad').value) $('#vad').value = 3;
   $$('[data-nahl]').forEach(b => b.onclick = e => { e.preventDefault(); const n = b.closest('.vyn').querySelector('.nahl'); n.hidden = !n.hidden; b.textContent = n.hidden ? 'Zkontrolovat' : 'Zavřít'; n.innerHTML = n.hidden ? '' : `<div class="vykr">${Vykresy.svg(b.dataset.nahl, Vykresy.zony(b.dataset.nahl))}</div>${Vykresy.seznam(b.dataset.nahl)}`; });
+  $('#zkz').onclick = () => { if (!Zvuk.zapnuto) prepniZvuk(); setTimeout(() => { Zvuk.tik(2); setTimeout(() => Zvuk.tik(1), 500); setTimeout(() => Zvuk.uder(.8), 1000); }, 150); };
   $('#sil').value = N.zivotu; if (!$('#sil').value) $('#sil').value = 7;
   $('#cas').value = N.cas; if (!$('#cas').value) $('#cas').value = 'sloz'; $('#vit').value = N.vitezu;
   const vyb = new Set(N.vyb || POOL.map(q => q.k)), ulozVyb = () => { N.vyb = vyb.size === POOL.length ? null : [...vyb]; try { localStorage.setItem('sichta.prednaska', JSON.stringify(N)); } catch (e) {} };
@@ -78,7 +80,12 @@ function uvod(chyba) {
     try { sit = z ? nanecisto(prislo) : await zive(prislo, s => { if (H) { H.spojeno = s; const e = $('#spoj'); if (e) e.hidden = s; } }); lobby(); } catch (e) { uvod(e.heslo ? 'Heslo pro vyučující už neplatí, zadejte prosím nové.' : e.kod === 401 || e.kod === 403 ? 'Databáze odmítla místnost otevřít. Nejspíš v ní chybí pravidla: vložte do Firebase obsah souboru pravidla-firebase.json (Realtime Database, záložka Rules) a dejte Publish.' : 'Místnost se nepodařilo otevřít. Zkontrolujte připojení a nastavení serveru. ' + e.message); } };
   $('#zive').onclick = () => { if (!HESLO_MISTNOST || SinSlavy.heslo()) return start(false); chce = true; $('#hesb p').textContent = 'Místnost pro studenty otevřete po zadání hesla.'; $('#hesb input').focus(); }; $('#zkus').onclick = () => start(true);
 }
-const lista = (t, tl) => `<header class="lis">${t}<span id="spoj" ${H.spojeno ? 'hidden' : ''}>Obnovuji spojení…</span><span class="v">${tl.map(([id, n, c]) => `<button class="b s ${c || ''}" id="${id}">${n}</button>`).join('')}</span></header>`;
+/* zvuk zapíná a vypíná tlačítko v liště nebo klávesa M */
+const popisZvuku = () => Zvuk.zapnuto ? 'Zvuk zapnutý' : 'Zvuk vypnutý';
+const prepniZvuk = () => { Zvuk.prepni(); $$('.zvuk').forEach(b => { b.textContent = popisZvuku(); b.setAttribute('aria-pressed', Zvuk.zapnuto); }); };
+const tlZvuk = () => `<button class="b w s zvuk" type="button" aria-pressed="${Zvuk.zapnuto}" title="Klávesa M">${popisZvuku()}</button>`;
+document.addEventListener('click', e => { if (e.target.closest('.zvuk')) prepniZvuk(); });
+const lista = (t, tl) => `<header class="lis">${t}<span id="spoj" ${H.spojeno ? 'hidden' : ''}>Obnovuji spojení…</span><span class="v">${tlZvuk()}${tl.map(([id, n, c]) => `<button class="b s ${c || ''}" id="${id}">${n}</button>`).join('')}</span></header>`;
 const sirka = (n, w, h) => { let s = 120; while (s > 26 && Math.floor(w / (s + 6)) * Math.floor(h / (s * 1.32 + 18)) < n) s -= 2; return s; };
 
 function prislo(t) {
@@ -99,6 +106,14 @@ function divaci(o) {
 const obludaZije = () => H.hpm > 0 && H.hp > 0, jmenoO = () => N.jmeno || 'Vyučující';
 const zivoty = (hp = H.hp) => `<div class="ohp" role="img" aria-label="Životy: ${hp} z ${H.hpm}"><i style="width:${hp / H.hpm * 100}%"></i><b>${hp}</b></div>`;
 const obludaBox = (st, navic = '') => { if (!H.hpm) return ''; const hp = st === 'zas' ? H.hp + H.zas : H.hp, sk = skodaZ(hp, H.hpm); return `<div class="obl ${st} ${hp && sk > 2 ? 'malo' : ''}">${vyucujiciSvg(st, sk)}${navic}<div class="dole"><span>${esc(jmenoO())}</span>${zivoty(hp)}</div></div>`; };
+/* hláška v bublině: z každého seznamu v hlasky-obludy.js se vystřídají všechny, než se některá zopakuje */
+const balik = {};
+function rekni(druh, ms) {
+  const e = $('.obl'), s = HLASKY_OBLUDY[druh]; if (!e || !s || !s.length) return; if (!balik[druh] || !balik[druh].length) balik[druh] = Q.michej(s);
+  e.querySelectorAll('q').forEach(q => q.remove()); const q = document.createElement('q'); q.textContent = balik[druh].pop(); e.append(q);
+  /* nad hlavou má místo jen vedle vysvětlení a na stupních vítězů; jinde by zakryla odpověď nebo výkres, proto je na chvíli z boku nad hráči */
+  if (!$('.vyk,.stup')) { q.className = 'bok'; ms = ms || 5000; } if (ms) setTimeout(() => q.remove(), ms);
+}
 /* síla zásahu: první dvě správné odpovědi v řadě jeden život, od třetí dva; chyba nebo mlčení řadu přeruší */
 function zasahy(o) { let z = 0; Object.keys(H.hraci).forEach(u => { const ok = o[u] && trefa(o[u]); H.rada[u] = ok ? (H.rada[u] || 0) + 1 : 0; if (ok) z += H.rada[u] > 2 ? 2 : 1; }); return z; }
 /* seznam hráčů pro telefony: [značka, jméno, vzhled, ve kterém kole vypadl (0 = hraje)]; značka je jen konec ID, ne přístup */
@@ -150,9 +165,13 @@ async function otazka() {
   <div class="spod ${H.vyk ? 'nizky' : ''}"><div class="zby">Ve hře<b>${H.zive.length}</b>z ${H.celkem}</div>${lide(H.zive, [], H.vyk ? .15 : .27)}${obludaBox(H.hpm && !H.hp ? 'ko' : '')}</div></div>`;
   $('#skoc').onclick = vyhodnot;
   const zv = {}; H.zive.forEach(u => zv[u] = 1);
+  /* poslední vteřiny: tlukot po vteřině, od pěti tikání, poslední dvě po půlvteřině, na konci gong */
+  let pul = 99; const napeti = s => { const p = Math.max(0, Math.ceil(s * 2)); if (p >= pul) return; pul = p; if (p > Math.min(20, H.cas)) return;
+    if (!p) Zvuk.gong(); else if (p <= 4 || p <= 10 && p % 2 === 0) Zvuk.tik(p / 2); else if (p % 2 === 0) Zvuk.srdce(); if (p === 10 && obludaZije()) rekni('cas', 4500); };
   try { H.t0 = await posli({f: 'otazka', i: H.i, t: H.q.q, o: H.moz, s: H.cas, ob: !H.vyk && obr(H.q) ? 1 : 0, vy: H.vyk || '', z: H.zive.length, c: H.celkem, r: H.r, h: lidi(), b: obl(), t0: NAC}, zv) || Date.now(); } catch (e) { return; }
   if (H !== moje || H.i !== ja || H.f !== 'otazka') return;
-  const z = Date.now(); casovac = setInterval(() => { const s = H.cas - (Date.now() - z) / 1000, b = $('.casb i'), e = $('#sek'); if (b) { b.style.width = Math.max(0, s / H.cas * 100) + '%'; b.parentNode.classList.toggle('malo', s < 5); } if (e) { e.textContent = Math.max(0, Math.ceil(s)); e.classList.toggle('malo', s < 5); } if (s < -1.2) vyhodnot(); }, 100); prislo(H.data);
+  if (obludaZije()) { if (!H.i) rekni('nastup', 5000); else if (H.vyk) rekni('vykres', 5000); else if (H.i % 2) rekni('otazka', 5000); }
+  const z = Date.now(); casovac = setInterval(() => { const s = H.cas - (Date.now() - z) / 1000; napeti(s); const b = $('.casb i'), e = $('#sek'); if (b) { b.style.width = Math.max(0, s / H.cas * 100) + '%'; b.parentNode.classList.toggle('malo', s < 5); } if (e) { e.textContent = Math.max(0, Math.ceil(s)); e.classList.toggle('malo', s < 5); } if (s < -1.2) vyhodnot(); }, 100); prislo(H.data);
   Object.keys(H.boti).filter(u => H.hraci[u]).forEach(u => (H.zive.includes(u) ? Math.random() < .97 : obludaZije() && Math.random() < .8) && setTimeout(() => { if (H !== moje || H.i !== ja || H.f !== 'otazka') return; H.bodp[u] = Object.assign(H.zive.includes(u) ? odpovedPocitace(.75) : divakPocitac(u), {t: H.t0 + Date.now() - z}); prislo(H.data); }, (2000 + Math.random() * (H.cas * 700 - 2000)) * (window.RYCHLE ? .1 : 1)));
 }
 /* zápis stavu s opakováním, aby hru nezastavil krátký výpadek sítě */
@@ -169,7 +188,7 @@ function odhal() {
   app.innerHTML = `<div class="pl" style="grid-template-rows:auto 1fr auto">${lista(`<b>${porazen ? `${esc(jmenoO())}: poražen! ` : ''}${nikdo ? 'Nikdo netrefil, hrají všichni dál' : pad.length ? `${sklon(pad.length, 'Odpadá', 'Odpadají', 'Odpadá')} ${pad.length} ${sklon(pad.length, 'člověk', 'lidé', 'lidí')}` : 'Všichni postupují'}</b>`, [...(konec ? [] : [['stop', 'Ukončit teď', 'w']]), ['dal', konec ? 'Vyhlásit vítěze' : 'Další otázka']])}${H.vyk ? plochaVykres(esc(Vykresy.najdi(H.vyk).nazev), Vykresy.zony(H.vyk) + Vykresy.kruhy(H.uz) + Vykresy.tecky(klepnuti(o)), Vykresy.seznam(H.vyk)) : plocha('odh', H.q.x ? `<p class="vyk">${H.q.x}</p>` : '')}
   <div class="spod ${H.vyk ? 'nizky' : ''}"><div class="zby">Ve hře<b>${post.length}</b>z ${H.celkem}</div>${lide(post, pad, H.vyk ? .15 : .27)}${obludaBox(H.zas && H.hpm ? 'zas' : H.hpm && !H.hp ? 'ko' : '', H.zas ? `<em>−${H.zas}</em>` : '')}</div></div>`;
   $$('.nalet').forEach(e => setTimeout(() => e.remove(), 1500));
-  if (H.zas) { const ja = H.i, m = H; setTimeout(() => { const e = $('.obl'); if (!e || H !== m || H.i !== ja || H.f !== 'odhal') return; e.querySelector('.ohp i').style.width = H.hp / H.hpm * 100 + '%'; e.querySelector('.ohp b').textContent = H.hp; setTimeout(() => { if (!e.isConnected) return; const sk = skodaZ(H.hp, H.hpm); e.className = `obl ${H.hp ? sk > 2 ? 'malo' : '' : 'ko'}`; e.querySelector('svg').outerHTML = vyucujiciSvg(H.hp ? '' : 'ko', sk); if ($('.vyk')) e.insertAdjacentHTML('beforeend', `<q>${REC_OBLUDY[H.hp ? sk : 4]}</q>`); }, 1100); }, 700); }
+  if (H.zas) { const ja = H.i, m = H; setTimeout(() => { const e = $('.obl'); if (!e || H !== m || H.i !== ja || H.f !== 'odhal') return; e.querySelector('.ohp i').style.width = H.hp / H.hpm * 100 + '%'; e.querySelector('.ohp b').textContent = H.hp; if (H.hp) Zvuk.uder(H.zas / H.celkem); else Zvuk.ko(); setTimeout(() => { if (!e.isConnected) return; const sk = skodaZ(H.hp, H.hpm); e.className = `obl ${H.hp ? sk > 2 ? 'malo' : '' : 'ko'}`; e.querySelector('svg').outerHTML = vyucujiciSvg(H.hp ? '' : 'ko', sk); rekni(!H.hp ? 'porazen' : pad.length >= Math.max(2, (pad.length + post.length) / 4) ? 'vypadli' : 'zasah' + sk); }, 1100); }, 700); } else if (obludaZije()) rekni('mimo');
   const zv = {}; post.forEach(u => zv[u] = 1); posli({f: 'odhal', i: H.i, ok: H.ok, o: H.moz, nic: nikdo ? 1 : 0, z: post.length, c: H.celkem, x: pad.length, r: H.r, h: lidi(), t: H.q.q, k: H.q.k, fz: H.q.f, v: H.q.x || '', im: H.q.img || '', kr: H.q.kredit || '', vy: H.vyk || '', uz: H.uz, b: obl()}, zv).catch(() => {});
   $('#dal').onclick = konec ? vitezove : otazka; if ($('#stop')) $('#stop').onclick = vitezove;
 }
@@ -182,6 +201,7 @@ function vitezove() {
   const vys = {1: '26vh', 2: '18vh', 3: '12vh'};
   app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w'], ['sin', 'Síň slávy']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}${H.hpm ? obludaBox(H.hp ? '' : 'ko') : ''}</div>
   <div class="pas" style="text-align:center;grid-template-columns:1fr"><h1>${N.odmena ? 'Odměna: ' + esc(N.odmena) : 'Gratulujeme'}</h1><span>Vítěz má na telefonu stejný kód jako na plátně. Podle něj si odměnu vyzvedne.</span>${H.hpm ? `<span><b>${esc(jmenoO())} ${H.hp ? `tentokrát odolal, zbylo mu ${H.hp} z ${H.hpm} životů.` : `padl. Dostali jste ho všichni společně${N.odmenaS ? ', odměna pro všechny: ' + esc(N.odmenaS) : ''}.`}</b></span>` : ''}${tipu ? `<span>${uhodli.length ? `Vítěze správně tipovali: <b>${uhodli.slice(0, 8).map(esc).join(', ')}${uhodli.length > 8 ? ` a dalších ${uhodli.length - 8}` : ''}</b>` : `Vítěze nikdo z ${tipu} tipujících neuhodl.`}</span>` : ''}<div id="sinz" role="status"></div></div></div>`;
+  if (H.hpm) rekni(H.hp ? 'odolal' : 'porazen'); Zvuk.fanfara();
   /* do síně slávy jdou jen lidé, počítačoví hráči ne */
   const lide = v.filter(x => !H.boti[x.u]).map(x => Object.assign({m: x.m}, H.hraci[x.u])), hra = H.r, celkem = H.celkem, hlas = t => { if ($('#sinz')) $('#sinz').textContent = t; }; let zapsano = Promise.resolve();
   const doSine = () => { hlas('Zapisuji do síně slávy…'); zapsano = SinSlavy.zapis(hra, lide, celkem).then(() => hlas('Vítězové jsou zapsaní v síni slávy.')).catch(() => { if (!$('#sinz')) return; $('#sinz').innerHTML = '<button class="b w s">Zápis do síně slávy se nepovedl. Zkusit znovu</button>'; $('#sinz button').onclick = () => SinSlavy.heslo() ? doSine() : SinSlavy.formular($('#sinz'), doSine); }); };
@@ -189,7 +209,7 @@ function vitezove() {
   $('#sin').onclick = async () => { $('#sin').disabled = true; await zapsano; await sit.zavri(); location.href = 'sin.html'; };
   $('#nova').onclick = async () => { await zapsano; await sit.zavri(); uvod(); };
 }
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const b = $('#dal') || $('#start'); if (b && !b.disabled) b.click(); } });
+document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return prepniZvuk(); if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const b = $('#dal') || $('#start'); if (b && !b.disabled) b.click(); } });
 /* Plátna mají různé poměry stran: co se nevejde, zmenší se. Otázka, stupně vítězů a seznam vad přes --k, postavy přes --w; příliš malé postavy jsou bez jmen. */
 const vejde = e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('h1,.ob,.mo,.vyk,li,.stup svg,.dav>*')].every(x => { const q = x.getBoundingClientRect(); return !q.height || q.bottom <= r.bottom + 1 && q.top >= r.top - 1; }); };
 function srovnej() {

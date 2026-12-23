@@ -230,7 +230,6 @@ const vyucujici = (st = '', skoda = 0) => TUS.mez('vyuc' + st + skoda, () => {
 const vyucujiciSvg = (st, skoda) => `<svg viewBox="-12 -18 252 260" aria-hidden="true">${vyucujici(st, skoda)}</svg>`;
 /* stupeň poničení a věta podle zbývajících životů */
 const skodaZ = (hp, max) => { const p = hp / max; return p > .75 ? 0 : p > .5 ? 1 : p > .25 ? 2 : 3; };
-const REC_OBLUDY = ['Na tohle jste se učili?', 'Au. Kdo vám poradil?', 'Počkat, tohle nebylo v plánu.', 'Dost! Zkoušku dáme jindy.', 'Dobře. Umíte to.'];
 /* Nálepky, které na plátno posílají vyřazení. Pořadí se přenáší po síti, nové přidávat jen na konec. */
 const NALEPKY = ['Smích', 'Úžas', 'Slzy', 'Palec nahoru', 'Cihla', 'Srdce'];
 const nalepka = i => TUS.mez('nal' + i, () => { const {ink, sh, cerna, kr} = PO, Z = '#e9b93c', tv = sh(kr(32, 32, 26), Z);
