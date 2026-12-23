@@ -152,3 +152,6 @@ h1,h2,.uz.boss,.jev .kb{font-family:var(--k);font-weight:400;letter-spacing:.01e
 .zb>svg{border:1.5px solid var(--ink)}.hud .pr,.smena .k,.casb{border:2px solid var(--ink)}
 .dlg>div{border:3px solid var(--ink);border-radius:14px 18px 12px 17px}
 .b,.uz.te>i,.nav i{color:var(--pap)}.b.w{color:var(--ink);background:var(--pap)}
+
+/* úprava postavy: náhled zůstává při posouvání na očích */
+.sat.drzi{position:sticky;top:54px;z-index:3}.jaf,#fig{cursor:pointer}
