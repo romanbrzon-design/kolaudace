@@ -1,10 +1,10 @@
 /* Šichta – vlastní postava (SVG skládané z vrstev), výbava z obchodu a obludy na konci fází. */
 const VZHLED = {
-  kuze: ['#ffd9bd', '#f2bd94', '#d6965f', '#9c6238', '#643c22'],
+  kuze: ['#f3d3b0', '#e6b58c', '#c98f5e', '#96633f', '#6a4630'],
   vlasy: ['krátké', 'patka', 'culík', 'dlouhé', 'kudrny', 'drdol', 'pleška'],
-  barva: ['#2b1d16', '#6b3f22', '#c98a3a', '#f0cf73', '#b5452c', '#9aa3aa', '#e85aa0'],
+  barva: ['#2b1d16', '#6f4529', '#bb8440', '#e3c876', '#ad4a30', '#a3a69f', '#cf6f8e'],
   tvar: ['nic', 'strniště', 'plnovous', 'knír', 'brýle', 'ochranné brýle'],
-  kalhoty: ['#2f4a63', '#5b5148', '#c96a1e', '#3f6b45']
+  kalhoty: ['#5d7486', '#7a6c5c', '#c4713a', '#6d8259']
 };
 const VYBAVA = [
   {id: 'h0', t: 'helma', n: 'Bez přilby', cena: 0}, {id: 'h1', t: 'helma', n: 'Žlutá přilba', cena: 0},
@@ -21,91 +21,123 @@ const VYBAVA = [
 const VEC = id => VYBAVA.find(v => v.id === id);
 const tmav = (hex, k = .8) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
-/* postava(l, nalada) → obsah SVG, viewBox 0 0 160 220; nalada: '', 'rad' (radost), 'sad' (smutek) */
-function postava(l = {}, nalada = '') {
-  const K = '#22303c', g = (o, i) => o[i | 0] || o[0];
-  const sk = g(VZHLED.kuze, l.kuze), vl = g(VZHLED.barva, l.barva), kal = g(VZHLED.kalhoty, l.kalhoty), sk2 = tmav(sk, .88);
-  const tr = {v0: '#4fb4e8', v1: '#4fb4e8', v2: '#c0392b', v3: '#e9edf0', v4: '#2b3a4a'}[l.vrch] || '#4fb4e8';
-  const v = l.vlasy | 0, t = l.tvar | 0, h = l.helma || 'h1', ram = 0;
-  let s = `<ellipse cx="80" cy="212" rx="46" ry="6" fill="#22303c" opacity=".18"/><g class="telo">`;
-  // dlouhé vlasy vzadu
-  if (v === 3) s += `<path d="M38 62Q34 118 46 122H114Q126 118 122 62Z" fill="${vl}"/>`;
-  if (v === 2) s += `<path d="M112 46q26 4 22 40q-3 14-12 16q4-24-12-34z" fill="${vl}"/>`;
+/* postava(l, nalada) → obsah SVG, viewBox 0 0 160 220; nalada: '', 'rad' (radost), 'sad' (smutek).
+   Kreslí se tuší (tus.js) ve vlastních souřadnicích: 0,0 = krk, chodidla y = 450. */
+const PT = TUS.pero(5, 5), PH = TUS.pero(3.7, 3);
+function postava(l = {}, nalada = '') { return TUS.mez('fig' + nalada + ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty', 'helma', 'vrch', 'nastroj', 'zvire'].map(k => l[k]).join(), () => nakresliPostavu(l, nalada)); }
+function nakresliPostavu(l, nalada) {
+  const {ink, sh, cerna, sraf, ud, plocha} = PT, I = TUS.INK, g = (o, i) => o[i | 0] || o[0];
+  const sk = g(VZHLED.kuze, l.kuze), kal = l.vrch === 'v3' ? '#4d7196' : g(VZHLED.kalhoty, l.kalhoty), vr = l.vrch || 'v0', ZL = '#e9b93c', OR = '#d9693a', KR = '#f2ead2';
+  const lat = {v0: '#5f97ad', v1: '#7f9fb0', v2: '#b8473a', v3: '#e6dfca', v4: '#46535f'}[vr] || '#5f97ad';
+  // ruka: rameno, loket, zápěstí; rukáv podle oblečení
+  const ruka = (r, k, z) => { const m = (a, b, t) => a + (b - a) * t, kon = vr === 'v4' ? .86 : vr === 'v0' ? 0 : .12, dal = vr === 'v0' ? [m(r[0], k[0], .72), m(r[1], k[1], .72)] : null;
+    let s = ud([[...(dal || k), 13], [...(dal ? k : [m(k[0], z[0], .5), m(k[1], z[1], .5)]), dal ? 12 : 11], [...z, 9]], sk);
+    return s + ud(dal ? [[...r, 18], [m(r[0], k[0], .4), m(r[1], k[1], .4), 18], [...dal, 17]] : [[...r, 18], [...k, 17], [m(k[0], z[0], kon), m(k[1], z[1], kon), 15]], lat) + (vr === 'v2' ? ink(`M${r[0] - 12} ${r[1] + 22}L${r[0] + 14} ${r[1] + 26}M${k[0] - 14} ${k[1] - 12}L${k[0] + 12} ${k[1] - 8}`, 3) : ''); };
+  const pest = (x, y) => sh(`M${x - 15} ${y - 14}C${x - 19} ${y} ${x - 16} ${y + 15} ${x - 8} ${y + 17}C${x} ${y + 19} ${x + 12} ${y + 17} ${x + 15} ${y + 10}C${x + 18} ${y} ${x + 15} ${y - 10} ${x + 9} ${y - 16}C${x} ${y - 20} ${x - 10} ${y - 20} ${x - 15} ${y - 14}Z`, sk) + ink(`M${x - 8} ${y + 1}L${x - 8} ${y + 15}M${x} ${y}L${x} ${y + 17}M${x + 8} ${y - 1}L${x + 7} ${y + 14}`, 2.6);
+  let s = '';
+  // nářadí v pravé ruce (vlevo na obrázku)
+  const nar = {
+    n0: () => sh('M-94 96L-84 96L-84 372L-94 372Z', '#b98a52') + sh('M-112 84L-66 84L-66 98L-112 98Z', '#8a5c37') + sh('M-116 360C-102 366 -76 366 -62 360L-62 408C-66 432 -80 446 -89 452C-98 446 -112 432 -116 408Z', '#a9b0ac') + ink('M-89 374L-89 420', 3) + sraf('M-74 366L-62 362L-62 408C-66 430 -76 442 -82 446Z', .7, 7),
+    n1: () => sh('M-102 150L-76 150L-76 450L-102 450Z', ZL) + [170, 300, 404].map(y => sh(`M-98 ${y}h18v26h-18Z`, '#cfe08a', 2.8) + ink(`M-98 ${y + 9}h18M-98 ${y + 17}h18`, 2)).join(''),
+    n2: () => sh('M-152 214L-72 208L-68 246L-150 246Z', '#3f7f86') + sh('M-100 240L-74 240L-68 292L-98 294Z', '#3f7f86') + sh('M-110 288L-58 286L-58 306L-110 308Z', '#39352f') + sh('M-170 220L-152 218L-152 242L-170 240Z', '#8b8f8a') + ink('M-206 230L-170 230', 6) + ink('M-140 224L-112 222M-140 232L-112 230', 2.4),
+    n3: () => ink('M-88 316L-124 450M-88 316L-54 450M-88 316L-88 446', 9) + sh('M-114 256L-62 256L-62 318L-114 318Z', ZL) + sh('M-104 232L-72 232L-72 256L-104 256Z', '#39352f') + sh('M-102 276h28v16h-28Z', KR, 3) + `<path class="paprsek" d="M-215 244H215" stroke="#c8321e" stroke-width="5"/>`
+  }[l.nastroj];
   // nohy a boty
-  s += `<path d="M57 158h22v44H57zM81 158h22v44H81z" fill="${kal}"/><path d="M50 200h29v12H46q0-10 4-12zM81 200h29q4 2 4 12H81z" fill="#5a3b22"/><path d="M46 209h33v3H46zM81 209h33v3H81z" fill="${K}"/>`;
-  // levá ruka
-  s += `<g transform="rotate(${nalada === 'rad' ? 128 : 0} 52 118)"><rect x="37" y="112" width="17" height="44" rx="8" fill="${tr}"/><circle cx="45.5" cy="158" r="8.5" fill="${sk}"/></g>`;
-  // trup
-  s += `<path d="M50 118q0-12 12-12h36q12 0 12 12v46H50z" fill="${tr}"/>`;
-  if (l.vrch === 'v1') s += `<path d="M50 116q2-10 12-10h8l10 18 10-18h8q10 0 12 10v46H82v-34h-4v34H50z" fill="#ff7a1a"/><path d="M50 140h28v7H50zM82 140h28v7H82zM58 107h6v33h-6zM96 107h6v33h-6z" fill="#f4f7a0"/>`;
-  if (l.vrch === 'v2') s += `<path d="M58 106v58M72 106v58M88 106v58M102 106v58M50 122h60M50 138h60M50 152h60" stroke="${K}" stroke-width="3" opacity=".45"/><path d="M68 106l12 10 12-10" fill="none" stroke="#fff" stroke-width="3"/>`;
-  if (l.vrch === 'v3') s += `<path d="M58 128h44v36H58z" fill="#2f6fb0"/><path d="M62 106v24M98 106v24" stroke="#2f6fb0" stroke-width="7"/><rect x="68" y="134" width="24" height="14" rx="2" fill="#245a91"/><path d="M73 130v9M78 130v9" stroke="#f2b632" stroke-width="2.5"/><circle cx="62" cy="129" r="2.5" fill="#f2b632"/><circle cx="98" cy="129" r="2.5" fill="#f2b632"/>`;
-  if (l.vrch === 'v4') s += `<path d="M68 106h24l-12 40z" fill="#fff"/><path d="M80 112l5 6-3 22-2 4-2-4-3-22z" fill="#e8562a"/><path d="M66 106l14 42 14-42" fill="none" stroke="#1d2935" stroke-width="3"/><circle cx="80" cy="154" r="2" fill="#f2b632"/><rect x="92" y="124" width="11" height="8" rx="1" fill="#fff"/>`;
-  s += `<path d="M50 158h60v8H50z" fill="#7a4a2b"/><path d="M75 157h10v10H75z" fill="#f2b632"/>`;
-  // hlava
-  s += `<rect x="70" y="92" width="20" height="18" fill="${sk2}"/><rect x="42" y="30" width="76" height="70" rx="32" fill="${sk}"/><circle cx="42" cy="68" r="8" fill="${sk}"/><circle cx="118" cy="68" r="8" fill="${sk}"/>`;
+  s += ud([[-19, 208, 27], [-25, 290, 25], [-28, 350, 21], [-31, 402, 20]], kal) + ud([[19, 208, 27], [30, 290, 25], [36, 350, 21], [43, 402, 20]], kal) + plocha('M-43 198L43 198L44 240L4 264L-4 264L-44 240Z', kal) + ink('M1 226C2 244 1 254 0 268', 3.4);
+  s += sraf('M6 256C12 300 20 340 26 398L38 398C32 340 28 300 26 246Z', .5, 8) + sraf('M-45 250C-50 300 -50 350 -50 396L-40 396C-39 340 -37 300 -34 252Z', .5, 8) + ink('M-40 340C-32 348 -20 348 -10 340M22 342C32 350 44 348 56 338', 3);
+  for (const x of [-31, 44]) s += sh(`M${x - 21} 396C${x - 23} 418 ${x - 25} 434 ${x - 23} 450L${x + 50} 450C${x + 52} 434 ${x + 40} 426 ${x + 21} 420C${x + 19} 412 ${x + 19} 404 ${x + 19} 396Z`, '#7c5236') + cerna(`M${x - 24} 441L${x + 51} 441L${x + 52} 452L${x - 25} 452Z`) + ink(`M${x + 4} 411L${x + 19} 407M${x + 8} 420L${x + 23} 416`, 3);
+  // krk a trup
+  s += sh('M-17 24L-19 64L19 64L17 24Z', sk) + cerna('M-16 38C-4 50 10 50 18 40L18 53C6 58 -6 56 -17 47Z');
+  const trup = 'M-48 66C-28 53 26 53 46 66C54 104 46 154 45 210L-45 210C-48 154 -58 106 -48 66Z';
+  const zapesti = {n0: [-88, 214], n1: [-88, 136], n2: [-86, 226], n3: [-88, 214]}[l.nastroj] || [-80, 226];
+  if (nar) s += nar();
+  s += ruka([-42, 82], l.nastroj === 'n1' ? [-82, 122] : [-78, 148], [zapesti[0], zapesti[1] - 14]) + pest(...zapesti);
+  // druhá ruka: radost = nahoru, smutek = visí, jinak v bok
+  const R2 = nalada === 'rad' ? [[42, 82], [88, 54], [92, -12]] : nalada === 'sad' ? [[42, 82], [58, 146], [58, 206]] : [[42, 82], [92, 138], [56, 188]];
+  if (nalada === 'rad') s += pest(94, -30) + ruka(...R2); else if (nalada === 'sad') s += ruka(...R2) + pest(58, 222); else s += ruka(...R2);
+  s += sh(trup, lat);
+  if (vr === 'v0') s += ink('M-20 57C-12 72 12 72 20 57', 3.4) + sraf('M26 96L46 90L44 208L20 208Z', .9, 8);
+  if (vr === 'v1') { s += sh('M-19 58L-2 76L2 84L17 58L25 64L10 94L2 84L-8 94L-27 64Z', lat, 3) + sh('M-48 66L-25 59L-3 120L-3 206L-46 206C-48 152 -58 106 -48 66Z', OR) + sh('M46 66L23 59L3 120L3 206L46 206C46 152 54 102 46 66Z', OR);
+    for (const d of ['M-52 142L-3 146L-3 163L-49 159Z', 'M50 142L3 146L3 163L48 159Z', 'M-42 64L-29 60L-21 144L-35 143Z', 'M40 64L28 60L21 144L35 143Z']) s += sh(d, KR, 2.8);
+    s += sraf('M24 164L48 160L46 206L14 206Z', .9, 7) + sraf('M-54 102L-39 102L-37 206L-48 206Z', .9, 7); }
+  if (vr === 'v2') s += ink('M-32 60C-34 110 -30 160 -28 208M-14 58L-12 208M18 58L16 208M33 61C36 110 32 160 30 208M-52 96L50 96M-52 126L48 126M-49 156L46 156M-47 184L45 184', 3.6, '#5b1f1a') + sh('M-24 58L-2 80L-12 94L-32 66Z', lat, 3.4) + sh('M22 58L2 80L12 94L32 66Z', lat, 3.4) + ink('M1 82L1 208', 3);
+  if (vr === 'v3') s += sh('M-32 58L-20 56L-14 118L-28 118Z', kal, 3.6) + sh('M30 58L18 56L14 118L28 118Z', kal, 3.6) + sh('M-34 114L34 114L44 208L-44 208Z', kal) + sh('M-18 128L18 128L18 156L-18 156Z', '#5d83a8', 3) + ink('M-6 122L-6 146M4 122L4 146', 3.4, '#c99a2c') + sh('M-22 116a4 4 0 1 0 .1 0Z', ZL, 2.4) + sh('M22 116a4 4 0 1 0 .1 0Z', ZL, 2.4) + sraf('M22 160L38 156L42 206L16 206Z', .9, 7);
+  if (vr === 'v4') s += sh('M-20 57L20 57L2 158Z', KR, 3) + sh('M-6 66L6 66L10 118L1 136L-8 118Z', '#b8473a', 3) + sh('M-24 58L0 154L-14 154L-38 108L-30 100L-40 92Z', '#55636f', 3.6) + sh('M24 58L2 154L14 154L38 108L30 100L40 92Z', '#55636f', 3.6) + ink('M1 154L1 208', 3) + sh('M22 128L38 126L38 136L22 138Z', KR, 2.6) + sraf('M14 160L44 160L44 206L10 206Z', .9, 7, 2.4, '#15171a');
+  if (vr !== 'v4') s += sh('M-46 201L46 201L46 218L-46 218Z', '#6b4a33') + sh('M-9 200L9 200L9 219L-9 219Z', ZL, 3.2); else s += ink('M-45 209L45 209', 5);
+  if (!nalada) s += pest(50, 200);
+  // hlava ve třičtvrtečním pohledu, větší kvůli čitelnosti na mobilu
+  s += `<g transform="translate(${nalada === 'sad' ? '4 48) rotate(7' : '0 42'}) scale(1.42) translate(0 -42)">${hlava(l, nalada, sk)}</g>`;
+  return `<path d="${'M34 212C60 207 110 207 128 212C108 217 56 217 34 212Z'}" fill="${I}" opacity=".22"/><g class="telo"><g transform="translate(74 212) scale(.372) translate(0 -450)">${s}</g></g>${partak(l.zvire)}`;
+}
+function hlava(l, nalada, sk) {
+  const {ink, sh, cerna, sraf, ud, kr, plocha} = PH, I = TUS.INK, vl = VZHLED.barva[l.barva | 0] || VZHLED.barva[0], v = l.vlasy | 0, t = l.tvar | 0, h = l.helma || 'h1', ph = h !== 'h0', ZL = '#e9b93c';
+  let s = '';
+  if (v === 3) s += sh('M-28 -34C-50 -6 -50 44 -42 66C-28 74 -8 68 -4 50L22 50C32 36 34 8 30 -14Z', vl) + ink('M-38 10C-38 30 -36 46 -34 60M-30 14C-30 34 -28 50 -26 62', 2);
+  if (v === 2) s += ud([[-26, -20, 8], [-48, -14, 12], [-56, 12, 10], [-48, 38, 3]], vl) + ink('M-42 -12C-50 0 -52 14 -50 28', 2);
+  if (v === 5) s += sh(ph ? kr(-40, 14, 14) : kr(-8, -66, 15), vl) + ink(ph ? 'M-48 10C-42 4 -34 8 -34 16' : 'M-17 -70C-10 -78 2 -74 2 -64', 2);
+  // lebka, obličej, ucho
+  s += sh('M-28 -8C-34 -46 -12 -56 4 -55C24 -54 33 -36 28 -10Z', sk) + sh('M-27 -16C-30 8 -25 24 -15 33C-7 40 4 46 13 44C21 42 25 34 27 24C28 16 29 10 27 4C25 -2 29 -6 28 -16Z', sk) + plocha('M-25 -22H26V-8H-25Z', sk);
   // vlasy
-  if (v === 0) s += `<path d="M42 62q-4-36 38-36t38 36q-6-14-14-16H56q-8 2-14 16z" fill="${vl}"/>`;
-  if (v === 1) s += `<path d="M42 64q-6-40 38-40t38 40q-4-12-10-14q-34 2-46-10q-4 14-20 24z" fill="${vl}"/>`;
-  if (v === 2 || v === 3) s += `<path d="M41 70q-6-46 39-46t39 46q-6-22-20-26q-30 6-58 26z" fill="${vl}"/>`;
-  if (v === 4) s += [[46, 52], [50, 36], [64, 27], [80, 24], [96, 27], [110, 36], [114, 52]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="13" fill="${vl}"/>`).join('');
-  if (v === 5) s += `<circle cx="80" cy="16" r="14" fill="${vl}"/><path d="M42 62q-4-36 38-36t38 36q-14-20-38-20t-38 20z" fill="${vl}"/>`;
-  // obličej
-  const oy = 66;
-  s += nalada === 'rad' ? `<path d="M57 ${oy}q6-9 12 0M91 ${oy}q6-9 12 0" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`
-    : `<g class="oci"><ellipse cx="63" cy="${oy}" rx="5" ry="6.5" fill="${K}"/><ellipse cx="97" cy="${oy}" rx="5" ry="6.5" fill="${K}"/><circle cx="65" cy="${oy - 2.5}" r="1.8" fill="#fff"/><circle cx="99" cy="${oy - 2.5}" r="1.8" fill="#fff"/></g>`;
-  s += `<path d="M54 ${oy - 13}q8-${nalada === 'sad' ? -3 : 5} 16 0M90 ${oy - 13}q8-${nalada === 'sad' ? -3 : 5} 16 0" stroke="${v === 6 ? K : vl}" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="80" cy="75" rx="5" ry="4" fill="${sk2}"/>`;
-  if (t === 1) s += `<path d="M46 76q4 24 34 24t34-24q-6 8-14 6-10-4-20 0-10-4-20 0-8 2-14-6z" fill="${vl}" opacity=".28"/>`;
-  if (t === 2) s += `<path d="M44 70q0 40 36 40t36-40q-6 12-16 10-10-3-20 0-10-3-20 0-10 2-16-10z" fill="${vl}"/>`;
-  s += nalada === 'sad' ? `<path d="M70 92q10-8 20 0" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
-    : nalada === 'rad' ? `<path d="M67 84h26q-1 13-13 13t-13-13z" fill="#7a2430"/><path d="M69 84h22v4H69z" fill="#fff"/>`
-    : `<path d="M69 86q11 9 22 0" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-  if (t === 3) s += `<path d="M80 79q-10-4-20 6q12 4 20-1q8 5 20 1q-10-10-20-6z" fill="${vl}"/>`;
-  if (t === 4) s += `<g fill="#ffffff55" stroke="${K}" stroke-width="3"><circle cx="63" cy="${oy}" r="12"/><circle cx="97" cy="${oy}" r="12"/><path d="M75 ${oy}h10" fill="none"/></g>`;
-  if (t === 5) s += `<path d="M46 56h68v10q0 12-14 12-10 0-20-6-10 6-20 6-14 0-14-12z" fill="#ffe36b99" stroke="#ff7a1a" stroke-width="3"/>`;
+  const cap = {0: 'M-31 5C-38 -42 -16 -61 6 -59C29 -57 37 -36 30 -13C26 -24 20 -32 12 -34C0 -32 -10 -32 -16 -26C-20 -16 -20 -6 -22 1C-26 -2 -30 0 -31 5Z', 4: 'M-30 14C-42 10 -44 -4 -36 -10C-48 -18 -42 -34 -32 -34C-34 -50 -16 -60 -8 -53C0 -67 18 -63 20 -53C34 -55 42 -38 34 -30C42 -22 38 -10 30 -10C26 -20 20 -26 12 -27C2 -21 -8 -21 -16 -25C-18 -12 -20 -2 -22 5Z', 6: 'M-30 8C-34 -4 -34 -14 -30 -22C-24 -16 -20 -8 -21 2C-25 0 -28 4 -30 8Z'};
+  cap[1] = cap[2] = cap[3] = 'M-31 9C-40 -42 -18 -63 8 -61C32 -59 38 -34 30 -9C28 -18 26 -22 22 -27C8 -14 -8 -16 -17 -22C-20 -12 -20 -4 -22 3C-26 0 -30 4 -31 9Z'; cap[5] = cap[0];
+  s += sh(cap[v] || cap[0], vl); if (!ph && v !== 6) s += ink('M-24 -26C-20 -44 -6 -52 6 -52M-12 -34C-6 -42 6 -46 16 -44', 2.2, vl === '#2b1d16' ? '#6b5a4c' : I);
+  s += sh('M-22 0C-32 -6 -34 14 -23 17C-20 14 -20 6 -22 0Z', sk, 3) + ink('M-28 5C-25 5 -25 9 -26 11', 2);
+  // vousy
+  if (t === 1) s += sraf('M-22 14C-18 28 -6 40 8 43C18 44 24 36 26 22C18 34 6 36 -4 28C-12 26 -18 20 -22 14Z', .9, 3.4, 1.5);
+  if (t === 2) s += sh('M-26 8C-29 34 -16 48 2 53C18 56 30 44 30 20C24 14 16 16 10 18C2 16 -10 20 -17 10Z', vl) + ink('M-12 28C-8 38 -2 44 4 46M20 40C24 36 26 32 26 28', 2, '#00000088');
+  // oči, obočí, nos, ústa
+  s += nalada === 'rad' ? ink('M-3 -1C0 -8 6 -8 9 -1M16 -1C19 -7 24 -7 26 -1', 3.6) : `<g class="oci" style="transform-origin:10px -4px">${cerna(kr(4, -4, 3.3, 5))}${cerna(kr(20.5, -4, 2.9, 4.8))}</g>`;
+  s += nalada === 'sad' ? ink('M-5 -10C0 -14 5 -17 10 -17M16 -17C21 -17 25 -14 28 -10', 3.8) : ink('M-5 -13C0 -18 6 -17 10 -14M17 -15C20 -17 24 -16 27 -12', 3.8);
+  s += ink('M13 -4C15 4 21 9 20 13C18 16 14 16 11 14', 3.2);
+  if (t === 3) s += sh('M13 18C4 16 -4 20 -7 28C2 30 10 28 14 24C18 28 24 28 29 25C26 18 20 16 13 18Z', vl, 2.6);
+  s += nalada === 'rad' ? sh('M0 23C8 27 16 26 23 21C24 34 16 38 11 37C5 36 1 31 0 23Z', '#7a2a26', 3) + plocha('M3 25C10 28 16 27 21.500 24L21 28C15 31 8 31 4 29Z', '#f7efda') : nalada === 'sad' ? ink('M3 32C8 25 16 25 21 29', 3.2) : t === 3 ? ink('M6 32C10 34 14 34 18 32', 2.8) : ink('M2 25C8 30 16 29 22 22', 3.2) + ink('M8 33C11 35 14 35 17 33', 2.2);
+  if (t < 2) s += ink('M0 21C-2 24 -2 27 0 29', 2);
+  if (t === 4) s += plocha(kr(3, -3, 10) + kr(22, -3, 8.5, 10), '#ffffff55') + ink(kr(3, -3, 10) + kr(22, -3, 8.5, 10) + 'M-7 -4L-24 -2', 2.8);
+  if (t === 5) s += plocha('M-10 -14L31 -14L31 0C31 9 20 9 15 5C10 10 -10 10 -10 0Z', '#ecd78a99') + ink('M-10 -14L31 -14L31 0C31 9 20 9 15 5C10 10 -10 10 -10 0Z', 3) + ink('M-10 -8L-28 -4', 5);
   // přilby
-  const hel = (c, c2) => `<path d="M40 48q0-36 40-36t40 36z" fill="${c}"/><path d="M71 12h18v36H71z" fill="${c2}"/><path d="M34 46h92q4 0 4 5t-4 5H34q-4 0-4-5t4-5z" fill="${c2}"/><path d="M50 36q4-14 16-17" stroke="#fff" stroke-width="4" opacity=".6" fill="none" stroke-linecap="round"/>`;
-  if (h === 'h1') s += hel('#ffd21f', '#f0b400'); if (h === 'h2') s += hel('#ff7a1a', '#de5c00');
-  if (h === 'h3') s += hel('#ffffff', '#dfe6ea') + `<rect x="30" y="54" width="14" height="24" rx="6" fill="#c0281e"/><rect x="116" y="54" width="14" height="24" rx="6" fill="#c0281e"/>`;
-  if (h === 'h4') s += `<path d="M40 40Q12 34 16 4q12 18 30 18zM120 40q28-6 24-36q-12 18-30 18z" fill="#f6efe2"/>` + hel('#9aa3aa', '#6d7780') + `<circle cx="52" cy="51" r="2.5" fill="#f2b632"/><circle cx="80" cy="51" r="2.5" fill="#f2b632"/><circle cx="108" cy="51" r="2.5" fill="#f2b632"/>`;
-  if (h === 'h5') s += hel('#ffcf33', '#e39d00') + `<path d="M80 18l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#fff6c9"/>`;
-  // pravá ruka s nářadím
-  const nas = {n0: `<path d="M114 78h5v96h-5z" fill="#b0793f"/><path d="M107 78h19v5h-19z" fill="#7a4a2b"/><path d="M104 172h25v18q-6 14-12.5 16q-6.5-2-12.5-16z" fill="#8b98a3"/>`,
-    n1: `<rect x="109" y="96" width="14" height="96" rx="2" fill="#ffd21f" stroke="${K}" stroke-width="1.5"/><rect x="112" y="136" width="8" height="16" rx="3" fill="#b8f26b"/><path d="M112 142h8M112 146h8" stroke="${K}"/>`,
-    n2: `<path d="M104 148h34v14h-34z" fill="#1f7a8c"/><path d="M106 160h12v20h-12z" fill="#1f7a8c"/><path d="M103 178h18v8h-18z" fill="${K}"/><path d="M138 151h8v8h-8z" fill="${K}"/><path d="M146 154h14v2h-14z" fill="#8b98a3"/>`,
-    n3: `<path d="M116 170L104 210M116 170L130 210M116 170V208" stroke="#b0793f" stroke-width="3"/><rect x="104" y="146" width="24" height="24" rx="3" fill="#ffd21f" stroke="${K}" stroke-width="1.5"/><rect x="109" y="138" width="14" height="9" fill="${K}"/><path class="paprsek" d="M0 143H160" stroke="#ff2d1a" stroke-width="2"/>`}[l.nastroj] || '';
-  s += `<g transform="rotate(${ram} 108 118)">${nas}<rect x="106" y="112" width="17" height="44" rx="8" fill="${tr}"/><circle cx="115" cy="158" r="8.5" fill="${sk}"/></g></g>`;
-  // parťák
-  if (l.zvire === 'p1') s += `<g class="zvire" transform="translate(8 184)"><path d="M4 14q2-12 16-10l4-6q8-2 8 6l4 2-5 2q-1 14-15 13z" fill="#8b98a3"/><path d="M8 14q8-6 16 0-6 6-16 0z" fill="#5f6d78"/><circle cx="27" cy="1.5" r="1.5" fill="#e8562a"/><path d="M17 20v7M22 20v7" stroke="#e8562a" stroke-width="2"/></g>`;
-  if (l.zvire === 'p2') s += `<g class="zvire" transform="translate(2 170)"><path d="M6 40Q-6 26 4 14" stroke="#e08a3a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 42q-2-22 14-22t14 22z" fill="#e08a3a"/><path d="M8 2l7 5h10l7-5v16q-2 9-12 9T8 18z" fill="#f09a48"/><circle cx="15" cy="14" r="2" fill="${K}"/><circle cx="25" cy="14" r="2" fill="${K}"/><path d="M18 19h4l-2 2z" fill="#c0392b"/><path d="M10 5q10-9 20 0z" fill="#ffd21f"/></g>`;
-  if (l.zvire === 'p3') s += `<g class="zvire" transform="translate(-4 164)"><path d="M8 48V28q0-8 12-8h8q10 0 10 10v18h-7V38H15v10z" fill="#7a4a2b"/><path d="M12 4h22q8 6 8 14h-10q-2 8-12 6-10-2-8-20z" fill="#8f5a35"/><path d="M12 4q-10 4-6 18 8-2 8-12z" fill="#5a3b22"/><circle cx="26" cy="11" r="2" fill="${K}"/><circle cx="41" cy="16" r="2.5" fill="${K}"/><path d="M12 24h20v4H12z" fill="#e8562a"/></g>`;
+  const hel = (c, c2) => sh('M-36 -13C-39 -45 -19 -62 3 -62C28 -61 38 -41 36 -14C14 -24 -14 -23 -36 -13Z', c) + ink('M-3 -61C-10 -51 -12 -36 -11 -21M10 -61C16 -51 18 -36 17 -19', 3) + sh('M-39 -14C-17 -25 20 -25 52 -8C52 -3 45 -2 37 -5C14 -15 -14 -14 -38 -5Z', c2 || c) + sraf('M-34 -19C-36 -42 -27 -53 -16 -57C-24 -44 -26 -33 -24 -21Z', 1.1, 5, 2);
+  if (h === 'h1') s += hel(ZL); if (h === 'h2') s += hel('#d9693a');
+  if (h === 'h3') s += hel('#f2ead2') + ink('M-22 -24L-25 4', 6) + sh('M-35 -4C-38 8 -36 22 -28 24C-18 24 -14 16 -15 6C-16 -4 -22 -9 -28 -8C-32 -8 -34 -6 -35 -4Z', '#b8473a') + ink('M-29 -1C-31 6 -30 12 -27 17', 2.2);
+  if (h === 'h4') s += sh('M-32 -28C-54 -28 -66 -44 -62 -70C-54 -54 -42 -50 -26 -48Z', '#f2ead2') + sh('M34 -28C54 -28 66 -44 62 -70C54 -54 42 -50 28 -48Z', '#f2ead2') + ink('M-52 -44L-44 -52M52 -44L45 -52', 2.4) + hel('#a9b0ac', '#8b8f8a') + [-26, -4, 20, 38].map((x, i) => cerna(kr(x, [-14, -19, -17, -10][i], 2))).join('');
+  if (h === 'h5') s += hel('#eec23a', '#d79a22') + sh('M3 -52L7 -43L16 -42L9 -36L11 -27L3 -32L-5 -27L-3 -36L-10 -42L-1 -43Z', '#fbf0c2', 2.4) + ink('M46 -52L56 -62M52 -42L66 -46M34 -64L38 -76', 3);
   return s;
+}
+/* parťáci stojí vpravo u nohou */
+function partak(z) {
+  const {ink, sh, cerna, sraf, kr} = PT, wrap = (t, s) => `<g class="zvire" transform="${t}">${s}</g>`;
+  if (z === 'p1') return wrap('translate(136 212) scale(.36)', ink('M-6 -26L-8 0M10 -26L10 0M-18 0L0 0M2 0L20 0', 5, '#b8573a') + sh('M-62 -34C-40 -40 -30 -62 -8 -66C8 -68 14 -82 18 -94C24 -110 48 -110 52 -94C54 -84 50 -76 48 -66C46 -38 24 -22 -4 -22C-24 -22 -44 -26 -62 -34Z', '#9aa7ab') + sh('M-44 -36C-26 -56 0 -60 18 -50C8 -34 -20 -28 -44 -36Z', '#77868c', 4) + ink('M-24 -40C-12 -46 0 -48 8 -46', 3) + sh('M50 -94L66 -88L50 -84Z', '#d9693a', 3.4) + cerna(kr(38, -94, 4)) + sraf('M20 -78L48 -72C48 -62 44 -54 38 -48L16 -62Z', .4, 6));
+  if (z === 'p2') return wrap('translate(136 212) scale(.36)', ink('M-34 -12C-66 -16 -66 -56 -48 -70', 13) + ink('M-34 -12C-66 -16 -66 -56 -48 -70', 7, '#cf8440') + sh('M-38 0C-46 -34 -30 -66 0 -68C30 -66 44 -34 38 0Z', '#cf8440') + ink('M-10 0L-10 -22M12 0L12 -22M-34 -30L-20 -28M-34 -18L-22 -17M34 -30L22 -28', 3.4) + sh('M-34 -112L-28 -134L-10 -124L14 -124L32 -134L36 -112C40 -84 24 -64 2 -64C-22 -64 -38 -84 -34 -112Z', '#dc954f') + sh('M-30 -118C-30 -146 -10 -152 2 -152C18 -152 34 -142 34 -118C14 -126 -10 -126 -30 -118Z', '#e9b93c') + ink('M-38 -116C-14 -128 18 -128 44 -114', 6) + cerna(kr(-10, -100, 4, 6)) + cerna(kr(16, -100, 4, 6)) + cerna('M-3 -88L9 -88L3 -81Z') + ink('M3 -81C-2 -74 -8 -76 -10 -78M3 -81C8 -74 14 -76 16 -78M-22 -88L-48 -92M-22 -82L-46 -80M28 -88L54 -92M28 -82L52 -80', 2.6));
+  if (z !== 'p3') return '';
+  const PS = '#a8683c', noha = x => sh(`M${x - 9} -34L${x - 8} -8C${x - 9} -2 ${x - 8} 0 ${x - 4} 0L${x + 14} 0C${x + 16} -6 ${x + 10} -9 ${x + 8} -9L${x + 10} -34Z`, PS);
+  return wrap('translate(131 213) scale(.235)', PT.sh('M-96 -52C-118 -60 -130 -82 -128 -98C-120 -90 -112 -74 -92 -66Z', PS, 7) + noha(-68) + noha(38) + sh('M-100 -50C-98 -72 -70 -74 -40 -70C-10 -68 14 -72 34 -80L62 -104L82 -74C74 -52 66 -36 48 -30C10 -22 -50 -22 -82 -28C-94 -32 -100 -40 -100 -50Z', PS, 7) + noha(-84) + noha(54) + sraf('M-90 -38C-50 -28 20 -28 52 -38L48 -29C10 -22 -50 -22 -82 -27Z', .8, 9, 4) + sh('M42 -78L60 -58L68 -64L52 -86Z', '#d9693a', 5) + sh('M52 -112C56 -128 78 -132 90 -120L128 -104C134 -100 132 -90 124 -90L100 -88C96 -80 82 -78 72 -80C58 -84 50 -98 52 -112Z', PS, 7) + cerna(kr(126, -102, 7)) + ink('M124 -94C116 -90 108 -92 102 -96', 4) + cerna(kr(91, -112, 5, 6)) + sh('M62 -122C48 -118 42 -96 48 -76C56 -68 68 -78 70 -92C74 -104 74 -116 62 -122Z', '#7d4a2a', 6));
 }
 
 /* Obludy = závady na konci každé fáze. viewBox 0 0 160 160 */
 const OBLUDY = {
-  m1: {n: 'Spodní voda', h: 'Teče ti do základů.', b: '#2f86d6'}, m2: {n: 'Trhlina', h: 'Leze zdí a šíří se.', b: '#c4532f'},
-  m3: {n: 'Průhyb', h: 'Sedí ti na stropě.', b: '#8b98a3'}, m4: {n: 'Zatékání', h: 'Našlo si cestu pod krytinu.', b: '#4a5fc4'},
-  m5: {n: 'Průvan', h: 'Fouká každou spárou.', b: '#7fc9d8'}, m6: {n: 'Vrzavá podlaha', h: 'Ozve se vždycky v noci.', b: '#a86a32'},
-  m7: {n: 'Ucpaný odpad', h: 'Bublá a nejde pryč.', b: '#6f7d3a'}, m8: {n: 'Plíseň', h: 'Miluje tepelné mosty.', b: '#3f8f57'},
-  finale: {n: 'Kolaudační komise', h: 'Chce vidět všechny doklady.', b: '#4b3a6b'}
+  m1: {n: 'Spodní voda', h: 'Teče ti do základů.', b: '#6f9fb8'}, m2: {n: 'Trhlina', h: 'Leze zdí a šíří se.', b: '#c4704c'},
+  m3: {n: 'Průhyb', h: 'Sedí ti na stropě.', b: '#a3aaa3'}, m4: {n: 'Zatékání', h: 'Našlo si cestu pod krytinu.', b: '#7d8fb0'},
+  m5: {n: 'Průvan', h: 'Fouká každou spárou.', b: '#a9c9c4'}, m6: {n: 'Vrzavá podlaha', h: 'Ozve se vždycky v noci.', b: '#b98a52'},
+  m7: {n: 'Ucpaný odpad', h: 'Bublá a nejde pryč.', b: '#8a9150'}, m8: {n: 'Plíseň', h: 'Miluje tepelné mosty.', b: '#8fa35a'},
+  finale: {n: 'Kolaudační komise', h: 'Chce vidět všechny doklady.', b: '#6d6480'}
 };
-function obluda(f, zranena) {
-  const K = '#22303c', o = OBLUDY[f] || OBLUDY.m1, b = o.b, t = tmav(b, .72);
-  const oci = (x, y, d = 22, r = 11) => [x - d, x + d].map((a, i) => `<circle cx="${a}" cy="${y}" r="${r}" fill="#fff"/>${zranena ? `<path d="M${a - 5} ${y - 5}l10 10M${a + 5} ${y - 5}l-10 10" stroke="${K}" stroke-width="3"/>` : `<circle cx="${a - 2}" cy="${y + 2}" r="${r * .5}" fill="${K}"/>`}<path d="M${a - r} ${y - r + (i ? 6 : -4)}L${a + r} ${y - r + (i ? -4 : 6)}" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`).join('');
-  const zuby = (x, y, w = 40) => `<path d="M${x - w / 2} ${y}h${w}q-2 16-${w / 2} 16t-${w / 2}-16z" fill="#3a1420"/><path d="M${x - w / 2 + 3} ${y}l5 7 5-7zM${x + w / 2 - 13} ${y}l5 7 5-7z" fill="#fff"/>`;
+const PO = TUS.pero(3.4, 3);
+function obluda(f, zranena) { return TUS.mez('obl' + f + !!zranena, () => nakresliObludu(f, zranena)); }
+function nakresliObludu(f, zranena) {
+  const {ink, sh, cerna, sraf, kr, plocha} = PO, o = OBLUDY[f] || OBLUDY.m1, b = o.b, B = '#f7efda', t = tmav(b, .72);
+  const oci = (x, y, d = 20, r = 13) => [x - d, x + d].map((a, i) => sh(kr(a, y, r, r * 1.12), B, 3) + (zranena ? ink(`M${a - 6} ${y - 6}L${a + 6} ${y + 6}M${a + 6} ${y - 6}L${a - 6} ${y + 6}`, 4) : cerna(kr(a - 4, y + 3, r * .42, r * .52)))).join('') + ink(`M${x - d - r - 4} ${y - r - 7}L${x - d + r} ${y - r + 3}M${x + d + r + 4} ${y - r - 7}L${x + d - r} ${y - r + 3}`, 6);
+  const zuby = (x, y, w = 44) => { const h = w / 2; return zranena ? ink(`M${x - h} ${y + 12}C${x - h / 2} ${y} ${x + h / 2} ${y} ${x + h} ${y + 12}`, 5) : cerna(`M${x - h} ${y}C${x - h / 2} ${y + 7} ${x + h / 2} ${y + 7} ${x + h} ${y - 1}C${x + h * .9} ${y + 18} ${x + h * .4} ${y + 25} ${x} ${y + 25}C${x - h * .5} ${y + 25} ${x - h * .9} ${y + 16} ${x - h} ${y}Z`) + plocha(`M${x - h * .75} ${y + 2}L${x - h * .5} ${y + 11}L${x - h * .25} ${y + 4}ZM${x + h * .2} ${y + 4}L${x + h * .45} ${y + 12}L${x + h * .7} ${y + 2}ZM${x - h * .3} ${y + 23}L${x - h * .1} ${y + 15}L${x + h * .1} ${y + 24}Z`, B); };
   const tela = {
-    m1: `<path d="M80 12Q132 78 132 106q0 44-52 44t-52-44q0-28 52-94z" fill="${b}"/><path d="M48 104q0-18 14-38" stroke="#bfe3ff" stroke-width="7" fill="none" stroke-linecap="round"/>${oci(80, 86)}${zuby(80, 112)}<path d="M4 150q12-14 24 0t24 0 24 0 24 0 24 0 24 0v10H4z" fill="${t}"/>`,
-    m2: `<path d="M22 20h116v130H22z" fill="${b}"/><path d="M22 46h116M22 72h116M22 98h116M22 124h116M60 20v26M104 20v26M42 46v26M84 46v26M122 46v26M60 72v26M104 72v26M42 98v26M122 98v26M60 124v26M104 124v26" stroke="#f3d9c4" stroke-width="3"/><path d="M84 20l-12 22 18 14-16 18 10 14-14 22 16 16-10 24" stroke="${K}" stroke-width="8" fill="none"/>${oci(80, 70, 28)}${zuby(80, 100, 46)}`,
-    m3: `<path d="M6 34h148v18q-74 78-148 0z" fill="${b}"/><path d="M6 34h148v10H6z" fill="#b9c4cc"/><path d="M14 52v98M146 52v98" stroke="${t}" stroke-width="12"/><path d="M20 46q60 56 120 0" stroke="${t}" stroke-width="4" fill="none" stroke-dasharray="8 6"/>${oci(80, 62)}${zuby(80, 82, 34)}<path d="M80 98v30m-9-10l9 12 9-12" stroke="#e0301e" stroke-width="6" fill="none"/>`,
-    m4: `<path d="M34 78q-26-2-22-26t28-20q8-24 38-22t36 24q30-4 34 20t-26 24z" fill="${b}"/>${oci(80, 50)}${zuby(80, 66, 34)}<g class="kapky" fill="#5cb8ff"><path d="M40 92q10 16 0 20t0-20zM66 104q12 18 0 23t0-23zM94 92q10 16 0 20t0-20zM120 106q12 18 0 23t0-23zM52 130q10 15 0 19t0-19zM106 132q10 15 0 19t0-19z"/></g>`,
-    m5: `<path d="M80 150q-14-8-6-16-38-2-32-22-32-8-20-34-16-34 30-46 40-14 66 8 34 20 14 46 4 26-26 30-4 20-20 18 4 10-6 16z" fill="${b}"/><path d="M30 60q50 18 100-4M36 92q44 14 82-2M58 118q22 8 42-2" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/>${oci(80, 54)}<circle cx="80" cy="84" r="11" fill="#3a1420"/>`,
-    m6: `<path d="M10 104h140v18H10z" fill="${t}"/><path d="M14 62l42-10 4 48-44 6zM62 52l42 4-2 46-40-2zM108 58l42-4-4 48-40 2z" fill="${b}"/><path d="M22 76l26-6M24 90l28-4M70 66l26 2M116 72l26-2M114 90l28-2" stroke="${t}" stroke-width="3"/>${oci(80, 70, 26)}${zuby(80, 92, 44)}<path d="M26 122v28M134 122v28" stroke="${t}" stroke-width="10"/><path d="M20 40l-8-12M80 36V20M140 40l8-12" stroke="#e8562a" stroke-width="5" stroke-linecap="round"/>`,
-    m7: `<path d="M50 6h60v26H50z" fill="#9aa3aa"/><path d="M42 30h76v12H42z" fill="#c7d0d6"/><path d="M52 42h56q36 30 30 70-4 38-58 38t-58-38q-6-40 30-70z" fill="${b}"/><circle cx="46" cy="122" r="8" fill="#93a34e"/><circle cx="112" cy="130" r="11" fill="#93a34e"/><circle cx="118" cy="98" r="6" fill="#93a34e"/>${oci(80, 82)}${zuby(80, 104, 44)}`,
-    m8: `<g fill="${b}">${[[80, 84, 48], [38, 62, 22], [120, 58, 24], [32, 108, 22], [128, 106, 24], [62, 132, 22], [104, 134, 20], [80, 34, 22]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}</g><g fill="${t}">${[[40, 58], [126, 60], [30, 112], [126, 116], [66, 136], [80, 28], [104, 130], [50, 100]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="6"/>`).join('')}</g>${oci(80, 76)}${zuby(80, 100)}`,
-    finale: `<path d="M20 150q0-54 26-62h68q26 8 26 62z" fill="${b}"/><path d="M66 88h28l-14 46z" fill="#fff"/><path d="M80 92l6 8-4 26h-4l-4-26z" fill="#c0281e"/><rect x="46" y="20" width="68" height="70" rx="26" fill="#f2bd94"/><path d="M46 46q4-34 34-34t34 34q-10-14-34-14T46 46z" fill="#6d7780"/>${oci(80, 54, 17, 10)}${zuby(80, 72, 28)}<g transform="rotate(-14 34 120)"><rect x="8" y="96" width="46" height="54" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M15 108h32M15 118h32M15 128h20" stroke="#8b98a3" stroke-width="3"/></g><path d="M118 104h26v16h-26zM126 88h10v18h-10z" fill="#7a4a2b"/><path d="M116 120h30v6h-30z" fill="#c0281e"/>`
+    m1: () => sh('M80 8C92 40 132 74 132 108C132 138 108 152 80 152C52 152 28 138 28 108C28 74 68 40 80 8Z', b) + sraf('M118 78C130 96 134 116 124 132C112 148 92 152 76 151C104 144 122 120 118 78Z', .8, 6) + ink('M44 104C44 88 52 76 60 66', 5, B) + oci(80, 88) + zuby(80, 112) + sh('M2 158V146C12 134 20 146 30 146C40 146 46 134 56 146C66 154 74 134 84 146C94 154 102 134 112 146C122 154 130 136 140 146C148 152 154 144 158 142V158Z', t) + ink('M12 26C18 34 18 42 12 44C6 42 6 34 12 26ZM144 40C150 48 150 56 144 58C138 56 138 48 144 40Z', 3),
+    m2: () => sh('M20 16H140V152H20Z', b) + ink('M20 43H140M20 70H140M20 97H140M20 124H140M60 16V43M104 16V43M40 43V70M84 43V70M122 43V70M60 70V97M104 70V97M40 97V124M122 97V124M60 124V152M104 124V152', 2.4) + sraf('M112 16H140V152H122Z', .8, 7) + cerna('M88 14L70 38L92 54L72 74L86 92L66 114L88 130L74 154L84 154L100 128L78 114L98 92L84 76L106 52L84 38L98 14Z') + oci(80, 68, 30, 14) + zuby(80, 96, 54),
+    m3: () => ink('M16 46V154M144 46V154', 11) + sh('M4 26H156V46C120 112 40 112 4 46Z', b) + sh('M4 26H156V40H4Z', '#d8d2c0') + sraf('M30 74C60 98 100 98 130 74C108 102 52 104 30 74Z', .6, 6) + ink('M22 46C60 76 100 76 138 46', 2.4) + oci(80, 58, 22, 12) + zuby(80, 74, 38) + ink('M80 108V138', 7, '#b8332a') + ink('M68 126L80 142L92 126', 7, '#b8332a') + ink('M34 88L28 98M48 96L44 108M126 88L132 98M112 96L116 108', 3),
+    m4: () => sh('M36 84C14 86 4 66 12 52C6 34 26 22 40 28C48 6 80 2 92 16C112 6 136 18 132 38C154 42 156 70 136 78C124 90 60 90 36 84Z', b) + sraf('M20 74C60 88 110 84 148 58C148 72 136 78 134 79C120 92 56 90 34 84Z', .5, 6) + oci(80, 44) + zuby(80, 60, 36) + [[36, 96], [64, 104], [92, 96], [120, 104], [50, 130], [106, 132]].map(([x, y], i) => sh(`M${x} ${y}C${x + 9} ${y + 13} ${x + 8} ${y + 23} ${x} ${y + 23}C${x - 8} ${y + 23} ${x - 9} ${y + 13} ${x} ${y}Z`, '#8fb6c4', 2.8)).join(''),
+    m5: () => sh('M78 154C64 146 72 138 68 132C36 136 34 116 42 108C10 104 8 80 20 72C0 38 40 14 66 22C108 6 160 20 146 60C160 82 142 104 126 104C126 126 104 128 98 126C96 144 86 148 78 154Z', b) + ink('M28 62C60 82 110 80 138 56M32 92C64 108 104 104 130 86M58 120C74 126 90 124 102 116', 3.4) + ink('M36 34C54 24 76 24 92 28M120 34C130 40 134 48 132 54', 2.6) + oci(80, 54, 21, 13) + (zranena ? zuby(80, 78, 26) : cerna(kr(80, 88, 9, 11))) + ink('M150 96C160 92 160 82 152 82M6 118C18 112 28 118 24 126M130 134C142 130 152 134 150 142', 3),
+    m6: () => sh('M8 106H152V124H8Z', t) + ink('M28 124V154M132 124V154', 11) + sh('M12 62L56 50L60 100L16 106Z', b) + sh('M62 48L104 54L102 102L60 98Z', b) + sh('M108 58L152 52L148 104L106 100Z', b) + ink('M20 76C30 72 40 72 50 70M22 92C32 90 42 90 52 88M70 62L96 66M116 72C126 68 136 70 144 68M114 90L142 90', 2.2) + sraf('M108 80L150 76L148 104L106 100Z', .9, 6) + oci(80, 68, 24, 13) + zuby(80, 88, 48) + ink('M22 40L12 24M46 34L42 16M80 32V12M114 34L118 16M138 38L150 24', 5, '#b8573a'),
+    m7: () => sh('M50 2H110V28H50Z', '#a9b0ac') + sh('M42 26H118V40H42Z', '#c9cbc0') + sh('M52 40H108C136 62 142 90 138 114C134 142 108 154 80 154C52 154 26 142 22 114C18 90 24 62 52 40Z', b) + sraf('M122 60C138 90 134 120 116 138C104 150 84 153 70 153C110 142 124 110 122 60Z', .8, 6) + oci(80, 80) + zuby(80, 102, 48) + [[42, 122, 8], [116, 122, 6], [40, 66, 6], [56, 140, 5], [124, 92, 5]].map(c => sh(kr(...c), '#a3ad62', 2.8)).join('') + ink('M62 6V24M98 8V22', 2.4),
+    m8: () => `<g transform="translate(80 152) scale(.62)">${sh('M-92 0C-120 -6 -122 -40 -104 -52C-128 -70 -118 -108 -92 -110C-100 -140 -72 -166 -46 -156C-36 -186 10 -190 22 -162C50 -176 80 -152 72 -124C102 -124 116 -92 98 -70C122 -56 122 -10 92 0Z', b, 5.4) + sraf('M-92 0C-120 -6 -122 -40 -104 -52C-90 -30 -40 -14 40 -22C80 -28 100 -50 98 -70C122 -56 122 -10 92 0Z', .7, 9, 3) + [[-76, -84, 8], [-54, -132, 6], [52, -130, 7], [80, -88, 6], [-20, -164, 5], [-84, -30, 6], [78, -34, 7]].map(c => ink(kr(...c), 3)).join('')}</g>${oci(81, 84, 17, 13)}${zuby(81, 108, 54)}`,
+    finale: () => sh('M12 156C12 118 20 98 46 92H114C140 98 148 118 148 156Z', b) + sh('M62 90H98L80 132Z', B, 3) + sh('M76 94H84L88 118L80 130L72 118Z', '#b8473a', 2.8) + sh('M46 40C46 14 114 14 114 40C118 66 108 90 80 92C52 90 42 66 46 40Z', '#eec39c') + sh('M44 50C38 12 60 4 80 4C102 4 122 14 116 50C112 34 104 26 96 24C82 32 60 28 54 26C48 34 46 42 44 50Z', '#8b8f8a') + oci(80, 50, 16, 10) + ink('M52 50L46 48M108 50L114 48', 3) + zuby(80, 68, 32) + sh('M4 96L50 86L62 142L16 152Z', B) + ink('M14 106L46 99M16 116L48 109M19 126L50 119M21 136L40 132', 2.6) + sh('M118 102H150V120H118Z', '#8a5c37') + sh('M128 82H140V102H128Z', '#8a5c37') + sh('M114 120H154V128H114Z', '#b8473a') + sraf('M96 136H146V156H90Z', .8, 6)
   };
-  return tela[f] || tela.m1;
+  return (tela[f] || tela.m1)();
 }
 
 /* vzhled jako krátký text pro přenos po síti; při čtení se každá hodnota ověří */

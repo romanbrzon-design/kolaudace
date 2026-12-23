@@ -1,4 +1,4 @@
-:root{--a:#1f7fc0;--b2:#c94a00;--c:#7a4bb0;--d:#12713a}
+:root{--a:#3f6f8c;--b2:#b04a22;--c:#6d5a86;--d:#4a7034}
 .platno #app{max-width:none;height:100dvh;min-height:0}
 .platno h1{font-size:clamp(34px,4.4vw,76px)}
 .pl{flex:1;min-height:0;display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
@@ -27,13 +27,13 @@
 .p0{background:var(--a)}.p1{background:var(--b2)}.p2{background:var(--c)}.p3{background:var(--d)}
 .odh .mo{opacity:.35}.odh .mo.spr{opacity:1;outline:6px solid var(--yel);outline-offset:-2px}
 .vyk{font-size:clamp(17px,1.6vw,28px);background:var(--okbg);padding:12px 18px;border-radius:12px}
-.spod{display:grid;grid-template-columns:auto 1fr;align-items:end;background:var(--sky);border-top:8px solid #9a6b43;gap:20px;padding:8px 24px 0;height:27vh;overflow:hidden}
+.spod{display:grid;grid-template-columns:auto 1fr;align-items:end;background:var(--sky);border-top:8px solid #8a6644;gap:20px;padding:8px 24px 0;height:27vh;overflow:hidden}
 .zby{align-self:center;font-weight:700;font-size:clamp(16px,1.5vw,26px);line-height:1.15}.zby b{display:block;font:800 clamp(60px,9vw,150px)/.9 var(--h)}
 .spod .dav{height:100%;align-content:flex-end;overflow:visible}
 .casb{height:14px;background:var(--line)}.casb i{display:block;height:100%;background:var(--ora);width:100%}
 .stup{display:flex;justify-content:center;align-items:flex-end;gap:2vw;background:var(--sky);padding:2vw 2vw 0;min-height:0}
 .stup>div{width:22vw;max-width:320px;text-align:center;font:800 clamp(22px,2.4vw,42px)/1.1 var(--h)}.stup svg{height:34vh;width:100%}
-.stup i{display:grid;place-items:center;font-style:normal;background:#d9713f;color:#fff;font-size:clamp(40px,5vw,90px);height:var(--v)}.stup small{display:block;font:700 clamp(15px,1.3vw,22px) Barlow;padding:4px 0 8px}
+.stup i{display:grid;place-items:center;font-style:normal;background:#c06a42;color:#fff;font-size:clamp(40px,5vw,90px);height:var(--v)}.stup small{display:block;font:700 clamp(15px,1.3vw,22px) Barlow;padding:4px 0 8px}
 /* telefon */
 .tel{flex:1;display:grid;gap:14px;padding:18px 16px 26px;align-content:center;min-height:100dvh;text-align:center}
 .tel .post svg{height:220px;margin:0 auto}
