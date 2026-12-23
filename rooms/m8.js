@@ -55,7 +55,7 @@ ROOMS.push({
       zona: [{x: 890, y: 90, w: 220, h: 130}, {x: 355, y: 100, w: 20, h: 420}],
       oprava: 'Desky lepit metodou obvodový rámeček + terče na aspoň 40 % plochy (u MW s lamelami celoplošně), aby za izolantem nevznikal komínový efekt.',
       otazky: [
-        {k: 'Z03-02', q: 'Desky jsou přilepené jen terči bez rámečku. Jak se lepí izolační desky ETICS bodově?', c: ['obvodový rámeček a terče, aspoň 40 % plochy', 'jen terče, 10 % plochy', 'jen rámeček po obvodu', 'lepí se jen hmoždinkami bez lepidla'], x: 'Bodové lepení = <b>rámeček + buchty, min. 40 %</b>.'}
+        {k: 'Z03-02', q: 'Desky jsou přilepené jen terči bez rámečku. Jak se lepí izolační desky ETICS bodově?', c: ['obvodový rámeček a terče, aspoň 40 % plochy', 'jen terče uprostřed desky, asi 10 % plochy', 'jen souvislý rámeček po obvodu desky', 'jen hmoždinkami, bez použití lepidla'], x: 'Bodové lepení = <b>rámeček + buchty, min. 40 %</b>.'}
       ]
     },
     {
@@ -63,7 +63,7 @@ ROOMS.push({
       zona: [{x: 890, y: 260, w: 220, h: 230}],
       oprava: 'Doplnit hmoždinky podle kotevního plánu, v ploše aspoň 6 ks/m², v nárožních oblastech víc.',
       otazky: [
-        {k: 'Z03-03', q: 'Kotevní plán má 4 hmoždinky na m². Kolik nejméně hmoždinek na m² se dává v ploše fasády ETICS?', c: ['6 ks/m²', '2 ks/m²', '12 ks/m²', 'hmoždinky se nedávají'], x: 'V ploše aspoň <b>6 ks/m²</b>, na nárožích víc – podle kotevního plánu.'}
+        {k: 'Z03-03', q: 'Kotevní plán má 4 hmoždinky na m². Kolik nejméně hmoždinek na m² se dává v ploše fasády ETICS?', c: ['6 ks/m²', '2 ks/m²', '12 ks/m²', 'žádné'], x: 'V ploše aspoň <b>6 ks/m²</b>, na nárožích víc – podle kotevního plánu.'}
       ]
     },
     {
@@ -71,7 +71,7 @@ ROOMS.push({
       zona: [{x: 325, y: 230, w: 55, h: 85}, {x: 560, y: 208, w: 290, h: 28}],
       oprava: 'Použít delší hmoždinky kotvené do únosné části nosné stěny aspoň 35 mm (podle typu podkladu a výtažné zkoušky).',
       otazky: [
-        {k: 'Z03-04', q: 'Hmoždinka vstupuje do zdiva jen 20 mm. Kam musí být ukotvena hmoždinka ETICS?', c: ['do únosného materiálu nosné stěny (min. 35 mm)', 'jen do omítky', 'jen do izolantu', 'do lepidla'], x: 'Kotví se <b>do nosné konstrukce</b>, ne do omítky.'}
+        {k: 'Z03-04', q: 'Hmoždinka vstupuje do zdiva jen 20 mm. Kam musí být ukotvena hmoždinka ETICS?', c: ['do únosného materiálu nosné stěny (min. 35 mm)', 'jen do původní omítky stěny (min. 10 mm)', 'jen do izolantu, aby nevznikl tepelný most', 'do vrstvy lepidla mezi izolantem a stěnou'], x: 'Kotví se <b>do nosné konstrukce</b>, ne do omítky.'}
       ]
     },
     {
@@ -79,7 +79,7 @@ ROOMS.push({
       zona: [{x: 560, y: 378, w: 300, h: 28}],
       oprava: 'Výztužnou vrstvu provést znovu: stěrku nanést na izolant a síťku vtlačit „mokrý do mokrého“ do horní třetiny vrstvy.',
       otazky: [
-        {k: 'Z03-05', q: 'Síťka leží přímo na izolantu a stěrka je až na ní. Jak se do základní vrstvy ETICS vkládá výztužná síťka?', c: ['„mokrý do mokrého“ – do čerstvé stěrky', 'nasucho na izolant a pak se natře', 'pod izolační desky', 'až po zaschnutí omítky'], x: 'Síťka se vtlačí <b>do čerstvé stěrky</b>.'}
+        {k: 'Z03-05', q: 'Síťka leží přímo na izolantu a stěrka je až na ní. Jak se do základní vrstvy ETICS vkládá výztužná síťka?', c: ['„mokrý do mokrého“ – do čerstvé stěrky', 'nasucho na izolant a pak se natře stěrkou', 'pod izolační desky na lepidlo', 'až po úplném zaschnutí stěrky'], x: 'Síťka se vtlačí <b>do čerstvé stěrky</b>.'}
       ]
     },
     {
@@ -88,7 +88,7 @@ ROOMS.push({
       oprava: 'Na minerální vatu použít difúzně otevřenou omítku (silikátovou, silikonovou nebo minerální).',
       otazky: [
         {k: 'Z03-09', q: 'Na minerální vatě je akrylátová omítka. Která omítka je nejlevnější, pružná, ale málo paropropustná (vhodná hlavně na EPS)?', c: ['akrylátová', 'silikátová', 'minerální', 'silikonová'], x: '<b>Akrylátová</b> – pryskyřice, všechny odstíny, nízká paropropustnost. Na vatu patří paropropustná omítka.'},
-        {k: 'Z03-07', q: 'Která vlastnost je výhodou minerální vlny proti EPS?', c: ['nehořlavost a malý difúzní odpor', 'nižší cena', 'nenasákavost', 'menší hmotnost a tvrdost'], x: 'MW je <b>nehořlavá a propustná pro páru</b> – omítka na ní musí být také paropropustná.'}
+        {k: 'Z03-07', q: 'Která vlastnost je výhodou minerální vlny proti EPS?', c: ['nehořlavost a malý difúzní odpor', 'nižší cena a snadnější montáž', 'nenasákavost a odolnost proti vodě', 'menší hmotnost a vyšší tvrdost'], x: 'MW je <b>nehořlavá a propustná pro páru</b> – omítka na ní musí být také paropropustná.'}
       ]
     }
   ]

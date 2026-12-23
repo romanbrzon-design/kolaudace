@@ -89,7 +89,7 @@ ROOMS.push({
       zona: [{x: 805, y: 300, w: 45, h: 260}, {x: 590, y: 210, w: 290, h: 50}],
       oprava: 'Mezi příčku a strop s rozpětím nad 3,5 m vložit stlačitelný pružný materiál, aby průhyb stropu nezatěžoval příčku.',
       otazky: [
-        {k: 'Z05-03', q: 'Příčka je dozděná maltou natvrdo pod strop s rozpětím 5 m. Čím se vyplní mezera mezi zděnou příčkou a stropem s rozpětím větším než 3,5 m?', c: ['stlačitelným materiálem (kvůli průhybu stropu)', 'cementovou maltou natvrdo', 'klíny z cihel', 'nechá se prázdná'], x: 'Strop se prohne a tlačil by na příčku – proto <b>stlačitelná výplň</b>.'}
+        {k: 'Z05-03', q: 'Příčka je dozděná maltou natvrdo pod strop s rozpětím 5 m. Čím se vyplní mezera mezi zděnou příčkou a stropem s rozpětím větším než 3,5 m?', c: ['stlačitelným materiálem (kvůli průhybu stropu)', 'cementovou maltou natvrdo až ke stropu', 'klíny z cihel zatlučenými do mezery', 'nevyplní se, mezera zůstane prázdná kvůli větrání'], x: 'Strop se prohne a tlačil by na příčku – proto <b>stlačitelná výplň</b>.'}
       ]
     }
   ]

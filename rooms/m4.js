@@ -73,7 +73,7 @@ ROOMS.push({
       zona: [{x: 370, y: 470, w: 140, h: 60}],
       oprava: 'Mezi stropem a komínem vytvořit dilataci 20–30 mm vyplněnou nehořlavou minerální vlnou, strop nesmí na komín přenášet zatížení.',
       otazky: [
-        {k: 'Z06-14', q: 'Stropní deska je zabetonovaná ke komínu. Smí být komínové těleso spojeno se stropní konstrukcí?', c: ['ne, musí být oddilatováno (spára vyplněná minerální vlnou)', 'ano, strop se do komína kotví', 'ano, pokud je strop betonový', 'jen u nerezových komínů'], x: 'Strop se nesmí o komín opírat – <b>dilatace 2–3 cm</b> vyplněná nehořlavou vlnou.'}
+        {k: 'Z06-14', q: 'Stropní deska je zabetonovaná ke komínu. Smí být komínové těleso spojeno se stropní konstrukcí?', c: ['ne, musí být oddilatováno (spára vyplněná minerální vlnou)', 'ano, strop se do komínového tělesa pevně kotví', 'ano, pokud je strop betonový a komín je postavený z cihel', 'jen u nerezových komínů, u zděných ne'], x: 'Strop se nesmí o komín opírat – <b>dilatace 2–3 cm</b> vyplněná nehořlavou vlnou.'}
       ]
     },
     {
@@ -89,7 +89,7 @@ ROOMS.push({
       zona: [{x: 890, y: 222, w: 150, h: 30}, {x: 940, y: 392, w: 190, h: 34}, {x: 110, y: 412, w: 150, h: 34}],
       oprava: 'Opravit popisy ve výkresu: šikmé prvky ve spádu jsou krokve, vodorovné podélné nosníky pod nimi jsou vaznice.',
       otazky: [
-        {k: '29', q: 'Ve výkresu jsou prvky krovu popsané obráceně. Jaký je rozdíl mezi krokví a vaznicí?', c: ['krokev = šikmý prvek ve spádu střechy; vaznice = vodorovný podélný nosník, na který krokve dosedají', 'krokev = vodorovný podélný nosník; vaznice = šikmý prvek ve spádu střechy', 'krokev je ocelová, vaznice dřevěná', 'obojí jsou svislé sloupky krovu'], x: '<b>Krokev</b> jde šikmo po spádu střechy. <b>Vaznice</b> leží vodorovně podél domu a krokve podpírá.'}
+        {k: '29', q: 'Ve výkresu jsou prvky krovu popsané obráceně. Jaký je rozdíl mezi krokví a vaznicí?', c: ['krokev je šikmá ve spádu střechy, vaznice je vodorovný nosník pod krokvemi', 'krokev je vodorovný nosník pod vaznicemi, vaznice je šikmá ve spádu střechy', 'krokev je ocelový nosník, vaznice dřevěný trám ve stejném směru', 'obojí jsou svislé sloupky krovu, liší se jen průřezem a délkou'], x: '<b>Krokev</b> jde šikmo po spádu střechy. <b>Vaznice</b> leží vodorovně podél domu a krokve podpírá.'}
       ]
     }
   ]

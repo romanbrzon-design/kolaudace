@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "mistnosti": {
+      "$r": {
+        ".validate": "$r.matches(/^[0-9]{5}$/)",
+        ".read": "auth != null && data.child('host').val() === auth.uid",
+        ".write": "auth != null && ((data.child('host').val() === auth.uid) || ((!data.exists() || data.child('cas').val() < now - 86400000) && newData.child('host').val() === auth.uid))",
+        "stav": { ".read": "auth != null" },
+        "zive": { "$u": { ".read": "auth != null && auth.uid === $u" } },
+        "hraci": {
+          "$u": {
+            ".read": "auth != null && auth.uid === $u",
+            ".write": "auth != null && auth.uid === $u && root.child('mistnosti/' + $r + '/stav/f').val() === 'lobby'",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 16 && newData.child('l').isString() && newData.child('l').val().length <= 60"
+          }
+        },
+        "odp": {
+          "$i": {
+            "$u": {
+              ".write": "auth != null && auth.uid === $u && !data.exists() && newData.exists() && root.child('mistnosti/' + $r + '/stav/f').val() === 'otazka' && root.child('mistnosti/' + $r + '/stav/i').val() + '' === $i && root.child('mistnosti/' + $r + '/hraci/' + $u).exists()",
+              ".validate": "newData.child('o').isNumber() && newData.child('o').val() >= 0 && newData.child('o').val() <= 3 && newData.child('t').val() === now"
+            }
+          }
+        }
+      }
+    }
+  }
+}

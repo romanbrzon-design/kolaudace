@@ -59,7 +59,7 @@ ROOMS.push({
       zona: [{x: 356, y: 405, w: 92, h: 30}],
       oprava: 'Spáru utěsnit ve třech rovinách: uvnitř parotěsná páska, uprostřed izolační pěna, venku difúzně otevřená páska.',
       otazky: [
-        {k: 'Z07-06', q: 'Spára pod prahem je vyplněná jen PUR pěnou. Jak se správně utěsní připojovací spára okna?', c: ['uvnitř parotěsná páska, ve spáře izolační pěna, venku difúzně otevřená páska', 'uvnitř difúzně otevřená páska, venku parotěsná', 'jen PUR pěna bez pásek', 'jen silikonem po obvodu'], x: 'Pravidlo: <b>uvnitř těsněji než venku</b>, aby pára mohla ven.'}
+        {k: 'Z07-06', q: 'Spára pod prahem je vyplněná jen PUR pěnou. Jak se správně utěsní připojovací spára okna?', c: ['uvnitř parotěsná páska, ve spáře izolační pěna, venku difúzně otevřená páska', 'uvnitř difúzně otevřená páska, ve spáře izolační pěna, venku parotěsná páska', 'jen PUR pěnou po celé hloubce spáry, pásky nejsou potřeba', 'jen silikonovým tmelem po obvodu rámu zvenku i zevnitř'], x: 'Pravidlo: <b>uvnitř těsněji než venku</b>, aby pára mohla ven.'}
       ]
     },
     {
@@ -67,7 +67,7 @@ ROOMS.push({
       zona: [{x: 410, y: 322, w: 150, h: 26}],
       oprava: 'Rám kotvit kotevními plechy (případně v kombinaci s turbošrouby podle výrobce), aby mohl dilatovat.',
       otazky: [
-        {k: 'Z07-07', q: 'Rám dveří je kotvený jen turbošrouby. Proč norma nedoporučuje kotvit okna jen turbošrouby?', c: ['neumožňují dilataci rámu', 'jsou příliš drahé', 'nedrží v cihle', 'rezaví'], x: 'Turbošroub drží rám natvrdo – <b>nemůže dilatovat</b>. Lepší kotvicí plechy.'}
+        {k: 'Z07-07', q: 'Rám dveří je kotvený jen turbošrouby. Proč norma nedoporučuje kotvit okna jen turbošrouby?', c: ['neumožňují dilataci rámu', 'jsou příliš drahé', 'nedrží v cihelném zdivu', 'rychle rezaví'], x: 'Turbošroub drží rám natvrdo – <b>nemůže dilatovat</b>. Lepší kotvicí plechy.'}
       ]
     },
     {
@@ -83,7 +83,7 @@ ROOMS.push({
       zona: [{x: 430, y: 476, w: 90, h: 44}],
       oprava: 'Konzolu balkonu oddělit od stropní desky ISO nosníkem (např. Isokorb) v rovině tepelné izolace stěny.',
       otazky: [
-        {k: 'Z08-08', q: 'Deska balkonu je průběžná ze stropu bez přerušení. K čemu slouží ISO nosník (např. Schöck Isokorb) u balkonu?', c: ['přerušuje tepelný most mezi stropem a konzolou balkonu', 'nese zábradlí', 'odvádí vodu z balkonu', 'tlumí kročejový hluk'], x: 'Vložená izolace s nerezovou výztuží <b>přeruší tepelný most</b> – kout pod stropem nebude plesnivět.'}
+        {k: 'Z08-08', q: 'Deska balkonu je průběžná ze stropu bez přerušení. K čemu slouží ISO nosník (např. Schöck Isokorb) u balkonu?', c: ['přerušuje tepelný most mezi stropem a konzolou balkonu', 'nese zábradlí balkonu a přenáší z něj vodorovné síly', 'odvádí dešťovou vodu z balkonu do svodu', 'tlumí kročejový hluk šířený z balkonu do bytu'], x: 'Vložená izolace s nerezovou výztuží <b>přeruší tepelný most</b> – kout pod stropem nebude plesnivět.'}
       ]
     },
     {
