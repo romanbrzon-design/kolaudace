@@ -42,8 +42,11 @@ function uvod(chyba) {
   <label>Odměna (ukáže se na konci)<input class="t" id="odm" maxlength="60" placeholder="třeba body ke zkoušce" value="${esc(N.odmena)}"></label></div>
   <div class="vyber"><h2>Z čeho se ptát</h2><p>Zaškrtněte přednášky, které už proběhly. Kliknutím na název otevřete jednotlivé otázky. Výběr zůstane uložený v tomhle prohlížeči.</p><div class="rad"><b id="kolik"></b><button class="b w s" id="vse">Vybrat vše</button><button class="b w s" id="nic">Zrušit výběr</button></div>
   ${PREDNASKY.map(([nz, pr]) => `<h3>${nz}</h3>${pr.map(([id, n]) => { const c = POOL.filter(q => prednaskaZ(q.k) === id).length; return c ? `<details data-p="${id}"><summary><input type="checkbox" aria-label="${esc(n)}"><span>${id ? `<b>${id}</b> ` : ''}${esc(n)}</span><em></em></summary><div class="otl"></div></details>` : ''; }).join('')}`).join('')}</div>
+  <div class="vyber"><h2>Síň slávy</h2><p>Kdo se umístí, zůstane v síni slávy s postavou a přezdívkou. Po každé přednášce přibudou další.</p><div id="sinb"></div><a class="b w s" href="sin.html" style="text-decoration:none;justify-self:start">Otevřít síň slávy</a></div>
   <button class="b" id="zive" ${jde ? '' : 'disabled'}>Otevřít místnost pro studenty</button>${jde ? '' : '<p class="poz">Server ještě není připojený, takže telefony se zatím nepřipojí. Zkouška nanečisto funguje.</p>'}
   <button class="b w" id="zkus">Zkouška nanečisto se 40 hráči počítače</button></main>`;
+  const sinB = nove => { $('#sinb').innerHTML = `<p><b>${nove === true ? 'Heslo je nastavené. Na jiném počítači zadejte stejné.' : 'Vítězové se z tohoto počítače zapisují sami.'}</b></p>`; };
+  if (jde) SinSlavy.heslo() ? sinB() : SinSlavy.formular($('#sinb'), sinB);
   $('#cas').value = N.cas; if (!$('#cas').value) $('#cas').value = 'sloz'; $('#vit').value = N.vitezu;
   const vyb = new Set(N.vyb || POOL.map(q => q.k)), ulozVyb = () => { N.vyb = vyb.size === POOL.length ? null : [...vyb]; try { localStorage.setItem('sichta.prednaska', JSON.stringify(N)); } catch (e) {} };
   const prepocti = () => { $$('[data-p]').forEach(d => { const q = POOL.filter(x => prednaskaZ(x.k) === d.dataset.p), k = q.filter(x => vyb.has(x.k)).length, c = d.querySelector('summary input'); c.checked = k > 0; c.indeterminate = k > 0 && k < q.length; d.querySelector('em').textContent = `${k} z ${q.length}`; d.querySelectorAll('.otl input').forEach(i => i.checked = vyb.has(i.value)); });
@@ -63,7 +66,7 @@ const sirka = (n, w, h) => { let s = 120; while (s > 26 && Math.floor(w / (s + 6
 
 function prislo(t) {
   if (!H) return; H.data = t;
-  if (H.f === 'lobby') { H.hraci = {}; const jm = {}; Object.entries(t.hraci || {}).forEach(([u, h]) => { let n = String(h.n).slice(0, 16); jm[n] = (jm[n] || 0) + 1; if (jm[n] > 1) n += ' ' + jm[n]; H.hraci[u] = {n, l: lookZ(h.l)}; }); Object.assign(H.hraci, H.boti); zverejni(); if ($('#dav')) dav(); }
+  if (H.f === 'lobby') { H.hraci = {}; const jm = {}; Object.entries(t.hraci || {}).forEach(([u, h]) => { let n = String(h.n).slice(0, 16); jm[n] = (jm[n] || 0) + 1; if (jm[n] > 1) n += ' ' + jm[n]; H.hraci[u] = {n, l: lookZ(h.l), z: String(h.z || '').slice(0, 40)}; }); Object.assign(H.hraci, H.boti); zverejni(); if ($('#dav')) dav(); }
   if (H.f === 'otazka') { const o = odpovedi(), k = H.zive.filter(u => o[u]).length; if ($('#odp')) $('#odp').textContent = `Odpovědělo ${k} z ${H.zive.length}`; if (k === H.zive.length && H.t0) odhal(); }
 }
 const odpovedi = () => Object.assign({}, (H.data.odp || {})[H.i], H.bodp);
@@ -127,9 +130,14 @@ function vitezove() {
   const v = por.map((u, i) => { const k = String(1000 + Math.floor(Math.random() * 9000)); zv[u] = {m: i + 1, k}; return {u, k, m: i + 1}; });
   posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena, r: H.r, h: lidi()}, zv).catch(() => {});
   const vys = {1: '26vh', 2: '18vh', 3: '12vh'};
-  app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}</div>
-  <div class="pas" style="text-align:center;grid-template-columns:1fr"><h1>${N.odmena ? 'Odměna: ' + esc(N.odmena) : 'Gratulujeme'}</h1><span>Vítěz má na telefonu stejný kód jako na plátně. Podle něj si odměnu vyzvedne.</span></div></div>`;
-  $('#nova').onclick = async () => { await sit.zavri(); uvod(); };
+  app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w'], ['sin', 'Síň slávy']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}</div>
+  <div class="pas" style="text-align:center;grid-template-columns:1fr"><h1>${N.odmena ? 'Odměna: ' + esc(N.odmena) : 'Gratulujeme'}</h1><span>Vítěz má na telefonu stejný kód jako na plátně. Podle něj si odměnu vyzvedne.</span><div id="sinz" role="status"></div></div></div>`;
+  /* do síně slávy jdou jen lidé, počítačoví hráči ne */
+  const lide = v.filter(x => !H.boti[x.u]).map(x => Object.assign({m: x.m}, H.hraci[x.u])), hra = H.r, celkem = H.celkem, hlas = t => { if ($('#sinz')) $('#sinz').textContent = t; }; let zapsano = Promise.resolve();
+  const doSine = () => { hlas('Zapisuji do síně slávy…'); zapsano = SinSlavy.zapis(hra, lide, celkem).then(() => hlas('Vítězové jsou zapsaní v síni slávy.')).catch(() => { if (!$('#sinz')) return; $('#sinz').innerHTML = '<button class="b w s">Zápis do síně slávy se nepovedl. Zkusit znovu</button>'; $('#sinz button').onclick = doSine; }); };
+  if (sit.zkus) hlas('Zkouška nanečisto se do síně slávy nezapisuje.'); else if (lide.length) SinSlavy.heslo() ? doSine() : SinSlavy.formular($('#sinz'), doSine);
+  $('#sin').onclick = async () => { $('#sin').disabled = true; await zapsano; await sit.zavri(); location.href = 'sin.html'; };
+  $('#nova').onclick = async () => { await zapsano; await sit.zavri(); uvod(); };
 }
 document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const b = $('#dal') || $('#start'); if (b && !b.disabled) b.click(); } });
 window.SAL = {get H() { return H; }, get kod() { return sit.kod; }, POOL}; // pro testy
