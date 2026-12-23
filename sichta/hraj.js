@@ -23,9 +23,17 @@ function prehledHry(r) {
   hra = prehledy.find(h => h.r === r); if (!hra) { hra = {r, kdy: Date.now(), kola: {}, moje: {}}; prehledy.unshift(hra); prehledy = prehledy.slice(0, 10); }
   moje = hra.moje; return hra; }
 /* zapíše vyhodnocené kolo; zkažená otázka se v Šichtě vrátí na začátek opakování */
+const uznane = s => Array.isArray(s.uz) ? s.uz : Object.values(s.uz || {});
+const mojeVada = s => { const b = moje[s.i]; return Array.isArray(b) ? Vykresy.vada(s.vy, b[0], b[1], uznane(s)) : -1; };
+/* kolo s výkresem převede na stejný tvar jako otázku: 0 = trefa, 1 = vedle */
+function koloVykres(s) {
+  const v = mojeVada(s), V = Vykresy.vady(s.vy), nz = Vykresy.najdi(s.vy).nazev;
+  return {k: '', tm: 'Výkresy: ' + nz, t: `Najdi vadu na výkresu: ${nz}`, moje: s.i in moje ? (v === -1 ? 1 : 0) : -1, ok: 0, mojeT: 'klepnutí mimo vadu', okT: V.map(x => x.nazev).join(', '), x: V.map(x => `<b>${x.nazev}:</b> ${x.oprava}`).join(' '), im: '', kr: ''};
+}
 function zapisKolo(s) {
-  const o = s.o || [], m = s.i in moje ? moje[s.i] : -1; if (!hra || hra.kola[s.i]) return;
-  const mu = (s.h || []).find(x => x[0] === ja), ne = m < 0 && mu && mu[3] && mu[3] <= s.i ? 1 : 0;     // už mimo hru a netipoval: do výsledku se nepočítá
+  const o = s.o || [], m = s.vy ? 0 : s.i in moje ? moje[s.i] : -1; if (!hra || hra.kola[s.i]) return;
+  const mu = (s.h || []).find(x => x[0] === ja), ne = !(s.i in moje) && mu && mu[3] && mu[3] <= s.i ? 1 : 0;     // už mimo hru a netipoval: do výsledku se nepočítá
+  if (s.vy) { if (Vykresy.najdi(s.vy)) { hra.kola[s.i] = Object.assign(koloVykres(s), {ne}); ulozPrehled(); } return; }
   hra.kola[s.i] = {k: s.k, t: s.t, moje: m, ok: s.ok, mojeT: o[m] || '', okT: o[s.ok] || '', x: s.v || '', im: s.im || '', kr: s.kr || '', ne};
   if (m !== s.ok && !ne && s.k) { try { D = JSON.parse(localStorage.getItem('sichta.v1')) || D; } catch (e) {} const d = new Date(); D.q = D.q || {}; D.q[s.k] = [0, Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5)]; ulozD(); }
   ulozPrehled();
@@ -35,8 +43,8 @@ const pocita = h => Object.values(h.kola).filter(o => !o.ne);
 const otazkaP = o => { const d = o.moje === o.ok; return `<article class="${d ? 'd' : ''}"><b>${txt(o.t)}</b>${/^img\/[\w/.-]+$/.test(o.im) ? `<img src="${OBR + o.im}" alt="Obrázek k otázce"><small>${esc(o.kr)}</small>` : ''}${d || o.ne ? '' : `<span class="m">${o.moje < 0 ? 'Bez odpovědi v limitu' : `Tvoje odpověď: ${txt(o.mojeT)}`}</span>`}<span class="s">Správně: ${txt(o.okT)}</span>${o.x ? `<span class="p">${txt(o.x)}</span>` : ''}</article>`; };
 function prehledHtml(h) {
   const k = pocita(h), ne = Object.values(h.kola).filter(o => o.ne), sp = k.filter(o => o.moje !== o.ok), do_ = k.filter(o => o.moje === o.ok), sk = {}; if (!k.length) return '';
-  sp.forEach(o => sk[tema(o.k)] = (sk[tema(o.k)] || 0) + 1); const nej = Object.entries(sk).sort((a, b) => b[1] - a[1]);
-  return `<section class="preh"><h2>Tvoje odpovědi: ${do_.length} z ${k.length} správně</h2>${nej.length ? `<p>Zopakuj si hlavně: <b>${nej.slice(0, 3).map(([n, c]) => `${esc(n)} (${c}×)`).join(', ')}</b></p><a class="b" href="./#chyby" style="text-decoration:none">Procvičit moje chyby</a><h3>Co nevyšlo a proč</h3>${sp.map(otazkaP).join('')}` : '<p>Bez jediné chyby. Klobouk dolů.</p>'}
+  sp.forEach(o => { const n = o.tm || tema(o.k); sk[n] = (sk[n] || 0) + 1; }); const nej = Object.entries(sk).sort((a, b) => b[1] - a[1]);
+  return `<section class="preh"><h2>Tvoje odpovědi: ${do_.length} z ${k.length} správně</h2>${nej.length ? `<p>Zopakuj si hlavně: <b>${nej.slice(0, 3).map(([n, c]) => `${esc(n)} (${c}×)`).join(', ')}</b></p>${sp.some(o => o.k) ? '<a class="b" href="./#chyby" style="text-decoration:none">Procvičit moje chyby</a>' : ''}${sp.some(o => o.tm) ? '<a class="b w" href="./#vykresy" style="text-decoration:none">Procvičit výkresy s vadami</a>' : ''}<h3>Co nevyšlo a proč</h3>${sp.map(otazkaP).join('')}` : '<p>Bez jediné chyby. Klobouk dolů.</p>'}
     ${do_.length ? `<details><summary>Co ti vyšlo (${do_.length})</summary>${do_.map(otazkaP).join('')}</details>` : ''}${ne.length ? `<details><summary>Otázky ze zbytku hry bez tvého tipu (${ne.length})</summary>${ne.map(otazkaP).join('')}</details>` : ''}</section>`;
 }
 const kdy = h => new Date(h.kdy).toLocaleDateString('cs-CZ', DNY);
@@ -93,25 +101,49 @@ async function stav(s) {
   if (s.f === 'lobby') return cekarna(s);
   let zv; for (let i = 0; i < 4; i++) try { zv = await Sit.cti(`${kod}/zive/${Sit.uid}`); break; } catch (e) { await new Promise(r => setTimeout(r, 600)); }
   if (posl !== id) return; ven = zv === null; // undefined = nepodařilo se zjistit, hraje se dál
-  if (s.f === 'otazka') return otazka(s);
-  if (s.f === 'odhal') { zapisKolo(s); const o = moje[s.i], dobre = o === s.ok, pad = (s.h || []).filter(x => x[3] === s.i + 1 && x[0] !== ja).map(x => esc(x[1])), kdo = pad.length ? `<p>Právě ${pad.length === 1 ? 'vypadl hráč' : 'vypadli'}: <b>${pad.slice(0, 6).join(', ')}${pad.length > 6 ? ` a dalších ${pad.length - 6}` : ''}</b></p>` : ''; brnk(ven ? [80, 50, 80] : 30);
-    const spr = `<p>Správně: <b>${PIS[s.ok]}, ${txt((s.o || [])[s.ok])}</b></p>`, zb = `<div class="cislo">${s.z | 0}</div><p>${s.z === 1 ? 'zůstává' : 'zbývá'} ve hře z ${s.c | 0}</p>`;
-    return strana(ven ? `<h1>${dobre ? 'Dobře, ale mimo hru' : 'Jsi ze hry'}</h1><div class="post">${fig(look, dobre ? '' : 'sad')}</div>${spr}${zb}${kdo}${souperi(s)}<p>Můžeš tipovat dál, jen pro čest. Po hře uvidíš, co a proč bylo jinak.</p>` : `<h1>${s.nic ? 'Netrefil nikdo, hraješ dál' : 'Postupuješ'}</h1><div class="post">${fig(look, 'rad')}</div>${s.nic ? spr : ''}${zb}${kdo}${souperi(s)}`, ven ? 'spa horni' : 'dob horni'); }
+  if (s.f === 'otazka') return s.vy && Vykresy.najdi(s.vy) ? vykres(s) : otazka(s);
+  if (s.f === 'kontrola') return strana(`<h1>Čas vypršel</h1><p>Na plátně se kontrolují klepnutí.</p>${s.vy ? `<div class="vykr">${Vykresy.svg(s.vy, Array.isArray(moje[s.i]) ? Vykresy.znacka(...moje[s.i]) : '')}</div>` : ''}<p>${s.i in moje ? 'Tvoje klepnutí je zapsané.' : ven ? '' : 'Klepnutí od tebe nedorazilo.'}</p>`);
+  if (s.f === 'odhal') { zapisKolo(s); const o = moje[s.i], dobre = s.vy ? mojeVada(s) !== -1 : o === s.ok, pad = (s.h || []).filter(x => x[3] === s.i + 1 && x[0] !== ja).map(x => esc(x[1])), kdo = pad.length ? `<p>Právě ${pad.length === 1 ? 'vypadl hráč' : 'vypadli'}: <b>${pad.slice(0, 6).join(', ')}${pad.length > 6 ? ` a dalších ${pad.length - 6}` : ''}</b></p>` : ''; brnk(ven ? [80, 50, 80] : 30);
+    const spr = s.vy ? prehledVykresu(s) : `<p>Správně: <b>${PIS[s.ok]}, ${txt((s.o || [])[s.ok])}</b></p>`, zb = `<div class="cislo">${s.z | 0}</div><p>${s.z === 1 ? 'zůstává' : 'zbývá'} ve hře z ${s.c | 0}</p>`;
+    return strana(ven ? `<h1>${dobre ? 'Dobře, ale mimo hru' : 'Jsi ze hry'}</h1><div class="post">${fig(look, dobre ? '' : 'sad')}</div>${spr}${zb}${kdo}${souperi(s)}<p>Můžeš tipovat dál, jen pro čest. Po hře uvidíš, co a proč bylo jinak.</p>` : `<h1>${s.nic ? 'Netrefil nikdo, hraješ dál' : 'Postupuješ'}</h1><div class="post">${fig(look, 'rad')}</div>${s.nic || s.vy ? spr : ''}${zb}${kdo}${souperi(s)}`, ven ? 'spa horni' : 'dob horni'); }
   if (s.f === 'konec') {
     const h = s.h || [], m = h.find(x => x[0] === ja), poradi = zv && zv.m ? zv.m | 0 : m ? 1 + h.filter(x => x !== m && (m[3] ? !x[3] || x[3] > m[3] : false)).length : 0; if (hra) { hra.misto = poradi; hra.celkem = s.c | 0; ulozPrehled(); }
     const p = hra ? prehledHtml(hra) : '';
     if (zv && zv.m) { brnk([100, 60, 100, 60, 200]); return strana(`<h1>${poradi}. místo</h1><div class="post">${fig(look, 'rad')}</div><h2>${esc(nick)}</h2>${s.od ? `<p>Odměna: <b>${esc(s.od)}</b></p>` : ''}<p>Tvůj kód, ukaž ho vyučujícímu:</p><div class="cislo">${esc(zv.k)}</div>${p}${SIN}`, 'vit horni'); }
     return strana(`<h1>Konec hry</h1><div class="post">${fig(look)}</div><p>${poradi ? `Tvoje umístění: <b>${poradi}. z ${s.c | 0}</b>` : 'Vítězové jsou na plátně.'}</p>${p}${SIN}<a class="b w" href="./" style="text-decoration:none">Hrát Šichtu</a>`, 'horni'); }
 }
+function prehledVykresu(s) {
+  const v = mojeVada(s), b = moje[s.i], V = Vykresy.vady(s.vy); if (!V.length) return '';
+  return `<p><b>${v === 'uz' ? 'Tvoje místo vyučující uznal' : v !== -1 ? `Trefa: ${esc(V[v].nazev)}` : Array.isArray(b) ? 'Klepnutí mimo vadu' : 'Bez klepnutí'}</b></p><div class="vykr">${Vykresy.svg(s.vy, Vykresy.zony(s.vy) + Vykresy.kruhy(uznane(s)) + (Array.isArray(b) ? Vykresy.znacka(...b) : ''))}</div>${Vykresy.seznam(s.vy, false)}`;
+}
+/* odpočet společný pro otázku i výkres */
+function odpocet(s, konec) {
+  const t0 = Date.now();
+  cas = setInterval(() => { const z = s.s - (Date.now() - t0) / 1000, e = $('.casb i'), c = $('#sek'); if (e) { e.style.width = Math.max(0, z / s.s * 100) + '%'; e.parentNode.classList.toggle('malo', z < 5); } if (c) { c.textContent = Math.max(0, Math.ceil(z)); c.classList.toggle('malo', z < 5); } if (z <= 0) { clearInterval(cas); konec(); if (!(s.i in moje)) $('#hl').textContent = ven ? 'Čas vypršel.' : 'Čas vypršel, to se počítá jako špatně.'; } }, 100);
+}
+/* odešle odpověď s opakováním; hodnota se uloží do telefonu, až ji server přijme */
+async function odesli(s, odp, hodnota) {
+  const hl = t => { if ($('#hl')) $('#hl').textContent = t; }; hl('Odesílám…');
+  for (let i = 0; i < 4; i++) try { await Sit.zapis(`${kod}/odp/${s.i}/${Sit.uid}`, Object.assign(odp, {t: {'.sv': 'timestamp'}})); moje[s.i] = hodnota; ulozPrehled(); return hl('Zapsáno. Čekáme na ostatní.'); } catch (e) { if (e.kod) return hl('Odpověď už server nepřijal.'); await new Promise(r => setTimeout(r, 500)); }
+  hl('Nejde odeslat, zkontroluj připojení.');
+}
+const hlavaKola = s => `<b>${ven ? 'Mimo hru, tipuješ pro čest' : `${s.i + 1}. kolo, ve hře ${s.z | 0}`}</b><div class="cas"><div class="casb"><i></i></div><b id="sek">${s.s | 0}</b></div>`;
+/* kolo Najdi vadu: klepnutí jen umístí značku, odešle ji až tlačítko nebo konec času */
+function vykres(s) {
+  strana(`${hlavaKola(s)}<h3>Najdi na výkresu vadu a klepni na ni</h3><div class="vykb"></div><button class="b" id="odes" disabled>Odeslat</button><p id="hl" role="status">Stačí jedna. Značku můžeš posouvat, dokud ji neodešleš.</p>${s.z <= 12 ? souperi(s) : ''}`, 'horni');
+  let b = Array.isArray(moje[s.i]) ? moje[s.i] : null, hotovo = !!b; const t = $('#odes');
+  const znac = Vykresy.platno($('.vykb'), s.vy, (x, y) => { if (hotovo) return; b = [x, y]; znac(Vykresy.znacka(x, y)); t.disabled = false; brnk(10); }, b ? Vykresy.znacka(...b) : '');
+  const posliBod = () => { if (hotovo || !b) return; hotovo = true; t.disabled = true; brnk(15); return odesli(s, {o: 0, x: b[0], y: b[1]}, b); };
+  if (hotovo) $('#hl').textContent = 'Zapsáno. Čekáme na ostatní.';
+  t.onclick = posliBod; odpocet(s, () => { t.disabled = true; if (!hotovo && b) { moje[s.i] = b; posliBod(); } hotovo = true; });
+}
 function otazka(s) {
-  strana(`<b>${ven ? 'Mimo hru, tipuješ pro čest' : `${s.i + 1}. kolo, ve hře ${s.z | 0}`}</b><div class="cas"><div class="casb"><i></i></div><b id="sek">${s.s | 0}</b></div><h3>${txt(s.t)}</h3>${s.ob ? '<p class="poz">Obrázek je na plátně.</p>' : ''}${(s.o || []).slice(0, 4).map((o, j) => `<button class="mo p${j}" data-j="${j}"><b>${PIS[j]}</b><span>${txt(o)}</span></button>`).join('')}<p id="hl" role="status"></p>${s.z <= 12 ? souperi(s) : ''}`, 'horni');
-  const t0 = Date.now(), M = $$('.mo'), zam = () => M.forEach(b => b.disabled = true);
+  strana(`${hlavaKola(s)}<h3>${txt(s.t)}</h3>${s.ob ? '<p class="poz">Obrázek je na plátně.</p>' : ''}${(s.o || []).slice(0, 4).map((o, j) => `<button class="mo p${j}" data-j="${j}"><b>${PIS[j]}</b><span>${txt(o)}</span></button>`).join('')}<p id="hl" role="status"></p>${s.z <= 12 ? souperi(s) : ''}`, 'horni');
+  const M = $$('.mo'), zam = () => M.forEach(b => b.disabled = true);
   const oznac = j => { zam(); M[j].classList.add('vy'); $('#hl').textContent = 'Zapsáno. Čekáme na ostatní.'; };
   if (s.i in moje) oznac(moje[s.i]);
-  M.forEach((b, j) => b.onclick = async () => { oznac(j); brnk(15); $('#hl').textContent = 'Odesílám…';
-    for (let i = 0; i < 4; i++) try { await Sit.zapis(`${kod}/odp/${s.i}/${Sit.uid}`, {o: j, t: {'.sv': 'timestamp'}}); moje[s.i] = j; ulozPrehled(); if ($('#hl')) $('#hl').textContent = 'Zapsáno. Čekáme na ostatní.'; return; } catch (e) { if (e.kod) { if ($('#hl')) $('#hl').textContent = 'Odpověď už server nepřijal.'; return; } await new Promise(r => setTimeout(r, 500)); }
-    if ($('#hl')) $('#hl').textContent = 'Nejde odeslat, zkontroluj připojení.'; });
-  cas = setInterval(() => { const z = s.s - (Date.now() - t0) / 1000, e = $('.casb i'), c = $('#sek'); if (e) { e.style.width = Math.max(0, z / s.s * 100) + '%'; e.parentNode.classList.toggle('malo', z < 5); } if (c) { c.textContent = Math.max(0, Math.ceil(z)); c.classList.toggle('malo', z < 5); } if (z <= 0) { clearInterval(cas); zam(); if (!(s.i in moje)) $('#hl').textContent = ven ? 'Čas vypršel.' : 'Čas vypršel, to se počítá jako špatně.'; } }, 100);
+  M.forEach((b, j) => b.onclick = () => { oznac(j); brnk(15); odesli(s, {o: j}, j); });
+  odpocet(s, zam);
 }
 let byl = ''; try { byl = sessionStorage.getItem('sichta.mistnost'); } catch (e) {}
 vstup(); if (kod && byl === kod && znam) jdi(false);     // po obnovení stránky se hráč vrátí do hry sám
