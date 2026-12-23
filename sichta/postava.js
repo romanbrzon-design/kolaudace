@@ -4,7 +4,8 @@ const VZHLED = {
   vlasy: ['krátké', 'patka', 'culík', 'dlouhé', 'kudrny', 'drdol', 'pleška'],
   barva: ['#2b1d16', '#6f4529', '#bb8440', '#e3c876', '#ad4a30', '#a3a69f', '#cf6f8e'],
   tvar: ['nic', 'strniště', 'plnovous', 'knír', 'brýle', 'ochranné brýle'],
-  kalhoty: ['#5d7486', '#7a6c5c', '#c4713a', '#6d8259']
+  kalhoty: ['#5d7486', '#7a6c5c', '#c4713a', '#6d8259'],
+  tricko: ['#5f97ad', '#b8473a', '#6d8b4e', '#d8a53a', '#8a6b9c', '#e6dfca', '#4a4f56']
 };
 const VYBAVA = [
   {id: 'h0', t: 'helma', n: 'Bez přilby', cena: 0}, {id: 'h1', t: 'helma', n: 'Žlutá přilba', cena: 0},
@@ -24,11 +25,11 @@ const tmav = (hex, k = .8) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.s
 /* postava(l, nalada) → obsah SVG, viewBox 0 0 160 220; nalada: '', 'rad' (radost), 'sad' (smutek).
    Kreslí se tuší (tus.js) ve vlastních souřadnicích: 0,0 = krk, chodidla y = 450. */
 const PT = TUS.pero(5, 5), PH = TUS.pero(3.7, 3);
-function postava(l = {}, nalada = '') { return TUS.mez('fig' + nalada + ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty', 'helma', 'vrch', 'nastroj', 'zvire'].map(k => l[k]).join(), () => nakresliPostavu(l, nalada)); }
+function postava(l = {}, nalada = '') { return TUS.mez('fig' + nalada + ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty', 'helma', 'vrch', 'nastroj', 'zvire', 'tricko'].map(k => l[k]).join(), () => nakresliPostavu(l, nalada)); }
 function nakresliPostavu(l, nalada) {
   const {ink, sh, cerna, sraf, ud, plocha} = PT, I = TUS.INK, g = (o, i) => o[i | 0] || o[0];
   const sk = g(VZHLED.kuze, l.kuze), kal = l.vrch === 'v3' ? '#4d7196' : g(VZHLED.kalhoty, l.kalhoty), vr = l.vrch || 'v0', ZL = '#e9b93c', OR = '#d9693a', KR = '#f2ead2';
-  const lat = {v0: '#5f97ad', v1: '#7f9fb0', v2: '#b8473a', v3: '#e6dfca', v4: '#46535f'}[vr] || '#5f97ad';
+  const lat = {v0: g(VZHLED.tricko, l.tricko), v1: '#7f9fb0', v2: '#b8473a', v3: '#e6dfca', v4: '#46535f'}[vr] || '#5f97ad';
   // ruka: rameno, loket, zápěstí; rukáv podle oblečení
   const ruka = (r, k, z) => { const m = (a, b, t) => a + (b - a) * t, kon = vr === 'v4' ? .86 : vr === 'v0' ? 0 : .12, dal = vr === 'v0' ? [m(r[0], k[0], .72), m(r[1], k[1], .72)] : null;
     let s = ud([[...(dal || k), 13], [...(dal ? k : [m(k[0], z[0], .5), m(k[1], z[1], .5)]), dal ? 12 : 11], [...z, 9]], sk);
@@ -142,6 +143,15 @@ function nakresliObludu(f, zranena) {
 
 /* vzhled jako krátký text pro přenos po síti; při čtení se každá hodnota ověří */
 const VZ = ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty'], VB = ['helma', 'vrch', 'nastroj', 'zvire'];
-const lookText = l => [...VZ, ...VB].map(k => l[k]).join('.');
-function lookZ(t) { const a = String(t).split('.'), l = {}; VZ.forEach((k, i) => l[k] = Math.min(6, Math.max(0, a[i] | 0))); VB.forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id); return l; }
-const nahodnyLook = () => { const n = m => Math.floor(Math.random() * m); return {kuze: n(5), vlasy: n(7), barva: n(7), tvar: n(6), kalhoty: n(4), helma: ['h1', 'h1', 'h2'][n(3)], vrch: ['v0', 'v1', 'v2'][n(3)], nastroj: ['n0', 'n1'][n(2)], zvire: 'p0'}; };
+const lookText = l => [...[...VZ, ...VB].map(k => l[k]), l.tricko | 0].join('.');
+function lookZ(t) { const a = String(t).split('.'), l = {}; VZ.forEach((k, i) => l[k] = Math.min(6, Math.max(0, a[i] | 0))); VB.forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id); l.tricko = Math.min(6, Math.max(0, a[9] | 0)); return l; }
+const nahodnyLook = () => { const n = m => Math.floor(Math.random() * m); return {kuze: n(5), vlasy: n(7), barva: n(7), tvar: n(6), kalhoty: n(4), tricko: n(7), helma: ['h1', 'h1', 'h2'][n(3)], vrch: ['v0', 'v1', 'v2'][n(3)], nastroj: ['n0', 'n1'][n(2)], zvire: 'p0'}; };
+/* vzhled, který má každý zdarma */
+const zakladniLook = () => Object.assign(nahodnyLook(), {helma: 'h1', vrch: 'v0', nastroj: 'n0'});
+/* výběr vzhledu; tlačítka nesou data-k (vlastnost) a data-v (pořadí) */
+const editorVzhledu = l => { const ba = (k, n) => `<div class="sk"><b>${n}</b><div class="rad">${VZHLED[k].map((c, i) => `<button class="ba ${(l[k] | 0) === i ? 'on' : ''}" style="background:${c}" data-k="${k}" data-v="${i}" aria-label="${n} ${i + 1}"></button>`).join('')}</div></div>`;
+  const ci = (k, n) => `<div class="sk"><b>${n}</b><div class="rad">${VZHLED[k].map((c, i) => `<button class="ci ${l[k] === i ? 'on' : ''}" data-k="${k}" data-v="${i}">${c}</button>`).join('')}</div></div>`;
+  return ba('kuze', 'Pleť') + ci('vlasy', 'Vlasy') + ba('barva', 'Barva vlasů') + ci('tvar', 'Obličej') + (l.vrch === 'v0' ? ba('tricko', 'Tričko') : '') + ba('kalhoty', 'Kalhoty'); };
+/* postava jako obrázek: když jich je na stránce čtyřicet, prohlížeč každou vykreslí jen jednou */
+const FIGURKY = {};
+function figurka(l, nalada = '') { const k = lookText(l) + nalada; return `<img alt="" src="${FIGURKY[k] = FIGURKY[k] || URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -8 172 226" width="172" height="226">${postava(l, nalada)}</svg>`], {type: 'image/svg+xml'}))}">`; }
