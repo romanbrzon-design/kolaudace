@@ -466,6 +466,15 @@ const nazTema = t => t === '*' ? 'mix ze všech fází' : FN(FID.indexOf(t)).toL
 /* deterministické zamíchání, aby měli oba hráči stejné pořadí odpovědí */
 function michejS(a, s) { a = a.slice(); let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; for (let i = a.length - 1; i > 0; i--) { h = (h * 1664525 + 1013904223) >>> 0; const j = Math.floor(h / 4294967296 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+/* rozcestník pro vyučujícího; heslo hlídá až otevření místnosti (prednaska.js a pravidla databáze) */
+function vyucujici() {
+  tab = 'souboj'; const odkaz = (h, t, p, c = 'w') => `<a class="b ${c}" href="${h}" style="text-decoration:none">${t}</a><p style="font-size:15px;color:var(--mute)">${p}</p>`;
+  ram(`<div class="str"><button class="b w s" id="zps">Zpět</button><h2>Pro vyučující</h2>
+  ${odkaz('prednaska.html', 'Vyřazovačka pro studenty', 'Otevři ji na počítači připojeném k plátnu. Vybereš přednášky a otevřeš místnost, studenti se připojí telefonem přes QR kód. Místnost je na heslo.', '')}
+  ${odkaz('prednaska.html#nanecisto', 'Zkouška nanečisto', 'Stejná hra se 40 hráči, které hraje počítač. Heslo nepotřebuje.')}
+  ${odkaz('sin.html', 'Síň slávy', 'Vítězové všech vyřazovaček. Podívat se může každý.')}</div>`);
+  $('#zps').onclick = souboj; window.scrollTo(0, 0);
+}
 function souboj() {
   tab = 'souboj';
   ram(`<div class="vs"><div>${figura(D.look)}${esc(D.nick)}</div><b>vs.</b><div>${figura({kuze: 2, vlasy: 0, barva: 1, tvar: 2, kalhoty: 1, helma: 'h2', vrch: 'v2', nastroj: 'n1', zvire: 'p0'})}?</div></div>
@@ -476,11 +485,13 @@ function souboj() {
   <button class="b w" id="vyzva">Vyzvat jednoho kamaráda</button><p style="font-size:15px;color:var(--mute)">Zahraješ svoje kolo a pošleš odkaz nebo kód přes WhatsApp, Teams, cokoli. Soupeř hraje, kdy má čas, proti tvému záznamu.</p>
   <button class="b m" id="jeden">Dva na jednom telefonu</button>
   <button class="b w" id="franta">Cvičně proti počítači</button>
-  <a class="b w" href="hraj.html" style="text-decoration:none">Vyřazovačka na přednášce</a>
+  <a class="b w" href="hraj.html" style="text-decoration:none">Připojit se k vyřazovačce</a>
+  <button class="b w" id="uci">Pro vyučující</button>
   <div class="sk"><b>Přišel ti kód?</b><textarea class="t" id="kod" rows="2" aria-label="Kód od soupeře" placeholder="Vlož sem odkaz nebo kód"></textarea><button class="b w" id="vloz">Otevřít</button></div></div>`);
   const nova = () => { const t = $('#tema').value, p = pickN(DUELOVE.filter(q => t === '*' || q.f === t), OT_DUEL); return {id: Math.random().toString(36).slice(2, 10), tema: t, ks: p.map(q => q.k)}; };
   $('#vyzva').onclick = () => duel(nova(), null); $('#parta').onclick = () => zalozPartu(nova()); mojeParty();
   $('#franta').onclick = () => { const d = nova(); d.stroj = 1; d.A = {nick: 'Počítač', look: {kuze: 2, vlasy: 0, barva: 1, tvar: 2, kalhoty: 1, helma: 'h2', vrch: 'v2', nastroj: 'n1', zvire: 'p0'}, r: d.ks.map(() => [Math.random() < .62 ? 1 : 0, 5 + Math.random() * 9])}; duel(d, d.A); };
+  $('#uci').onclick = vyucujici;
   $('#jeden').onclick = () => jeden($('#tema').value);
   $('#vloz').onclick = () => prijmi($('#kod').value);
 }
@@ -595,7 +606,7 @@ function jeden(tema) {
 
 /* ---------- start ---------- */
 function zHash() { if (location.hash === '#vykresy' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} trenink(); if ($('[data-kon]')) $('[data-kon]').scrollIntoView({block: 'center'}); return true; } if (location.hash === '#chyby' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} zPrednaskyLekce(); return true; } const m = location.hash.match(/^#(?:s=([\w-]+)|p=[a-z0-9]{10,16})$/), cely = location.hash; if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (D.nick) prijmi(cely); else { cekaKod = cely; nastup(); } return true; }
-window.SICHTA = {get D() { return D; }, uloz, stavba, vybava, souboj, reklamace, lekce, boss, kontrola, trenink, pripravenost, sbirka, karta, hlaskaDne, pripr, nejslabsi, noveKarty, profi, profiSada, narocnost, PREDMETY, zPredmetu, DUELOVE, JEDEN}; // pro testy
+window.SICHTA = {get D() { return D; }, uloz, stavba, vybava, souboj, vyucujici, reklamace, lekce, boss, kontrola, trenink, pripravenost, sbirka, karta, hlaskaDne, pripr, nejslabsi, noveKarty, profi, profiSada, narocnost, PREDMETY, zPredmetu, DUELOVE, JEDEN}; // pro testy
 window.addEventListener('hashchange', zHash);
 if (!zHash()) D.nick && D.look ? stavba() : nastup();
 })();

@@ -1,15 +1,17 @@
 /* Síň slávy vyřazovačky: kdo se umístil, zůstává tu s postavou a přezdívkou. Čte každý přihlášený telefon,
-   zapisuje a maže jen počítač, na kterém vyučující zadal svoje heslo (hlídají to pravidla databáze). */
+   zapisuje a maže jen počítač, na kterém vyučující zadal svoje heslo (hlídají to pravidla databáze).
+   Stejné heslo otevírá i místnost pro studenty. */
 const SinSlavy = (() => {
   const KLIC = 'sichta.sin', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const heslo = () => { try { return localStorage.getItem(KLIC) || ''; } catch (e) { return ''; } };
   /* stálá značka telefonu, aby se opakovaný vítěz poznal i za týden; nic jiného o něm neříká */
   const ja = () => { try { let z = localStorage.getItem('sichta.id'); if (!z) localStorage.setItem('sichta.id', z = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2, '0')).join('')); return z; } catch (e) { return ''; } };
   const odmitnuto = e => e.kod === 401 || e.kod === 403;
-  /* První zadané heslo se stane heslem síně, každé další se s ním porovná. Anonymní přihlášení se časem mění, proto si počítač heslo pamatuje. */
-  async function over(h) {
-    let nove = false; try { await Sit.zapis('/sprava/heslo', h); nove = true; } catch (e) { if (!odmitnuto(e)) throw e; }
-    await Sit.zapis('/sprava/ucitele/' + Sit.uid, h); try { localStorage.setItem(KLIC, h); } catch (e) {} return nove;
+  /* Heslo zadané ve formuláři (zaloz) se při prvním použití stane heslem vyučujícího, každé další se s ním porovná. Zapamatované heslo nové nikdy nezaloží, aby po smazání v konzoli neožilo to staré. Anonymní přihlášení se časem mění, proto si počítač heslo pamatuje. */
+  async function over(h, zaloz) {
+    let nove = false; if (zaloz) try { await Sit.zapis('/sprava/heslo', h); nove = true; } catch (e) { if (!odmitnuto(e)) throw e; }
+    try { await Sit.zapis('/sprava/ucitele/' + Sit.uid, h); } catch (e) { if (odmitnuto(e)) { e.heslo = true; try { localStorage.removeItem(KLIC); } catch (x) {} } throw e; }
+    try { localStorage.setItem(KLIC, h); } catch (e) {} return nove;
   }
   async function zapis(hra, vitezove, celkem) {
     if (!vitezove.length) return 0; await over(heslo()); const d = Date.now(), v = {};
@@ -17,12 +19,12 @@ const SinSlavy = (() => {
     await Sit.zapis('/sin', v, 'PATCH'); return vitezove.length;
   }
   const smaz = async id => { await over(heslo()); await Sit.zapis('/sin/' + id, null); };
-  /* zadání hesla; hotovo(true) znamená, že heslo síně vzniklo právě teď */
+  /* zadání hesla; hotovo(true) znamená, že heslo vzniklo právě teď */
   function formular(box, hotovo) {
-    box.innerHTML = `<form class="sinh"><label>Heslo k síni slávy<input class="t" type="password" minlength="6" maxlength="60" required autocomplete="off"></label><button class="b s">Uložit</button><p role="status">Když ho zadáváte poprvé, vymyslete si nové, aspoň 6 znaků. Nepoužívejte heslo odjinud.</p></form>`;
+    box.innerHTML = `<form class="sinh"><label>Heslo pro vyučující<input class="t" type="password" minlength="6" maxlength="60" required autocomplete="off"></label><button class="b s">Ověřit</button><p role="status">Otevírá místnost pro studenty a zapisuje vítěze do síně slávy. Na každém počítači ho stačí zadat jednou.</p></form>`;
     const f = box.querySelector('form'), p = f.querySelector('p'), b = f.querySelector('button');
     f.onsubmit = async e => { e.preventDefault(); b.disabled = true; p.textContent = 'Ověřuji…';
-      try { if (!Sit.token) await Sit.prihlas(); hotovo(await over(f.querySelector('input').value)); } catch (x) { b.disabled = false; p.textContent = odmitnuto(x) ? 'Heslo nesedí.' : 'Spojení se nepovedlo. Zkuste to znovu.'; } };
+      try { if (!Sit.token) await Sit.prihlas(); hotovo(await over(f.querySelector('input').value, true)); } catch (x) { b.disabled = false; p.textContent = odmitnuto(x) ? 'Heslo nesedí.' : 'Spojení se nepovedlo. Zkuste to znovu.'; } };
   }
   /* hry od nejnovější, v každé pořadí na stupních */
   function hry(data) {
@@ -43,5 +45,5 @@ const SinSlavy = (() => {
     if (document.querySelector('#upr')) document.querySelector('#upr').onclick = () => document.querySelectorAll('[data-smaz]').forEach(b => { b.hidden = !b.hidden; b.textContent = 'Odebrat'; delete b.dataset.jo; });
     document.querySelectorAll('[data-smaz]').forEach(b => b.onclick = async () => { if (!b.dataset.jo) { b.dataset.jo = 1; b.textContent = 'Opravdu?'; return; } b.disabled = true; try { await smaz(b.dataset.smaz); stranka(app); } catch (e) { b.disabled = false; b.textContent = 'Nepovedlo se'; delete b.dataset.jo; } });
   }
-  return {heslo, ja, zapis, formular, stranka};
+  return {heslo, over, ja, zapis, formular, stranka};
 })();
