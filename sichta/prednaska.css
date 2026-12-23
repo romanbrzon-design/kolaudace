@@ -114,3 +114,15 @@ body:not(.platno):not(.sinb) #app:has(.tel .mo){max-width:900px}.tel:has(.mo){gr
 /* při výkresu nálepky zůstanou malé a dole, ať nezakrývají hledanou vadu */
 body:has(.nizky) .nalet{bottom:6vh;animation-name:naln}body:has(.nizky) .nalet svg{width:6vh;height:6vh}@keyframes naln{0%{transform:translateY(6vh) scale(.4);opacity:0}12%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-7vh);opacity:0}}
 .nizky .obl .dole span{display:none}
+/* přehled pro vyučujícího: co skupina kazila */
+.rozb{max-width:1000px;margin:0 auto;padding:20px 20px 48px;display:grid;gap:18px}.rozb .akce{display:flex;flex-wrap:wrap;gap:10px}.rozb .akce .b{margin:0}
+.rozb h1{font-size:clamp(34px,5vw,56px)}.rozb .zop{background:var(--yel);border-radius:14px;padding:16px 20px;display:grid;gap:8px}.rozb .zop ol{margin:0;padding-left:1.3em;font-size:19px}
+.rozb article{background:var(--pap);border:2px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:10px;break-inside:avoid}.rozb article header{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}.rozb article h3{font:700 20px/1.3 Barlow,sans-serif}
+.rozb article header p{text-align:right;font-size:15px;white-space:nowrap}.rozb article header b{display:block;font:800 34px/1 var(--h)}.rozb article>small,.rozb .pozn{color:var(--mute);font-size:15px}
+.rozb article ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rozb article ul li{display:grid;grid-template-columns:1.2em minmax(0,1fr) minmax(80px,30%) 2em;gap:12px;align-items:center;line-height:1.25}
+.rozb li em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--bad2)}.rozb .spr em{color:var(--ok2)}.rozb .spr>span,.rozb .nej>span{font-weight:700}
+.rozb li i{height:16px;border-radius:4px;background:var(--soft);overflow:hidden}.rozb li u{display:block;height:100%;background:#a3977f}.rozb .spr u{background:var(--ok)}.rozb .nej u{background:var(--bad)}.rozb li strong{text-align:right;font-variant-numeric:tabular-nums}
+.rozb .duvod{background:var(--okbg);padding:10px 14px;border-radius:10px;font-size:16px}.rozb .ob svg,.rozb .ob img{max-width:100%;max-height:260px;margin:0 auto;display:block}
+.rozb details{display:grid}.rozb summary{font:800 28px/1.1 var(--h);padding:8px 0;cursor:pointer}.rozb details article{margin-top:12px}
+@media(max-width:520px){.rozb article ul li{grid-template-columns:1.2em minmax(0,1fr) 2em}.rozb li i{grid-column:2/4;grid-row:2}}
+@media print{.rozb{padding:0;max-width:none;display:block}.rozb>*{margin-bottom:14px}.rozb .akce{display:none}.rozb *{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
