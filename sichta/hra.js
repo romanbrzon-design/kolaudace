@@ -134,10 +134,8 @@ function ukaz(box, u, hotovo, skrty) {
 const spravna = u => u.t === 'par' ? u.pary.map(p => p.c[0]).join(', ') : u.t === 'tf' ? vyrok(u.q, u.q.c[0]) : Q.text(u.q);
 
 /* ---------- první spuštění a postava ---------- */
-const nahodny = () => ({kuze: ri(0, 4), vlasy: ri(0, 6), barva: ri(0, 6), tvar: ri(0, 5), kalhoty: ri(0, 3), helma: 'h1', vrch: 'v0', nastroj: 'n0', zvire: 'p0'});
-const editor = l => { const ba = (k, n, a) => `<div class="sk"><b>${n}</b><div class="rad">${a.map((c, i) => `<button class="ba ${l[k] === i ? 'on' : ''}" style="background:${c}" data-k="${k}" data-v="${i}" aria-label="${n} ${i + 1}"></button>`).join('')}</div></div>`;
-  const ci = (k, n, a) => `<div class="sk"><b>${n}</b><div class="rad">${a.map((c, i) => `<button class="ci ${l[k] === i ? 'on' : ''}" data-k="${k}" data-v="${i}">${c}</button>`).join('')}</div></div>`;
-  return ba('kuze', 'Pleť', VZHLED.kuze) + ci('vlasy', 'Vlasy', VZHLED.vlasy) + ba('barva', 'Barva vlasů', VZHLED.barva) + ci('tvar', 'Obličej', VZHLED.tvar) + ba('kalhoty', 'Kalhoty', VZHLED.kalhoty); };
+const nahodny = () => ({kuze: ri(0, 4), vlasy: ri(0, 6), barva: ri(0, 6), tvar: ri(0, 5), kalhoty: ri(0, 3), tricko: ri(0, 6), helma: 'h1', vrch: 'v0', nastroj: 'n0', zvire: 'p0'});
+const editor = editorVzhledu;
 function nastup() {
   if (!D.look) D.look = nahodny();
   const kresli = () => {
@@ -279,10 +277,11 @@ const radek = (n, a, data) => `<button class="tr" ${data}><b>${esc(n)}</b><span>
 function trenink(otevri) {
   tab = 'stavba'; const P = PREDMETY[otevri];
   ram(P ? `<div class="str"><button class="b w s" id="zp">Zpět na předměty</button><h2>${esc(P.n)}</h2><button class="b" id="mix">Trénovat celý předmět</button>${P.p.length > 1 ? `<h3>Nebo jen jedno téma</h3><div class="trl">${P.p.map(([id, n]) => { const a = zPrednasky(id); return a.length ? radek(n, a, `data-tema="${id}"`) : ''; }).join('')}</div>` : ''}</div>`
-    : `<div class="str"><button class="b w s" id="zp">Zpět na stavbu</button><div class="prof"><h2>Jsem profík</h2><p>${OT_PROFI} těžších otázek ze všech předmětů, na čas a za výplatu a půl.${D.profi ? ` Tvůj rekord: ${D.profi} z ${OT_PROFI} napoprvé.` : ''}</p><button class="b r" id="profi">Dej mi to těžší</button></div>
+    : `<div class="str"><button class="b w s" id="zp">Zpět na stavbu</button>${chybyZPrednasky().length ? `<div class="prof"><h2>Chyby z přednášky</h2><p>Otázky z vyřazovačky, které ti nevyšly: ${chybyZPrednasky().length}. Když je teď dáš, zmizí odsud.</p><button class="b" id="chp">Procvičit</button></div>` : ''}<div class="prof"><h2>Jsem profík</h2><p>${OT_PROFI} těžších otázek ze všech předmětů, na čas a za výplatu a půl.${D.profi ? ` Tvůj rekord: ${D.profi} z ${OT_PROFI} napoprvé.` : ''}</p><button class="b r" id="profi">Dej mi to těžší</button></div>
       <h2>Trénink podle předmětu</h2><p>Všechno je otevřené od začátku. Lekce se počítá do dnešní šichty a platí se jako na stavbě, jen dům při ní neroste.</p><div class="trl">${PREDMETY.map((x, i) => radek(x.n, zPredmetu(i), `data-pr="${i}"`)).join('')}</div></div>`);
   $('#zp').onclick = () => P ? trenink() : stavba();
   $$('[data-pr]').forEach(b => b.onclick = () => trenink(+b.dataset.pr)); $$('[data-tema]').forEach(b => b.onclick = () => treninkLekce(otevri, b.dataset.tema));
+  if ($('#chp')) $('#chp').onclick = zPrednaskyLekce;
   if ($('#mix')) $('#mix').onclick = () => treninkLekce(otevri); if ($('#profi')) $('#profi').onclick = profi;
 }
 const konecTreninku = (r, nadpis, znovu, zpet, navic = '') => {
@@ -293,6 +292,13 @@ function treninkLekce(i, id) {
   const tema = id === undefined ? zPredmetu(i) : zPrednasky(id); let s = vyberZ(tema, OT_LEKCE, 3);
   if (s.length < OT_LEKCE) s = s.concat(vyberZ(zPredmetu(i).filter(q => !tema.includes(q)), OT_LEKCE - s.length, 3));     // krátké téma doplní zbytek předmětu
   prubeh({sada: s.map(q => uloha(q)), zivoty: 3 + efekt('zivot'), uzavira: true, scena: trasa(D.look), zpet: () => trenink(i), hotovo: r => konecTreninku(r, 'Natrénováno', () => treninkLekce(i, id), () => trenink(i))});
+}
+/* chyby z přednáškové vyřazovačky: přehledy ukládá hraj.js do stejného telefonu */
+const PREHLEDY = 'sichta.prednasky';
+const chybyZPrednasky = () => { try { const p = JSON.parse(localStorage.getItem(PREHLEDY)) || [], u = new Set(); p.forEach(h => Object.values(h.kola || {}).forEach(o => o.moje !== o.ok && !o.ne && PODLE[o.k] && !(D.q[o.k] && D.q[o.k][0] > 0) && u.add(o.k))); return [...u]; } catch (e) { return []; } };
+function zPrednaskyLekce() {
+  const ks = chybyZPrednasky().slice(0, OT_LEKCE); if (!ks.length) { trenink(); return toast('Chyby z přednášek už máš opravené.'); }
+  prubeh({sada: ks.map(k => uloha(PODLE[k], false)), zivoty: 3 + efekt('zivot'), uzavira: true, scena: trasa(D.look), zpet: () => trenink(), hotovo: r => { const zb = chybyZPrednasky().length; konecTreninku(r, 'Chyby opravené', zb ? zPrednaskyLekce : () => trenink(), () => trenink(), zb ? `<p>Z přednášek ještě zbývá: <b>${zb}</b></p>` : '<p>Z přednášek už nic nezbývá.</p>'); }});
 }
 /* Banka obtížnost neuvádí, proto se odhaduje: počítání, čísla zpaměti, víc správných, podobné možnosti a to, co hráč dřív zkazil. */
 function narocnost(q) {
@@ -335,12 +341,13 @@ function rozluskni(t) {
     const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
     const hr = h => { if (!Array.isArray(h) || !Array.isArray(h[2]) || h[2].length !== OT_DUEL) return null; const L = {}; const a = h[1] || [];
       ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty'].forEach((k, i) => L[k] = Math.min(6, Math.max(0, a[i] | 0))); ['helma', 'vrch', 'nastroj', 'zvire'].forEach((k, i) => L[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id);
+      L.tricko = Math.min(6, Math.max(0, a[9] | 0));
       return {nick: String(h[0]).slice(0, 16), look: L, r: h[2].map(x => [x && x[0] ? 1 : 0, Math.min(CAS_DUEL, Math.max(0, +((x || [])[1]) || 0))])}; };
     if (o[0] !== 1 || !/^\w{4,12}$/.test(o[1]) || !Array.isArray(o[3]) || o[3].length !== OT_DUEL || !o[3].every(k => PODLE[k] && PODLE[k].c)) return null;
     const A = hr(o[4]), B = o[5] ? hr(o[5]) : null; return A ? {id: o[1], tema: FID.includes(o[2]) ? o[2] : '*', ks: o[3], A, B} : null;
   } catch (e) { return null; }
 }
-const lookPole = l => [l.kuze, l.vlasy, l.barva, l.tvar, l.kalhoty, l.helma, l.vrch, l.nastroj, l.zvire];
+const lookPole = l => [l.kuze, l.vlasy, l.barva, l.tvar, l.kalhoty, l.helma, l.vrch, l.nastroj, l.zvire, l.tricko | 0];
 const hrac = h => [h.nick, lookPole(h.look), h.r];
 const bodu = x => x && x[0] ? 100 + Math.round(100 * (1 - x[1] / CAS_DUEL)) : 0, soucet = r => r.reduce((a, x) => a + bodu(x), 0);
 const DUELOVE = BANKA.filter(q => q.c && q.c.length === 4 && !q.gen && delka(q) < 260);
@@ -423,8 +430,8 @@ function jeden(tema) {
 }
 
 /* ---------- start ---------- */
-function zHash() { const m = location.hash.match(/^#s=([\w-]+)$/); if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (D.nick) prijmi(m[1]); else { cekaKod = m[1]; nastup(); } return true; }
+function zHash() { if (location.hash === '#chyby' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} zPrednaskyLekce(); return true; } const m = location.hash.match(/^#s=([\w-]+)$/); if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (D.nick) prijmi(m[1]); else { cekaKod = m[1]; nastup(); } return true; }
+window.SICHTA = {get D() { return D; }, uloz, stavba, vybava, souboj, reklamace, lekce, boss, trenink, profi, profiSada, narocnost, PREDMETY, zPredmetu, DUELOVE, JEDEN}; // pro testy
 window.addEventListener('hashchange', zHash);
 if (!zHash()) D.nick && D.look ? stavba() : nastup();
-window.SICHTA = {get D() { return D; }, uloz, stavba, vybava, souboj, reklamace, lekce, boss, trenink, profi, profiSada, narocnost, PREDMETY, zPredmetu, DUELOVE, JEDEN}; // pro testy
 })();

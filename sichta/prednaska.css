@@ -14,7 +14,7 @@
 .lob .l{background:var(--sky);padding:2vw;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
 .dav{display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:2px 6px;flex:1;min-height:0;overflow:hidden}
 .dav button,.dav div{width:var(--w,80px);text-align:center;font-weight:700;font-size:14px;line-height:1.1;padding:0}
-.dav svg{width:100%;height:auto}.dav span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dav svg,.dav img{display:block;width:100%;height:auto}.dav span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dav .no{animation:pd .4s cubic-bezier(.4,1.6,.6,1)}
 .dav .pad{animation:propad 1.5s .5s cubic-bezier(.5,0,.9,.6) forwards}@keyframes propad{20%{transform:translateY(-16px) rotate(-8deg)}100%{transform:translateY(70vh) rotate(160deg);opacity:0}}
 .ota{padding:1.4vw 3vw;display:grid;grid-template-rows:auto 1fr auto;gap:1.2vw;min-height:0;align-content:start}
@@ -47,3 +47,11 @@
 .vyber input{width:22px;height:22px;accent-color:var(--ora);flex:none}.otl{display:grid;gap:2px;padding:4px 14px 12px;border-top:2px solid var(--line)}.otl label{display:flex;gap:12px;padding:7px 0;font-size:16px;line-height:1.3}.otl small{display:block;color:var(--ok2);font-weight:700;font-size:14px}
 .cas{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px}.cas>b{font-variant-numeric:tabular-nums;font-size:22px;min-width:1.6em;text-align:right}.pl .cas{padding-right:3vw}.pl .cas>b{font-size:5vh;line-height:1.1}
 .casb.malo i{background:#c8281e}.cas>b.malo{color:#c8281e}
+/* telefon: soupeři a přehled po hře */
+.sou{background:var(--sky);border:2px solid var(--ink);border-radius:14px;padding:10px 6px 4px;overflow:hidden}.sou .dav{--w:44px;gap:2px 4px}.sou .dav div{font-size:11px}.sou .ja span{background:var(--yel);border-radius:4px}
+.sou .dav.malo-l{--w:66px}.sou .dav.malo-l div{font-size:13px}
+.tel.horni{align-content:start}
+.preh{display:grid;gap:12px;text-align:left}.preh h2{text-align:left}.preh article{background:#fff;border:2px solid var(--line);border-left:8px solid var(--bad);border-radius:12px;padding:12px 14px;display:grid;gap:6px}.preh article.d{border-left-color:var(--ok)}
+.preh article>b{font-size:17px;line-height:1.3}.preh .m{color:var(--bad2)}.preh .s{color:var(--ok2)}.preh .p{font-size:16px;border-top:1px solid var(--line);padding-top:6px}.preh img{max-width:100%;max-height:200px;border-radius:8px}.preh small{color:var(--mute)}
+.preh summary{font-weight:700;padding:8px 0;cursor:pointer}.preh details{display:grid;gap:10px}
+.preh article:not(.d):not(:has(.m)){border-left-color:var(--line)}

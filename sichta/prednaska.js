@@ -53,7 +53,7 @@ function uvod(chyba) {
     d.ontoggle = () => { const o = d.querySelector('.otl'); if (!d.open || o.innerHTML) return; o.innerHTML = q.map(x => `<label><input type="checkbox" value="${esc(x.k)}"><span>${x.q}<small>${x.c[0]}</small></span></label>`).join(''); o.onchange = e => { e.target.checked ? vyb.add(e.target.value) : vyb.delete(e.target.value); ulozVyb(); prepocti(); }; prepocti(); }; });
   $('#vse').onclick = () => { POOL.forEach(q => vyb.add(q.k)); ulozVyb(); prepocti(); }; $('#nic').onclick = () => { vyb.clear(); ulozVyb(); prepocti(); }; prepocti();
   const start = async z => { N = {vyb: vyb.size === POOL.length ? null : [...vyb], cas: $('#cas').value, vitezu: +$('#vit').value, odmena: $('#odm').value.trim()}; try { localStorage.setItem('sichta.prednaska', JSON.stringify(N)); } catch (e) {}
-    const p = POOL.filter(q => vyb.has(q.k)); H = {f: 'lobby', i: -1, hraci: {}, sada: Q.michej(p), vsechny: p, data: {}, zive: [], casy: {}, vypadli: [], spojeno: true};
+    const p = POOL.filter(q => vyb.has(q.k)); H = {f: 'lobby', i: -1, hraci: {}, sada: Q.michej(p), vsechny: p, data: {}, zive: [], casy: {}, vypadli: [], spojeno: true, r: Math.random().toString(36).slice(2, 8), boti: {}, bodp: {}, kolo: {}};
     $$('button').forEach(b => b.disabled = true);
     try { sit = z ? nanecisto(prislo) : await zive(prislo, s => { if (H) { H.spojeno = s; const e = $('#spoj'); if (e) e.hidden = s; } }); lobby(); } catch (e) { uvod('Místnost se nepodařilo otevřít. Zkontrolujte připojení a nastavení serveru. ' + e.message); } };
   $('#zive').onclick = () => start(false); $('#zkus').onclick = () => start(true);
@@ -63,54 +63,69 @@ const sirka = (n, w, h) => { let s = 120; while (s > 26 && Math.floor(w / (s + 6
 
 function prislo(t) {
   if (!H) return; H.data = t;
-  if (H.f === 'lobby') { H.hraci = {}; const jm = {}; Object.entries(t.hraci || {}).forEach(([u, h]) => { let n = String(h.n).slice(0, 16); jm[n] = (jm[n] || 0) + 1; if (jm[n] > 1) n += ' ' + jm[n]; H.hraci[u] = {n, l: lookZ(h.l)}; }); if ($('#dav')) dav(); }
-  if (H.f === 'otazka') { const o = (t.odp || {})[H.i] || {}, k = H.zive.filter(u => o[u]).length; if ($('#odp')) $('#odp').textContent = `Odpovědělo ${k} z ${H.zive.length}`; if (k === H.zive.length && H.t0) odhal(); }
+  if (H.f === 'lobby') { H.hraci = {}; const jm = {}; Object.entries(t.hraci || {}).forEach(([u, h]) => { let n = String(h.n).slice(0, 16); jm[n] = (jm[n] || 0) + 1; if (jm[n] > 1) n += ' ' + jm[n]; H.hraci[u] = {n, l: lookZ(h.l)}; }); Object.assign(H.hraci, H.boti); zverejni(); if ($('#dav')) dav(); }
+  if (H.f === 'otazka') { const o = odpovedi(), k = H.zive.filter(u => o[u]).length; if ($('#odp')) $('#odp').textContent = `Odpovědělo ${k} z ${H.zive.length}`; if (k === H.zive.length && H.t0) odhal(); }
+}
+const odpovedi = () => Object.assign({}, (H.data.odp || {})[H.i], H.bodp);
+/* seznam hráčů pro telefony: [značka, jméno, vzhled, ve kterém kole vypadl (0 = hraje)]; značka je jen konec ID, ne přístup */
+const znacka = u => u.slice(-7);
+const lidi = () => Object.entries(H.hraci).map(([u, h]) => [znacka(u), h.n, lookText(h.l), H.kolo[u] || 0]);
+let zvCas; const zverejni = () => { clearTimeout(zvCas); zvCas = setTimeout(() => H && H.f === 'lobby' && posli(() => H.f === 'lobby' && {f: 'lobby', i: -1, r: H.r, h: lidi()}).catch(() => {}), 500); };
+/* počítačoví spoluhráči do skutečné hry, aby šla vyzkoušet i ve dvou */
+function doplnBoty() {
+  const ma = Object.keys(H.hraci).length; for (let i = 0; i < 40 - ma; i++) { const id = 'pc-bot' + String(i).padStart(2, '0'); H.boti[id] = {n: JM[i % 20] + (i > 19 ? ' ' + (i - 18) : '') + ' (PC)', l: nahodnyLook()}; }
+  Object.assign(H.hraci, H.boti); zverejni(); dav();
 }
 /* ---------- čekárna s QR kódem ---------- */
 function lobby() {
   const web = location.href.split('#')[0].replace(/prednaska\.html.*$/, 'hraj.html'), qr = qrcode(0, 'M'); qr.addData(web + '#' + sit.kod); qr.make();
-  app.innerHTML = `<div class="pl">${lista(`<b>Šichta</b><span>${sit.zkus ? 'Zkouška nanečisto, hrají počítačoví hráči' : 'Vyřazovačka'}</span>`, [['zpet', 'Zrušit', 'w'], ['start', 'Začít hru']])}
+  app.innerHTML = `<div class="pl">${lista(`<b>Šichta</b><span>${sit.zkus ? 'Zkouška nanečisto, hrají počítačoví hráči' : 'Vyřazovačka'}</span>`, [['zpet', 'Zrušit', 'w'], ...(sit.zkus ? [] : [['boti', 'Doplnit do 40 počítačem', 'w']]), ['start', 'Začít hru']])}
   <div class="lob"><div class="q"><h1>Načti a hraj</h1>${sit.zkus ? '' : qr.createSvgTag({cellSize: 8, margin: 2, scalable: true})}<div class="kod">${sit.kod}</div><p>${sit.zkus ? 'Tady bude QR kód. Při zkoušce se telefony nepřipojují.' : `${esc(web.replace(/^https?:\/\//, ''))} a zadej kód`}</p></div>
   <div class="l"><h1 id="poc"></h1><div class="dav" id="dav"></div></div></div></div>`;
-  $('#zpet').onclick = async () => { await sit.zavri(); uvod(); }; $('#start').onclick = () => { if (Object.keys(H.hraci).length < 2) return; H.zive = Object.keys(H.hraci); H.celkem = H.zive.length; otazka(); }; dav();
+  if ($('#boti')) $('#boti').onclick = e => { e.target.disabled = true; doplnBoty(); };
+  $('#zpet').onclick = async () => { await sit.zavri(); uvod(); }; $('#start').onclick = () => { if (Object.keys(H.hraci).length < 2) return; H.zive = Object.keys(H.hraci); H.celkem = H.zive.length; H.cil = H.celkem <= N.vitezu * 2 ? 1 : N.vitezu; otazka(); }; dav();
 }
 function dav() {
   const k = Object.entries(H.hraci), e = $('#dav'); $('#poc').textContent = `Na stavbě: ${k.length}`; $('#start').disabled = k.length < 2;
   e.style.setProperty('--w', sirka(k.length, e.clientWidth, e.clientHeight) + 'px'); const bylo = H.videno || new Set();
-  e.innerHTML = k.map(([u, h]) => `<button data-u="${esc(u)}" class="${bylo.has(u) ? '' : 'no'}" title="Kliknutím odebrat">${fig(h.l)}<span>${esc(h.n)}</span></button>`).join(''); H.videno = new Set(k.map(x => x[0]));
-  $$('#dav button').forEach(b => b.onclick = () => sit.vyhod(b.dataset.u));
+  e.innerHTML = k.map(([u, h]) => `<button data-u="${esc(u)}" class="${bylo.has(u) ? '' : 'no'}" title="Kliknutím odebrat">${figurka(h.l)}<span>${esc(h.n)}</span></button>`).join(''); H.videno = new Set(k.map(x => x[0]));
+  $$('#dav button').forEach(b => b.onclick = () => { const u = b.dataset.u; if (H.boti[u]) { delete H.boti[u]; delete H.hraci[u]; zverejni(); dav(); } else sit.vyhod(u); });
 }
 /* ---------- kolo ---------- */
 const plocha = (st, dole) => { const q = H.q, o = obr(q); return `<div class="ota ${st}"><h1>${q.q}</h1><div class="tl ${o ? 's' : ''}">${o}<div class="moz">${H.moz.map((m, j) => `<div class="mo p${j} ${j === H.ok ? 'spr' : ''}"><b>${PIS[j]}</b><span>${m}</span>${H.pocty ? `<em>${H.pocty[j]}</em>` : ''}</div>`).join('')}</div></div>${dole}</div>`; };
-const lide = (ids, pad = []) => { const n = ids.length + pad.length, w = sirka(n, innerWidth * .72, innerHeight * .27); return `<div class="dav" style="--w:${w}px">${[...ids.map(u => [u, '']), ...pad.map(u => [u, 'pad'])].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([u, c]) => `<div class="${c}">${fig(H.hraci[u].l, c ? 'sad' : '')}<span>${esc(H.hraci[u].n)}</span></div>`).join('')}</div>`; };
+const lide = (ids, pad = []) => { const n = ids.length + pad.length, w = sirka(n, innerWidth * .72, innerHeight * .27); return `<div class="dav" style="--w:${w}px">${[...ids.map(u => [u, '']), ...pad.map(u => [u, 'pad'])].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([u, c]) => `<div class="${c}">${figurka(H.hraci[u].l, c ? 'sad' : '')}<span>${esc(H.hraci[u].n)}</span></div>`).join('')}</div>`; };
 async function otazka() {
-  clearInterval(casovac); if (!H.sada.length) H.sada = Q.michej(H.vsechny); H.q = rozbal(H.sada.shift()); H.moz = Q.michej(H.q.c); H.ok = H.moz.indexOf(H.q.c[0]); H.cas = limit(H.q); H.i++; H.f = 'otazka'; H.pocty = null; H.t0 = 0; const ja = H.i, moje = H;
+  clearInterval(casovac); if (!H.sada.length) H.sada = Q.michej(H.vsechny); H.q = rozbal(H.sada.shift()); H.moz = Q.michej(H.q.c); H.ok = H.moz.indexOf(H.q.c[0]); H.cas = limit(H.q); H.i++; H.f = 'otazka'; H.pocty = null; H.t0 = 0; H.bodp = {}; const ja = H.i, moje = H;
   app.innerHTML = `<div class="pl" style="grid-template-rows:auto auto 1fr auto">${lista(`<b>${H.i + 1}. kolo</b><span id="odp">Odpovědělo 0 z ${H.zive.length}</span>`, [['skoc', 'Vyhodnotit hned', 'w']])}<div class="cas"><div class="casb"><i></i></div><b id="sek">${H.cas}</b></div>${plocha('', '')}
   <div class="spod"><div class="zby">Ve hře<b>${H.zive.length}</b>z ${H.celkem}</div>${lide(H.zive)}</div></div>`;
   $('#skoc').onclick = odhal;
   const zv = {}; H.zive.forEach(u => zv[u] = 1);
-  try { H.t0 = await posli({f: 'otazka', i: H.i, t: H.q.q, o: H.moz, s: H.cas, ob: obr(H.q) ? 1 : 0, z: H.zive.length, c: H.celkem, t0: NAC}, zv) || Date.now(); } catch (e) { return; }
+  try { H.t0 = await posli({f: 'otazka', i: H.i, t: H.q.q, o: H.moz, s: H.cas, ob: obr(H.q) ? 1 : 0, z: H.zive.length, c: H.celkem, r: H.r, h: lidi(), t0: NAC}, zv) || Date.now(); } catch (e) { return; }
   if (H !== moje || H.i !== ja || H.f !== 'otazka') return;
   const z = Date.now(); casovac = setInterval(() => { const s = H.cas - (Date.now() - z) / 1000, b = $('.casb i'), e = $('#sek'); if (b) { b.style.width = Math.max(0, s / H.cas * 100) + '%'; b.parentNode.classList.toggle('malo', s < 5); } if (e) { e.textContent = Math.max(0, Math.ceil(s)); e.classList.toggle('malo', s < 5); } if (s < -1.2) odhal(); }, 100); prislo(H.data);
+  H.zive.filter(u => H.boti[u]).forEach(u => Math.random() < .97 && setTimeout(() => { if (H !== moje || H.i !== ja || H.f !== 'otazka') return; H.bodp[u] = {o: Math.random() < .75 ? H.ok : Math.floor(Math.random() * 4), t: H.t0 + Date.now() - z}; prislo(H.data); }, (2000 + Math.random() * (H.cas * 700 - 2000)) * (window.RYCHLE ? .1 : 1)));
 }
 /* zápis stavu s opakováním, aby hru nezastavil krátký výpadek sítě */
-async function posli(s, zv) { for (let i = 0; ; i++) try { const r = await sit.stav(s, zv); return r; } catch (e) { if (i > 5) { const x = $('#spoj'); if (x) { x.hidden = false; x.textContent = 'Server neodpovídá'; } throw e; } await new Promise(r => setTimeout(r, 800 * (i + 1))); } }
+/* zápisy jdou za sebou ve frontě, aby pozdní seznam hráčů nepřepsal otázku */
+let fronta = Promise.resolve();
+const posli = (s, zv) => { const p = fronta.then(() => { const v = typeof s === 'function' ? s() : s; return v && posliHned(v, zv); }); fronta = p.catch(() => {}); return p; };
+async function posliHned(s, zv) { for (let i = 0; ; i++) try { const r = await sit.stav(s, zv); return r; } catch (e) { if (i > 5) { const x = $('#spoj'); if (x) { x.hidden = false; x.textContent = 'Server neodpovídá'; } throw e; } await new Promise(r => setTimeout(r, 800 * (i + 1))); } }
 function odhal() {
   if (H.f !== 'otazka') return; clearInterval(casovac); H.f = 'odhal';
-  const o = Object.fromEntries(Object.entries((H.data.odp || {})[H.i] || {}).filter(x => !H.t0 || x[1].t - H.t0 < (H.cas + 1.5) * 1000)); H.pocty = [0, 0, 0, 0]; H.zive.forEach(u => o[u] && H.pocty[o[u].o]++);
+  const o = Object.fromEntries(Object.entries(odpovedi()).filter(x => !H.t0 || x[1].t - H.t0 < (H.cas + 1.5) * 1000)); H.pocty = [0, 0, 0, 0]; H.zive.forEach(u => o[u] && H.pocty[o[u].o]++);
   let post = H.zive.filter(u => o[u] && o[u].o === H.ok), pad = H.zive.filter(u => !post.includes(u)); const nikdo = !post.length;
   post.forEach(u => H.casy[u] = (H.casy[u] || 0) + Math.max(0, o[u].t - H.t0)); if (nikdo) { post = H.zive; pad = []; }
-  H.zive = post; if (pad.length) H.vypadli.unshift(pad); const konec = post.length <= N.vitezu;
+  H.zive = post; if (pad.length) H.vypadli.unshift(pad); pad.forEach(u => H.kolo[u] = H.i + 1); const konec = post.length <= H.cil;
   app.innerHTML = `<div class="pl" style="grid-template-rows:auto 1fr auto">${lista(`<b>${nikdo ? 'Nikdo netrefil, hrají všichni dál' : pad.length ? `${sklon(pad.length, 'Odpadá', 'Odpadají', 'Odpadá')} ${pad.length} ${sklon(pad.length, 'člověk', 'lidé', 'lidí')}` : 'Všichni postupují'}</b>`, [...(konec ? [] : [['stop', 'Ukončit teď', 'w']]), ['dal', konec ? 'Vyhlásit vítěze' : 'Další otázka']])}${plocha('odh', H.q.x ? `<p class="vyk">${H.q.x}</p>` : '')}
   <div class="spod"><div class="zby">Ve hře<b>${post.length}</b>z ${H.celkem}</div>${lide(post, pad)}</div></div>`;
-  const zv = {}; post.forEach(u => zv[u] = 1); posli({f: 'odhal', i: H.i, ok: H.ok, o: H.moz, nic: nikdo ? 1 : 0, z: post.length, c: H.celkem, x: pad.length}, zv).catch(() => {});
+  const zv = {}; post.forEach(u => zv[u] = 1); posli({f: 'odhal', i: H.i, ok: H.ok, o: H.moz, nic: nikdo ? 1 : 0, z: post.length, c: H.celkem, x: pad.length, r: H.r, h: lidi(), t: H.q.q, k: H.q.k, fz: H.q.f, v: H.q.x || '', im: H.q.img || '', kr: H.q.kredit || ''}, zv).catch(() => {});
   $('#dal').onclick = konec ? vitezove : otazka; if ($('#stop')) $('#stop').onclick = vitezove;
 }
 /* pořadí: kdo vydržel déle, při shodě kdo odpovídal rychleji (v průměru stejný počet kol) */
 function vitezove() {
   clearInterval(casovac); H.f = 'konec'; const rych = a => a.slice().sort((x, y) => (H.casy[x] ?? 1e12) - (H.casy[y] ?? 1e12)), por = [H.zive, ...H.vypadli].flatMap(rych).slice(0, N.vitezu), zv = {};
   const v = por.map((u, i) => { const k = String(1000 + Math.floor(Math.random() * 9000)); zv[u] = {m: i + 1, k}; return {u, k, m: i + 1}; });
-  posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena}, zv).catch(() => {});
+  posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena, r: H.r, h: lidi()}, zv).catch(() => {});
   const vys = {1: '26vh', 2: '18vh', 3: '12vh'};
   app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}</div>
   <div class="pas" style="text-align:center;grid-template-columns:1fr"><h1>${N.odmena ? 'Odměna: ' + esc(N.odmena) : 'Gratulujeme'}</h1><span>Vítěz má na telefonu stejný kód jako na plátně. Podle něj si odměnu vyzvedne.</span></div></div>`;
