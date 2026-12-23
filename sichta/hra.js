@@ -470,8 +470,8 @@ function michejS(a, s) { a = a.slice(); let h = 7; for (const c of s) h = (h * 3
 function vyucujici() {
   tab = 'souboj'; const odkaz = (h, t, p, c = 'w') => `<a class="b ${c}" href="${h}" style="text-decoration:none">${t}</a><p style="font-size:15px;color:var(--mute)">${p}</p>`;
   ram(`<div class="str"><button class="b w s" id="zps">Zpět</button><h2>Pro vyučující</h2>
-  ${odkaz('prednaska.html', 'Vyřazovačka pro studenty', 'Otevři ji na počítači připojeném k plátnu. Vybereš přednášky a otevřeš místnost, studenti se připojí telefonem přes QR kód. Místnost je na heslo.', '')}
-  ${odkaz('prednaska.html#nanecisto', 'Zkouška nanečisto', 'Stejná hra se 40 hráči, které hraje počítač. Heslo nepotřebuje.')}
+  ${odkaz('prednaska.html', 'Vyřazovačka pro studenty', 'Otevři ji na počítači připojeném k plátnu. Vybereš přednášky a otevřeš místnost, studenti se připojí telefonem přes QR kód.' + (HESLO_MISTNOST ? ' Místnost je na heslo.' : ''), '')}
+  ${odkaz('prednaska.html#nanecisto', 'Zkouška nanečisto', 'Stejná hra se 40 hráči, které hraje počítač.' + (HESLO_MISTNOST ? ' Heslo nepotřebuje.' : ''))}
   ${odkaz('sin.html', 'Síň slávy', 'Vítězové všech vyřazovaček. Podívat se může každý.')}</div>`);
   $('#zps').onclick = souboj; window.scrollTo(0, 0);
 }
