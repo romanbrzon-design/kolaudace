@@ -12,7 +12,7 @@ const CASY = {klid: [20, 25, 30], sloz: [15, 20, 25], rych: [10, 15, 20]};
 const limit = q => { const m = CASY[N.cas]; if (!m) return +N.cas || 20; const d = (q.q + q.c.join('')).replace(/<[^>]+>/g, '').length, pocita = (q.q.match(/\d+/g) || []).length > 2; return m[Math.min(2, (d > 150) + (d > 230) + pocita)]; };
 /* Kolo Najdi vadu: výkres se čte déle než otázka, proto má vlastní limit. */
 const CASY_VYKRES = {klid: 45, sloz: 30, rych: 20}, limitVykres = () => CASY_VYKRES[N.cas] || Math.max(20, +N.cas || 30);
-let N = {cas: 'sloz', vitezu: 3, vyb: null, odmena: '', vady: 3, vyk: null, sila: 4, jmeno: '', odmenaS: ''};     // vady = kolikáté kolo je výkres (0 = žádné), vyk = vybrané výkresy (null = všechny), sila = životů obludy na hráče (0 = bez ní)
+let N = {cas: 'sloz', vitezu: 3, vyb: null, odmena: '', vady: 3, vyk: null, sila: 5, jmeno: '', odmenaS: ''};     // vady = kolikáté kolo je výkres (0 = žádné), vyk = vybrané výkresy (null = všechny), sila = životů obludy na hráče (0 = bez ní)
 try { Object.assign(N, JSON.parse(localStorage.getItem('sichta.prednaska')) || {}); } catch (e) {}
 let sit, H, casovac;       // sit = spojení, H = rozehraná hra
 
@@ -51,7 +51,7 @@ function uvod(chyba) {
   <label><b>Jak často</b><select class="t ci" id="vad"><option value="0">Vůbec</option><option value="5">Každé páté kolo</option><option value="3">Každé třetí kolo</option><option value="2">Každé druhé kolo</option><option value="1">Jen výkresy</option></select></label>
   <div id="vyky">${Vykresy.VSE.map(v => `<div class="vyn"><label><input type="checkbox" value="${v.id}" ${!N.vyk || N.vyk.includes(v.id) ? 'checked' : ''}><span>${esc(v.nazev)}</span><button class="b w s" type="button" data-nahl="${v.id}">Zkontrolovat</button></label><div class="nahl" hidden></div></div>`).join('')}</div></div>
   <div class="vyber"><h2>Obluda: vyučující</h2><div class="uvob">${vyucujiciSvg('')}<p>Na plátně stojí obří vyučující a každá správná odpověď mu ubere jeden život. Zasahují i ti, kdo už vypadli, takže mají proč hrát dál. K tomu posílají na plátno nálepky a tipují vítěze.</p></div>
-  <div class="dvo"><label>Síla obludy<select class="t ci" id="sil"><option value="4">Tvrdý soupeř</option><option value="6">Skoro neporazitelný</option><option value="2.5">Slabší</option><option value="0">Hrát bez obludy</option></select></label>
+  <div class="dvo"><label>Síla obludy<select class="t ci" id="sil"><option value="5">Tvrdý soupeř</option><option value="7">Skoro neporazitelný</option><option value="3">Slabší</option><option value="0">Hrát bez obludy</option></select></label>
   <label>Jméno nad životy<input class="t" id="jmo" maxlength="24" placeholder="Vyučující" value="${esc(N.jmeno)}"></label><label>Odměna pro všechny, když ho porazí<input class="t" id="ods" maxlength="60" placeholder="může zůstat prázdné" value="${esc(N.odmenaS)}"></label></div></div>
   <div class="vyber"><h2>Síň slávy</h2><p>Kdo se umístí, zůstane v síni slávy s postavou a přezdívkou. Po každé přednášce přibudou další.</p><div id="sinb"></div><a class="b w s" href="sin.html" style="text-decoration:none;justify-self:start">Otevřít síň slávy</a></div>
   <button class="b" id="zive" ${jde ? '' : 'disabled'}>Otevřít místnost pro studenty</button>${jde ? '' : '<p class="poz">Server ještě není připojený, takže telefony se zatím nepřipojí. Zkouška nanečisto funguje.</p>'}
@@ -60,7 +60,7 @@ function uvod(chyba) {
   if (jde) SinSlavy.heslo() ? sinB() : SinSlavy.formular($('#sinb'), sinB);
   $('#vad').value = N.vady; if (!$('#vad').value) $('#vad').value = 3;
   $$('[data-nahl]').forEach(b => b.onclick = e => { e.preventDefault(); const n = b.closest('.vyn').querySelector('.nahl'); n.hidden = !n.hidden; b.textContent = n.hidden ? 'Zkontrolovat' : 'Zavřít'; n.innerHTML = n.hidden ? '' : `<div class="vykr">${Vykresy.svg(b.dataset.nahl, Vykresy.zony(b.dataset.nahl))}</div>${Vykresy.seznam(b.dataset.nahl)}`; });
-  $('#sil').value = N.sila; if (!$('#sil').value) $('#sil').value = 4;
+  $('#sil').value = N.sila; if (!$('#sil').value) $('#sil').value = 5;
   $('#cas').value = N.cas; if (!$('#cas').value) $('#cas').value = 'sloz'; $('#vit').value = N.vitezu;
   const vyb = new Set(N.vyb || POOL.map(q => q.k)), ulozVyb = () => { N.vyb = vyb.size === POOL.length ? null : [...vyb]; try { localStorage.setItem('sichta.prednaska', JSON.stringify(N)); } catch (e) {} };
   const prepocti = () => { $$('[data-p]').forEach(d => { const q = POOL.filter(x => prednaskaZ(x.k) === d.dataset.p), k = q.filter(x => vyb.has(x.k)).length, c = d.querySelector('summary input'); c.checked = k > 0; c.indeterminate = k > 0 && k < q.length; d.querySelector('em').textContent = `${k} z ${q.length}`; d.querySelectorAll('.otl input').forEach(i => i.checked = vyb.has(i.value)); });
@@ -163,15 +163,16 @@ function odhal() {
   H.zive = post; if (pad.length) H.vypadli.unshift(pad); pad.forEach(u => H.kolo[u] = H.i + 1); const konec = post.length <= H.cil;
   app.innerHTML = `<div class="pl" style="grid-template-rows:auto 1fr auto">${lista(`<b>${porazen ? `${esc(jmenoO())}: poražen! ` : ''}${nikdo ? 'Nikdo netrefil, hrají všichni dál' : pad.length ? `${sklon(pad.length, 'Odpadá', 'Odpadají', 'Odpadá')} ${pad.length} ${sklon(pad.length, 'člověk', 'lidé', 'lidí')}` : 'Všichni postupují'}</b>`, [...(konec ? [] : [['stop', 'Ukončit teď', 'w']]), ['dal', konec ? 'Vyhlásit vítěze' : 'Další otázka']])}${H.vyk ? plochaVykres(esc(Vykresy.najdi(H.vyk).nazev), Vykresy.zony(H.vyk) + Vykresy.kruhy(H.uz) + Vykresy.tecky(klepnuti(o)), Vykresy.seznam(H.vyk)) : plocha('odh', H.q.x ? `<p class="vyk">${H.q.x}</p>` : '')}
   <div class="spod ${H.vyk ? 'nizky' : ''}"><div class="zby">Ve hře<b>${post.length}</b>z ${H.celkem}</div>${lide(post, pad, H.vyk ? .15 : .27)}${obludaBox(H.zas && H.hpm ? 'zas' : H.hpm && !H.hp ? 'ko' : '', H.zas ? `<em>−${H.zas}</em>` : '')}</div></div>`;
+  $$('.nalet').forEach(e => setTimeout(() => e.remove(), 1500));
   if (H.zas) { const ja = H.i, m = H; setTimeout(() => { const e = $('.obl'); if (!e || H !== m || H.i !== ja || H.f !== 'odhal') return; e.querySelector('.ohp i').style.width = H.hp / H.hpm * 100 + '%'; e.querySelector('.ohp b').textContent = H.hp; setTimeout(() => { if (!e.isConnected) return; e.className = 'obl ' + (H.hp ? '' : 'ko'); e.querySelector('svg').outerHTML = vyucujiciSvg(H.hp ? '' : 'ko'); }, 1100); }, 700); }
   const zv = {}; post.forEach(u => zv[u] = 1); posli({f: 'odhal', i: H.i, ok: H.ok, o: H.moz, nic: nikdo ? 1 : 0, z: post.length, c: H.celkem, x: pad.length, r: H.r, h: lidi(), t: H.q.q, k: H.q.k, fz: H.q.f, v: H.q.x || '', im: H.q.img || '', kr: H.q.kredit || '', vy: H.vyk || '', uz: H.uz, b: obl()}, zv).catch(() => {});
   $('#dal').onclick = konec ? vitezove : otazka; if ($('#stop')) $('#stop').onclick = vitezove;
 }
 /* pořadí: kdo vydržel déle, při shodě kdo odpovídal rychleji (v průměru stejný počet kol) */
 function vitezove() {
-  clearInterval(casovac); H.f = 'konec'; const rych = a => a.slice().sort((x, y) => (H.casy[x] ?? 1e12) - (H.casy[y] ?? 1e12)), por = [H.zive, ...H.vypadli].flatMap(rych).slice(0, N.vitezu), zv = {};
+  clearInterval(casovac); $$('.nalet').forEach(e => e.remove()); H.f = 'konec'; const rych = a => a.slice().sort((x, y) => (H.casy[x] ?? 1e12) - (H.casy[y] ?? 1e12)), cele = [H.zive, ...H.vypadli].flatMap(rych), por = cele.slice(0, N.vitezu), zv = {};
   const v = por.map((u, i) => { const k = String(1000 + Math.floor(Math.random() * 9000)); zv[u] = {m: i + 1, k}; return {u, k, m: i + 1}; });
-  posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena, r: H.r, h: lidi(), b: obl(), os: H.hpm && !H.hp ? N.odmenaS : '', w: znacka(por[0])}, zv).catch(() => {});
+  posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena, r: H.r, h: cele.map(u => [znacka(u), H.hraci[u].n, lookText(H.hraci[u].l), H.kolo[u] || 0]), b: obl(), os: H.hpm && !H.hp ? N.odmenaS : '', w: znacka(por[0])}, zv).catch(() => {});
   const tipu = Object.keys(H.tipy).length, uhodli = Object.keys(H.tipy).filter(u => H.tipy[u] === por[0] && H.hraci[u]).map(u => H.hraci[u].n);
   const vys = {1: '26vh', 2: '18vh', 3: '12vh'};
   app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w'], ['sin', 'Síň slávy']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}${H.hpm ? obludaBox(H.hp ? '' : 'ko') : ''}</div>
@@ -184,6 +185,14 @@ function vitezove() {
   $('#nova').onclick = async () => { await zapsano; await sit.zavri(); uvod(); };
 }
 document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const b = $('#dal') || $('#start'); if (b && !b.disabled) b.click(); } });
+/* Plátna mají různé poměry stran: co se nevejde, zmenší se. Otázka, stupně vítězů a seznam vad přes --k, postavy přes --w; příliš malé postavy jsou bez jmen. */
+const vejde = e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('h1,.ob,.mo,.vyk,li,.stup svg,.dav>*')].every(x => { const q = x.getBoundingClientRect(); return !q.height || q.bottom <= r.bottom + 1 && q.top >= r.top - 1; }); };
+function srovnej() {
+  $$('.ota,.stup,.vykp ol.vady').forEach(e => { for (let k = 1; k >= .4; k -= .05) { e.style.setProperty('--k', k); if (vejde(e)) break; } });
+  $$('.pl .dav').forEach(e => { if (e.clientHeight) for (let w = 120; w >= 18; w -= 2) { e.style.setProperty('--w', w + 'px'); e.classList.toggle('bezj', w < 44); if (vejde(e)) break; } });
+}
+new MutationObserver(m => m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && !n.closest('svg'))) && srovnej()).observe(app, {childList: true, subtree: true});
+addEventListener('resize', srovnej); app.addEventListener('load', srovnej, true); document.fonts.ready.then(srovnej);
 window.SAL = {get H() { return H; }, get kod() { return sit.kod; }, POOL}; // pro testy
 uvod();
 })();
