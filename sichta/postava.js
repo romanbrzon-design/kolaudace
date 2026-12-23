@@ -187,6 +187,38 @@ function nakresliObludu(f, zranena) {
   return (tela[f] || tela.m1)();
 }
 
+/* Obluda pro vyřazovačku: obří vyučující s červenou tužkou a rulí výkresů. viewBox 0 0 220 200; stav '' | 'zas' | 'ko'.
+   Je to smyšlená postava; podobu konkrétního vyučujícího stačí změnit tady (vlasy, brýle, vousy, barva saka). */
+const vyucujici = (st = '') => TUS.mez('vyuc' + st, () => {
+  const {ink, sh, cerna, sraf, kr, plocha} = PO, ko = st === 'ko', zas = st === 'zas', B = '#fbf3dd', SA = '#5f7461', KU = '#d9a47c', VL = '#8b8f8a', CE = '#c8412e';
+  const tuzka = `<g transform="translate(${ko ? '30 176) rotate(74)' : '34 118) rotate(-14)'}">${sh('M-9 40V-62L0 -86L9 -62V40Z', CE) + sh('M-9 -62L0 -86L9 -62Z', '#e8c795') + cerna('M-3 -78L0 -87L3 -78Z') + sh('M-9 40H9V52H-9Z', '#e9b0a0') + ink('M-3 -58V38', 2, '#f0a090')}</g>`;
+  const role = `<g transform="translate(190 112) rotate(16)">${sh('M-14 -58H14V44H-14Z', B) + sh('M-14 -58C-14 -66 14 -66 14 -58C14 -50 -14 -50 -14 -58Z', '#e2d6b4') + ink('M-14 -30H14M-14 20H14', 2.2, '#3f6f8c') + ink('M-5 -58C-5 -61 5 -61 5 -58', 2)}</g>`;
+  const oko = (x, s) => sh(kr(x, 68, 17, 15), ko ? '#fff' : '#f7d35a') + (ko ? ink(`M${x - 8} 60L${x + 8} 76M${x + 8} 60L${x - 8} 76`, 4) : zas ? ink(`M${x - 9 * s} 60L${x + 6 * s} 68L${x - 9 * s} 76`, 4) : cerna(kr(x + 3 * s, 70, 5, 6)) + plocha(kr(x + 1 * s, 67, 1.8), '#fff'));
+  return (ko ? '' : role) + sh('M6 202C6 146 26 118 66 108H154C194 118 214 146 214 202Z', SA) + sraf('M160 110C194 120 214 148 214 202H168C178 170 176 138 160 110Z', .8, 8)
+    + sh('M84 104H136L112 176Z', B) + sh('M104 112H118L124 160L111 178L99 160Z', CE) + ink('M103 124L120 132M101 140L123 149', 2.4) + sh('M84 102L64 112L90 156L108 172Z', '#4d6050') + sh('M136 102L156 112L132 156L112 172Z', '#4d6050')
+    + sh('M56 58C44 12 82 4 110 4C140 4 176 14 164 60C168 98 146 122 110 122C74 122 52 98 56 58Z', KU) + sh('M56 56C44 58 42 80 58 84Z', KU) + sh('M164 56C176 58 178 80 162 84Z', KU)
+    + sh('M54 62C40 40 48 20 60 18C54 6 74 -4 84 6C92 -8 112 -6 116 4C126 -8 146 -2 146 10C162 4 176 20 168 34C178 42 172 58 166 62C162 46 156 36 146 30C130 38 92 38 76 30C66 36 58 46 54 62Z', VL) + ink('M66 18C72 14 80 14 84 18M118 12C126 10 134 12 138 18', 2.4)
+    + sh('M70 26L58 -2L84 16Z', B) + sh('M150 26L162 -2L136 16Z', B)
+    + oko(88, 1) + oko(132, -1) + ink('M105 66C108 63 112 63 115 66M71 66L58 62M149 66L162 62', 3.4)
+    + ink(ko ? 'M70 46C78 42 90 42 98 46M122 46C130 42 142 42 150 46' : 'M66 42L102 54M154 42L118 54', 8, '#5d605c') + ink('M108 76C100 86 102 92 112 90', 3.4)
+    + (ko ? ink('M86 110C96 98 124 98 134 110', 5) + sh('M104 104H114V118C112 124 106 124 104 118Z', '#d98a86', 2.4) : zas ? cerna(kr(110, 104, 14, 9)) : cerna('M78 94C94 102 126 102 142 94C140 114 126 120 110 120C94 120 80 114 78 94Z') + plocha('M84 98L92 100L89 107ZM96 101L104 102L100 110ZM108 102H116L112 111ZM120 101L128 100L125 108ZM131 99L137 97L135 104ZM92 116L97 109L101 118ZM106 119L111 112L116 119ZM120 118L125 110L129 115Z', B))
+    + sh('M78 92C88 84 104 86 110 92C116 86 132 84 142 92C130 98 118 97 110 95C102 97 90 98 78 92Z', VL) + tuzka
+    + (ko ? '' : sh('M18 122C18 112 28 108 38 110C50 110 56 118 54 128C52 140 40 144 30 140C22 138 18 132 18 122Z', KU) + ink('M26 118H46M25 126H47M27 134H44', 2.6) + sh('M172 118C174 108 186 106 196 110C206 114 208 126 202 134C194 142 180 140 174 132Z', KU) + ink('M180 116L200 122M178 124L199 130', 2.6))
+    + (ko ? [[40, 26], [110, -6], [182, 24]].map(([x, y]) => sh(`M${x} ${y - 9}L${x + 3} ${y - 2}L${x + 10} ${y - 2}L${x + 4} ${y + 3}L${x + 6} ${y + 10}L${x} ${y + 5}L${x - 6} ${y + 10}L${x - 4} ${y + 3}L${x - 10} ${y - 2}L${x - 3} ${y - 2}Z`, '#e9b93c', 2.4)).join('') : '');
+});
+const vyucujiciSvg = st => `<svg viewBox="0 -20 220 222" aria-hidden="true">${vyucujici(st)}</svg>`;
+/* Nálepky, které na plátno posílají vyřazení. Pořadí se přenáší po síti, nové přidávat jen na konec. */
+const NALEPKY = ['Smích', 'Úžas', 'Slzy', 'Palec nahoru', 'Cihla', 'Srdce'];
+const nalepka = i => TUS.mez('nal' + i, () => { const {ink, sh, cerna, kr} = PO, Z = '#e9b93c', tv = sh(kr(32, 32, 26), Z);
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${[
+    () => tv + ink('M17 27L25 22M17 22L25 27M47 27L39 22M47 22L39 27', 3) + cerna('M17 35H47C46 50 18 50 17 35Z') + sh('M24 44C28 40 36 40 40 44C36 48 28 48 24 44Z', '#c8412e', 1.4),
+    () => tv + sh(kr(23, 25, 6), '#fff', 2) + sh(kr(41, 25, 6), '#fff', 2) + cerna(kr(23, 25, 2.2)) + cerna(kr(41, 25, 2.2)) + cerna(kr(32, 45, 6, 8)),
+    () => tv + ink('M17 24C20 28 25 28 27 24M37 24C39 28 44 28 47 24M23 47C27 40 37 40 41 47', 3.2) + sh('M19 30C14 38 14 44 19 45C24 44 24 38 19 30ZM45 30C40 38 40 44 45 45C50 44 50 38 45 30Z', '#8fb6d4', 2),
+    () => sh('M22 30L32 8C38 6 42 11 40 17L37 26H52C57 27 57 33 54 35C57 38 55 43 52 43C53 47 51 50 48 50C48 54 45 56 42 56H22Z', '#eec39c') + sh('M8 28H22V58H8Z', '#3f6f8c') + ink('M42 35H53M42 43H51M41 50H47', 2.2),
+    () => sh('M6 26L18 16H58L48 26Z', '#d98d6c') + sh('M6 26H48V48H6Z', '#c06a42') + sh('M48 26L58 16V38L48 48Z', '#9a4f2f') + ink('M14 34H26M30 40H42', 2),
+    () => sh('M32 56C10 40 4 26 10 16C16 6 28 10 32 20C36 10 48 6 54 16C60 26 54 40 32 56Z', '#c8412e') + ink('M16 24C16 18 20 16 23 17', 3, '#f0b0a0')
+  ][i]()}</svg>`; });
+
 /* vzhled jako krátký text pro přenos po síti; při čtení se každá hodnota ověří */
 const VN = ['vousy', 'bryle', 'detail'];
 const VZ = ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty'], VB = ['helma', 'vrch', 'nastroj', 'zvire'];

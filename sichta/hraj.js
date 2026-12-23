@@ -103,12 +103,13 @@ async function stav(s) {
   if (posl !== id) return; ven = zv === null; // undefined = nepodařilo se zjistit, hraje se dál
   if (s.f === 'otazka') return s.vy && Vykresy.najdi(s.vy) ? vykres(s) : otazka(s);
   if (s.f === 'kontrola') return strana(`<h1>Čas vypršel</h1><p>Na plátně se kontrolují klepnutí.</p>${s.vy ? `<div class="vykr">${Vykresy.svg(s.vy, Array.isArray(moje[s.i]) ? Vykresy.znacka(...moje[s.i]) : '')}</div>` : ''}<p>${s.i in moje ? 'Tvoje klepnutí je zapsané.' : ven ? '' : 'Klepnutí od tebe nedorazilo.'}</p>`);
-  if (s.f === 'odhal') { zapisKolo(s); const o = moje[s.i], dobre = s.vy ? mojeVada(s) !== -1 : o === s.ok, pad = (s.h || []).filter(x => x[3] === s.i + 1 && x[0] !== ja).map(x => esc(x[1])), kdo = pad.length ? `<p>Právě ${pad.length === 1 ? 'vypadl hráč' : 'vypadli'}: <b>${pad.slice(0, 6).join(', ')}${pad.length > 6 ? ` a dalších ${pad.length - 6}` : ''}</b></p>` : ''; brnk(ven ? [80, 50, 80] : 30);
-    const spr = s.vy ? prehledVykresu(s) : `<p>Správně: <b>${PIS[s.ok]}, ${txt((s.o || [])[s.ok])}</b></p>`, zb = `<div class="cislo">${s.z | 0}</div><p>${s.z === 1 ? 'zůstává' : 'zbývá'} ve hře z ${s.c | 0}</p>`;
-    return strana(ven ? `<h1>${dobre ? 'Dobře, ale mimo hru' : 'Jsi ze hry'}</h1><div class="post">${fig(look, dobre ? '' : 'sad')}</div>${spr}${zb}${kdo}${souperi(s)}<p>Můžeš tipovat dál, jen pro čest. Po hře uvidíš, co a proč bylo jinak.</p>` : `<h1>${s.nic ? 'Netrefil nikdo, hraješ dál' : 'Postupuješ'}</h1><div class="post">${fig(look, 'rad')}</div>${s.nic || s.vy ? spr : ''}${zb}${kdo}${souperi(s)}`, ven ? 'spa horni' : 'dob horni'); }
+  if (s.f === 'odhal') { zapisKolo(s); const o = moje[s.i], mu = (s.h || []).find(x => x[0] === ja); if (hra) hra.venku = mu && mu[3] && mu[3] <= s.i; const dobre = s.vy ? mojeVada(s) !== -1 : o === s.ok, pad = (s.h || []).filter(x => x[3] === s.i + 1 && x[0] !== ja).map(x => esc(x[1])), kdo = pad.length ? `<p>Právě ${pad.length === 1 ? 'vypadl hráč' : 'vypadli'}: <b>${pad.slice(0, 6).join(', ')}${pad.length > 6 ? ` a dalších ${pad.length - 6}` : ''}</b></p>` : ''; brnk(ven ? [80, 50, 80] : 30);
+    const spr = s.vy ? prehledVykresu(s) : `<p>Správně: <b>${PIS[s.ok]}, ${txt((s.o || [])[s.ok])}</b></p>`, zas = s.b && s.b[2] > 0 ? `<p class="zasah">${dobre ? '<b>Tvůj zásah se počítá.</b> ' : ''}V tomhle kole dostal ${s.b[2] | 0}×.</p>` : '', zb = `${zas}${obluda_(s)}<div class="cislo">${s.z | 0}</div><p>${s.z === 1 ? 'zůstává' : 'zbývá'} ve hře z ${s.c | 0}</p>`;
+    return strana(ven ? `<h1>${dobre ? (s.b && s.b[2] > 0 ? 'Zásah z tribuny' : 'Dobře, ale mimo hru') : (hra && hra.venku ? 'Vedle' : 'Jsi ze hry')}</h1><div class="post">${fig(look, dobre ? '' : 'sad')}</div>${spr}${zb}${kdo}${souperi(s)}<p>${boj(s) ? 'Odpovídej dál: každá správná odpověď obludě ubere život. S odpovědí můžeš poslat nálepku na plátno a tipnout si vítěze.' : 'Můžeš tipovat dál, jen pro čest.'} Po hře uvidíš, co a proč bylo jinak.</p>` : `<h1>${s.nic ? 'Netrefil nikdo, hraješ dál' : 'Postupuješ'}</h1><div class="post">${fig(look, 'rad')}</div>${s.nic || s.vy ? spr : ''}${zb}${kdo}${souperi(s)}`, ven ? 'spa horni' : 'dob horni'); }
   if (s.f === 'konec') {
     const h = s.h || [], poradi = zv && zv.m ? zv.m | 0 : 1 + h.findIndex(x => x[0] === ja);     /* plátno posílá hráče už seřazené podle umístění */ if (hra) { hra.misto = poradi; hra.celkem = s.c | 0; ulozPrehled(); }
-    const p = hra ? prehledHtml(hra) : '';
+    const spol = `${Array.isArray(s.b) && s.b[1] > 0 ? obluda_(s) + `<p>${s.b[0] > 0 ? 'Tentokrát odolal.' : `Dostali jste ho společně.${s.os ? ` Odměna pro všechny: <b>${esc(s.os)}</b>` : ''}`}</p>` : ''}${hra && hra.tipOk ? `<p>${hra.tip === s.w ? 'Tip na vítěze ti vyšel.' : 'Tip na vítěze tentokrát nevyšel.'}</p>` : ''}`;
+    const p = spol + (hra ? prehledHtml(hra) : '');
     if (zv && zv.m) { brnk([100, 60, 100, 60, 200]); return strana(`<h1>${poradi}. místo</h1><div class="post">${fig(look, 'rad')}</div><h2>${esc(nick)}</h2>${s.od ? `<p>Odměna: <b>${esc(s.od)}</b></p>` : ''}<p>Tvůj kód, ukaž ho vyučujícímu:</p><div class="cislo">${esc(zv.k)}</div>${p}${SIN}`, 'vit horni'); }
     return strana(`<h1>Konec hry</h1><div class="post">${fig(look)}</div><p>${poradi ? `Tvoje umístění: <b>${poradi}. z ${s.c | 0}</b>` : 'Vítězové jsou na plátně.'}</p>${p}${SIN}<a class="b w" href="./" style="text-decoration:none">Hrát Šichtu</a>`, 'horni'); }
 }
@@ -124,22 +125,36 @@ function odpocet(s, konec) {
 /* odešle odpověď s opakováním; hodnota se uloží do telefonu, až ji server přijme */
 async function odesli(s, odp, hodnota) {
   const hl = t => { if ($('#hl')) $('#hl').textContent = t; }; hl('Odesílám…');
-  for (let i = 0; i < 4; i++) try { await Sit.zapis(`${kod}/odp/${s.i}/${Sit.uid}`, Object.assign(odp, {t: {'.sv': 'timestamp'}})); moje[s.i] = hodnota; ulozPrehled(); return hl('Zapsáno. Čekáme na ostatní.'); } catch (e) { if (e.kod) return hl('Odpověď už server nepřijal.'); await new Promise(r => setTimeout(r, 500)); }
+  for (let i = 0; i < 4; i++) try { await Sit.zapis(`${kod}/odp/${s.i}/${Sit.uid}`, Object.assign(odp, navic(), {t: {'.sv': 'timestamp'}})); if (odp.w) hra.tipOk = 1; $$('[data-nal],#tip').forEach(x => x.disabled = true); moje[s.i] = hodnota; ulozPrehled(); return hl('Zapsáno. Čekáme na ostatní.'); } catch (e) { if (e.kod) return hl('Odpověď už server nepřijal.'); await new Promise(r => setTimeout(r, 500)); }
   hl('Nejde odeslat, zkontroluj připojení.');
 }
-const hlavaKola = s => `<b>${ven ? 'Mimo hru, tipuješ pro čest' : `${s.i + 1}. kolo, ve hře ${s.z | 0}`}</b><div class="cas"><div class="casb"><i></i></div><b id="sek">${s.s | 0}</b></div>`;
+/* životy obludy na telefonu: b = [zbývá, celkem, zásahů v kole, jméno] */
+const obluda_ = s => { const b = s.b; if (!Array.isArray(b) || !(b[1] > 0)) return ''; const h = Math.max(0, b[0] | 0); return `<div class="oblt">${vyucujiciSvg(h ? '' : 'ko')}<div><b>${esc(String(b[3] || 'Vyučující').slice(0, 24))}${h ? '' : ': poražen'}</b><div class="ohp"><i style="width:${Math.min(100, h / b[1] * 100)}%"></i><b>${h}</b></div></div></div>`; };
+const boj = s => Array.isArray(s.b) && s.b[0] > 0;
+/* Vyřazení: nálepka na plátno a tip na vítěze. Databáze bere od každého jeden zápis za kolo, proto obojí odchází až s odpovědí. */
+let nal = -1;
+function divak(s) {
+  if (!ven || !hra || s.i in moje) return ''; const h = (Array.isArray(s.h) ? s.h : []).filter(x => !x[3]);
+  return `<div class="div"><b>Nálepka na plátno</b><div class="nalp">${NALEPKY.map((n, i) => `<button data-nal="${i}" aria-label="${n}" aria-pressed="false">${nalepka(i)}</button>`).join('')}</div>${hra.tipOk ? `<p>Tvůj tip na vítěze: <b>${esc(hra.tipN)}</b></p>` : h.length > 1 ? `<label><b>Kdo vyhraje?</b><select class="t ci" id="tip"><option value="">Zatím netipuju</option>${h.map(x => `<option value="${esc(x[0])}" ${hra.tip === x[0] ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select></label>` : ''}<small>Nálepka i tip odejdou s tvojí odpovědí. Tipovat vítěze jde jen jednou.</small></div>`;
+}
+function divakOvl() {
+  nal = -1; $$('[data-nal]').forEach(b => b.onclick = () => { const i = +b.dataset.nal; nal = nal === i ? -1 : i; $$('[data-nal]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.nal === nal)); brnk(10); });
+  if ($('#tip')) $('#tip').onchange = e => { hra.tip = e.target.value; hra.tipN = e.target.selectedOptions[0].textContent; };
+}
+const navic = () => ven && hra ? Object.assign(nal >= 0 ? {e: nal} : {}, hra.tip && !hra.tipOk ? {w: hra.tip} : {}) : {};
+const hlavaKola = s => `<b>${ven ? (boj(s) ? 'Jsi mimo hru, ale zasáhnout ještě můžeš' : 'Mimo hru, tipuješ pro čest') : `${s.i + 1}. kolo, ve hře ${s.z | 0}`}</b><div class="cas"><div class="casb"><i></i></div><b id="sek">${s.s | 0}</b></div>`;
 /* kolo Najdi vadu: klepnutí jen umístí značku, odešle ji až tlačítko nebo konec času */
 function vykres(s) {
-  strana(`${hlavaKola(s)}<h3>Najdi na výkresu vadu a klepni na ni</h3><div class="vykb"></div><button class="b" id="odes" disabled>Odeslat</button><p id="hl" role="status">Stačí jedna. Značku můžeš posouvat, dokud ji neodešleš.</p>${s.z <= 12 ? souperi(s) : ''}`, 'horni');
-  let b = Array.isArray(moje[s.i]) ? moje[s.i] : null, hotovo = !!b; const t = $('#odes');
+  strana(`${hlavaKola(s)}<h3>Najdi na výkresu vadu a klepni na ni</h3><div class="vykb"></div><button class="b" id="odes" disabled>Odeslat</button><p id="hl" role="status">Stačí jedna. Značku můžeš posouvat, dokud ji neodešleš.</p>${divak(s)}${obluda_(s)}${s.z <= 12 ? souperi(s) : ''}`, 'horni');
+  divakOvl(); let b = Array.isArray(moje[s.i]) ? moje[s.i] : null, hotovo = !!b; const t = $('#odes');
   const znac = Vykresy.platno($('.vykb'), s.vy, (x, y) => { if (hotovo) return; b = [x, y]; znac(Vykresy.znacka(x, y)); t.disabled = false; brnk(10); }, b ? Vykresy.znacka(...b) : '');
   const posliBod = () => { if (hotovo || !b) return; hotovo = true; t.disabled = true; brnk(15); return odesli(s, {o: 0, x: b[0], y: b[1]}, b); };
   if (hotovo) $('#hl').textContent = 'Zapsáno. Čekáme na ostatní.';
   t.onclick = posliBod; odpocet(s, () => { t.disabled = true; if (!hotovo && b) { moje[s.i] = b; posliBod(); } hotovo = true; });
 }
 function otazka(s) {
-  strana(`${hlavaKola(s)}<h3>${txt(s.t)}</h3>${s.ob ? '<p class="poz">Obrázek je na plátně.</p>' : ''}${(s.o || []).slice(0, 4).map((o, j) => `<button class="mo p${j}" data-j="${j}"><b>${PIS[j]}</b><span>${txt(o)}</span></button>`).join('')}<p id="hl" role="status"></p>${s.z <= 12 ? souperi(s) : ''}`, 'horni');
-  const M = $$('.mo'), zam = () => M.forEach(b => b.disabled = true);
+  strana(`${hlavaKola(s)}<h3>${txt(s.t)}</h3>${s.ob ? '<p class="poz">Obrázek je na plátně.</p>' : ''}${(s.o || []).slice(0, 4).map((o, j) => `<button class="mo p${j}" data-j="${j}"><b>${PIS[j]}</b><span>${txt(o)}</span></button>`).join('')}<p id="hl" role="status"></p>${divak(s)}${obluda_(s)}${s.z <= 12 ? souperi(s) : ''}`, 'horni');
+  divakOvl(); const M = $$('.mo'), zam = () => M.forEach(b => b.disabled = true);
   const oznac = j => { zam(); M[j].classList.add('vy'); $('#hl').textContent = 'Zapsáno. Čekáme na ostatní.'; };
   if (s.i in moje) oznac(moje[s.i]);
   M.forEach((b, j) => b.onclick = () => { oznac(j); brnk(15); odesli(s, {o: j}, j); });
