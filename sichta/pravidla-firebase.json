@@ -17,7 +17,7 @@
     "sin": {
       ".read": "auth != null",
       "$z": {
-        ".write": "auth != null && root.child('sprava/ucitele/' + auth.uid).exists()",
+        ".write": "auth != null && root.child('sprava/heslo').exists() && root.child('sprava/ucitele/' + auth.uid).val() === root.child('sprava/heslo').val()",
         ".validate": "$z.length <= 40 && newData.hasChildren(['n', 'l', 'm', 'd'])",
         "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16" },
         "l": { ".validate": "newData.isString() && newData.val().length <= 60" },
@@ -59,7 +59,7 @@
       "$r": {
         ".validate": "$r.matches(/^[0-9]{5}$/)",
         ".read": "auth != null && data.child('host').val() === auth.uid",
-        ".write": "auth != null && ((data.child('host').val() === auth.uid) || ((!data.exists() || data.child('cas').val() < now - 86400000) && newData.child('host').val() === auth.uid))",
+        ".write": "auth != null && ((data.child('host').val() === auth.uid) || ((!data.exists() || data.child('cas').val() < now - 86400000) && newData.child('host').val() === auth.uid && root.child('sprava/heslo').exists() && root.child('sprava/ucitele/' + auth.uid).val() === root.child('sprava/heslo').val()))",
         "stav": { ".read": "auth != null" },
         "zive": { "$u": { ".read": "auth != null && auth.uid === $u" } },
         "hraci": {
