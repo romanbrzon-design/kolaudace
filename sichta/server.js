@@ -2,8 +2,8 @@
    Zapnutí: vyplňte dvě hodnoty z konzole Firebase. Obě jsou určené do veřejné stránky, tajné nejsou;
    přístup hlídají pravidla v pravidla-firebase.json. Dokud jsou prázdné, jede jen zkouška nanečisto. */
 const SERVER = window.SERVER_TEST || {
-  url: '',   // např. https://sichta-xxxx-default-rtdb.europe-west1.firebasedatabase.app
-  klic: ''   // Web API Key (Nastavení projektu → Obecné)
+  url: 'https://sichta-7d2db-default-rtdb.europe-west1.firebasedatabase.app',
+  klic: 'AIzaSyDJC-ccvJqwm-_tuenWP-ra2yEb1ligwoc'   // Web API Key (Nastavení projektu → Obecné)
 };
 const Sit = {
   uid: null, token: null, konec: 0,
