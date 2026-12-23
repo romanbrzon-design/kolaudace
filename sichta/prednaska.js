@@ -53,6 +53,7 @@ function uvod(chyba) {
   <div class="vyber"><h2>Obluda: vyučující</h2><div class="uvob">${vyucujiciSvg('')}<p>Na plátně stojí obří vyučující a každá správná odpověď mu ubere jeden život, od třetí v řadě dva. Zasahují i ti, kdo už vypadli, takže mají proč hrát dál. Životů má podle toho, kolik lidí se přihlásí: při třiceti hráčích 210. K tomu posílají na plátno nálepky a tipují vítěze.</p></div>
   <div class="dvo"><label>Síla obludy<select class="t ci" id="sil"><option value="7">Tvrdý soupeř, 7 životů na hráče</option><option value="5">Slabší, 5 životů na hráče</option><option value="10">Skoro neporazitelný, 10 na hráče</option><option value="0">Hrát bez obludy</option></select></label>
   <label>Jméno nad životy<input class="t" id="jmo" maxlength="24" placeholder="Vyučující" value="${esc(N.jmeno)}"></label><label>Odměna pro všechny, když ho porazí<input class="t" id="ods" maxlength="60" placeholder="může zůstat prázdné" value="${esc(N.odmenaS)}"></label></div></div>
+  ${Rozbor.seznam() ? `<div class="vyber"><h2>Co skupina kazila</h2><p>Přehledy z minulých přednášek, bez jmen. Uložené jsou jen v tomhle prohlížeči.</p><div class="rad">${Rozbor.seznam()}</div></div>` : ''}
   <div class="vyber"><h2>Síň slávy</h2><p>Kdo se umístí, zůstane v síni slávy s postavou a přezdívkou. Po každé přednášce přibudou další.</p>${HESLO_MISTNOST ? '' : '<div id="hesb"></div>'}<a class="b w s" href="sin.html" style="text-decoration:none;justify-self:start">Otevřít síň slávy</a></div>
   ${HESLO_MISTNOST ? '<div id="hesb"></div>' : ''}<button class="b" id="zive" ${jde ? '' : 'disabled'}>Otevřít místnost pro studenty</button>${jde ? '' : '<p class="poz">Server ještě není připojený, takže telefony se zatím nepřipojí. Zkouška nanečisto funguje.</p>'}
   <button class="b w" id="zkus">Zkouška nanečisto se 40 hráči počítače</button></main>`;
@@ -61,6 +62,7 @@ function uvod(chyba) {
   const ptej = () => SinSlavy.formular($('#hesb'), hesB);
   /* zapamatované heslo mohlo mezitím přestat platit, proto se ověří a případně se zeptá znovu */
   if (jde && SinSlavy.heslo()) { const box = $('#hesb'); hesB(); Sit.prihlas().then(() => SinSlavy.over(SinSlavy.heslo())).catch(e => { if (e.heslo && box.isConnected) ptej(); }); } else if (jde) ptej();
+  $$('[data-roz]').forEach(b => b.onclick = () => Rozbor.otevri(Rozbor.najdi(b.dataset.roz), obr));
   $('#vad').value = N.vady; if (!$('#vad').value) $('#vad').value = 3;
   $$('[data-nahl]').forEach(b => b.onclick = e => { e.preventDefault(); const n = b.closest('.vyn').querySelector('.nahl'); n.hidden = !n.hidden; b.textContent = n.hidden ? 'Zkontrolovat' : 'Zavřít'; n.innerHTML = n.hidden ? '' : `<div class="vykr">${Vykresy.svg(b.dataset.nahl, Vykresy.zony(b.dataset.nahl))}</div>${Vykresy.seznam(b.dataset.nahl)}`; });
   $('#sil').value = N.zivotu; if (!$('#sil').value) $('#sil').value = 7;
@@ -75,7 +77,7 @@ function uvod(chyba) {
   const start = async z => { N = {vyb: vyb.size === POOL.length ? null : [...vyb], cas: $('#cas').value, vitezu: +$('#vit').value, odmena: $('#odm').value.trim(), vady: +$('#vad').value, vyk: $$('#vyky input:checked').map(i => i.value), zivotu: +$('#sil').value, jmeno: $('#jmo').value.trim(), odmenaS: $('#ods').value.trim()}; try { localStorage.setItem('sichta.prednaska', JSON.stringify(N)); } catch (e) {}
     const p = POOL.filter(q => vyb.has(q.k)); H = {f: 'lobby', i: -1, vyk: null, vykresy: [], uz: [], hraci: {}, sada: Q.michej(p), vsechny: p, data: {}, zive: [], casy: {}, vypadli: [], spojeno: true, r: Math.random().toString(36).slice(2, 8), boti: {}, bodp: {}, kolo: {}, hp: 0, hpm: 0, zas: 0, rada: {}, tipy: {}, nal: new Set()};
     $$('button').forEach(b => b.disabled = true);
-    try { sit = z ? nanecisto(prislo) : await zive(prislo, s => { if (H) { H.spojeno = s; const e = $('#spoj'); if (e) e.hidden = s; } }); lobby(); } catch (e) { uvod(e.heslo ? 'Heslo pro vyučující už neplatí, zadejte prosím nové.' : e.kod === 401 || e.kod === 403 ? 'Databáze odmítla místnost otevřít. Nejspíš v ní chybí pravidla: vložte do Firebase obsah souboru pravidla-firebase.json (Realtime Database, záložka Rules) a dejte Publish.' : 'Místnost se nepodařilo otevřít. Zkontrolujte připojení a nastavení serveru. ' + e.message); } };
+    try { sit = z ? nanecisto(prislo) : await zive(prislo, s => { if (H) { H.spojeno = s; const e = $('#spoj'); if (e) e.hidden = s; } }); H.roz = Rozbor.nova(H.r, sit.zkus); lobby(); } catch (e) { uvod(e.heslo ? 'Heslo pro vyučující už neplatí, zadejte prosím nové.' : e.kod === 401 || e.kod === 403 ? 'Databáze odmítla místnost otevřít. Nejspíš v ní chybí pravidla: vložte do Firebase obsah souboru pravidla-firebase.json (Realtime Database, záložka Rules) a dejte Publish.' : 'Místnost se nepodařilo otevřít. Zkontrolujte připojení a nastavení serveru. ' + e.message); } };
   $('#zive').onclick = () => { if (!HESLO_MISTNOST || SinSlavy.heslo()) return start(false); chce = true; $('#hesb p').textContent = 'Místnost pro studenty otevřete po zadání hesla.'; $('#hesb input').focus(); }; $('#zkus').onclick = () => start(true);
 }
 const lista = (t, tl) => `<header class="lis">${t}<span id="spoj" ${H.spojeno ? 'hidden' : ''}>Obnovuji spojení…</span><span class="v">${tl.map(([id, n, c]) => `<button class="b s ${c || ''}" id="${id}">${n}</button>`).join('')}</span></header>`;
@@ -163,6 +165,7 @@ async function posliHned(s, zv) { for (let i = 0; ; i++) try { const r = await s
 function odhal() {
   if (H.f !== (H.vyk ? 'kontrola' : 'otazka')) return; clearInterval(casovac); H.f = 'odhal';
   const o = platne(), bylo = H.hp; H.zas = Math.min(H.hp, zasahy(o)); H.hp -= H.zas; const porazen = bylo > 0 && !H.hp; H.pocty = [0, 0, 0, 0]; H.zive.forEach(u => o[u] && H.pocty[o[u].o]++);
+  Rozbor.kolo(H.roz, {q: H.q, moz: H.moz, ok: H.ok, vy: H.vyk, uz: H.uz}, o, Object.keys(H.hraci).filter(u => !H.boti[u]), H.zive, trefa);
   let post = H.zive.filter(u => o[u] && trefa(o[u])), pad = H.zive.filter(u => !post.includes(u)); const nikdo = !post.length;
   post.forEach(u => H.casy[u] = (H.casy[u] || 0) + Math.max(0, o[u].t - H.t0)); if (nikdo) { post = H.zive; pad = []; }
   H.zive = post; if (pad.length) H.vypadli.unshift(pad); pad.forEach(u => H.kolo[u] = H.i + 1); const konec = post.length <= H.cil;
@@ -180,16 +183,17 @@ function vitezove() {
   posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena, r: H.r, h: cele.map(u => [znacka(u), H.hraci[u].n, lookText(H.hraci[u].l), H.kolo[u] || 0]), b: obl(), os: H.hpm && !H.hp ? N.odmenaS : '', w: znacka(por[0])}, zv).catch(() => {});
   const tipu = Object.keys(H.tipy).length, uhodli = Object.keys(H.tipy).filter(u => H.tipy[u] === por[0] && H.hraci[u]).map(u => H.hraci[u].n);
   const vys = {1: '26vh', 2: '18vh', 3: '12vh'};
-  app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w'], ['sin', 'Síň slávy']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}${H.hpm ? obludaBox(H.hp ? '' : 'ko') : ''}</div>
+  app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w'], ...(H.roz.kola.length ? [['roz', 'Co skupina kazila']] : []), ['sin', 'Síň slávy']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}${H.hpm ? obludaBox(H.hp ? '' : 'ko') : ''}</div>
   <div class="pas" style="text-align:center;grid-template-columns:1fr"><h1>${N.odmena ? 'Odměna: ' + esc(N.odmena) : 'Gratulujeme'}</h1><span>Vítěz má na telefonu stejný kód jako na plátně. Podle něj si odměnu vyzvedne.</span>${H.hpm ? `<span><b>${esc(jmenoO())} ${H.hp ? `tentokrát odolal, zbylo mu ${H.hp} z ${H.hpm} životů.` : `padl. Dostali jste ho všichni společně${N.odmenaS ? ', odměna pro všechny: ' + esc(N.odmenaS) : ''}.`}</b></span>` : ''}${tipu ? `<span>${uhodli.length ? `Vítěze správně tipovali: <b>${uhodli.slice(0, 8).map(esc).join(', ')}${uhodli.length > 8 ? ` a dalších ${uhodli.length - 8}` : ''}</b>` : `Vítěze nikdo z ${tipu} tipujících neuhodl.`}</span>` : ''}<div id="sinz" role="status"></div></div></div>`;
   /* do síně slávy jdou jen lidé, počítačoví hráči ne */
   const lide = v.filter(x => !H.boti[x.u]).map(x => Object.assign({m: x.m}, H.hraci[x.u])), hra = H.r, celkem = H.celkem, hlas = t => { if ($('#sinz')) $('#sinz').textContent = t; }; let zapsano = Promise.resolve();
   const doSine = () => { hlas('Zapisuji do síně slávy…'); zapsano = SinSlavy.zapis(hra, lide, celkem).then(() => hlas('Vítězové jsou zapsaní v síni slávy.')).catch(() => { if (!$('#sinz')) return; $('#sinz').innerHTML = '<button class="b w s">Zápis do síně slávy se nepovedl. Zkusit znovu</button>'; $('#sinz button').onclick = () => SinSlavy.heslo() ? doSine() : SinSlavy.formular($('#sinz'), doSine); }); };
   if (sit.zkus) hlas('Zkouška nanečisto se do síně slávy nezapisuje.'); else if (lide.length) SinSlavy.heslo() ? doSine() : SinSlavy.formular($('#sinz'), doSine);
   $('#sin').onclick = async () => { $('#sin').disabled = true; await zapsano; await sit.zavri(); location.href = 'sin.html'; };
+  if ($('#roz')) $('#roz').onclick = () => Rozbor.otevri(H.roz, obr);
   $('#nova').onclick = async () => { await zapsano; await sit.zavri(); uvod(); };
 }
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const b = $('#dal') || $('#start'); if (b && !b.disabled) b.click(); } });
+document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { const b = $('#dal') || $('#start'); if (!b) return; e.preventDefault(); if (!b.disabled) b.click(); } });
 /* Plátna mají různé poměry stran: co se nevejde, zmenší se. Otázka, stupně vítězů a seznam vad přes --k, postavy přes --w; příliš malé postavy jsou bez jmen. */
 const vejde = e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('h1,.ob,.mo,.vyk,li,.stup svg,.dav>*')].every(x => { const q = x.getBoundingClientRect(); return !q.height || q.bottom <= r.bottom + 1 && q.top >= r.top - 1; }); };
 function srovnej() {
