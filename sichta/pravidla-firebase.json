@@ -2,6 +2,32 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "sprava": {
+      "heslo": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 60"
+      },
+      "ucitele": {
+        "$u": {
+          ".write": "auth != null && auth.uid === $u",
+          ".validate": "newData.isString() && newData.val() === root.child('sprava/heslo').val()"
+        }
+      }
+    },
+    "sin": {
+      ".read": "auth != null",
+      "$z": {
+        ".write": "auth != null && root.child('sprava/ucitele/' + auth.uid).exists()",
+        ".validate": "$z.length <= 40 && newData.hasChildren(['n', 'l', 'm', 'd'])",
+        "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16" },
+        "l": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "m": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10" },
+        "d": { ".validate": "newData.isNumber() && newData.val() <= now + 86400000" },
+        "c": { ".validate": "newData.isNumber()" },
+        "u": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "$jine": { ".validate": false }
+      }
+    },
     "mistnosti": {
       "$r": {
         ".validate": "$r.matches(/^[0-9]{5}$/)",
