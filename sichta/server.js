@@ -9,11 +9,16 @@ const Sit = {
   uid: null, token: null, konec: 0,
   async prihlas() {
     if (SERVER.token) { ({uid: this.uid, token: this.token} = SERVER.token()); return; }
-    try { const s = JSON.parse(localStorage.getItem('sichta.prihlaseni')); if (s && s.konec > Date.now() + 25 * 6e4 && s.url === SERVER.url) return void Object.assign(this, s); } catch (e) {}
-    const o = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(SERVER.klic), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"returnSecureToken":true}'});
+    let s = null; try { s = JSON.parse(localStorage.getItem('sichta.prihlaseni')); } catch (e) {} if (s && s.url !== SERVER.url) s = null;
+    if (s && s.konec > Date.now() + 25 * 6e4) return void Object.assign(this, s);
+    const posli = (adresa, hlava, telo) => fetch(`${adresa}?key=${encodeURIComponent(SERVER.klic)}`, {method: 'POST', headers: {'Content-Type': hlava}, body: telo});
+    /* Firebase dovolí z jedné sítě jen 100 nových přihlášení za hodinu, proto se telefon hlásí stále stejným a jen ho prodlužuje */
+    if (s && s.obnova) { const o = await posli('https://securetoken.googleapis.com/v1/token', 'application/x-www-form-urlencoded', 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.obnova)); if (o.ok) { const d = await o.json(); return this.uloz(d.user_id, d.id_token, d.expires_in, d.refresh_token); } }
+    const o = await posli('https://identitytoolkit.googleapis.com/v1/accounts:signUp', 'application/json', '{"returnSecureToken":true}');
     if (!o.ok) throw new Error('Přihlášení se nepovedlo (' + o.status + ')');
-    const d = await o.json(); this.uid = d.localId; this.token = d.idToken; this.konec = Date.now() + d.expiresIn * 1000;
-    try { localStorage.setItem('sichta.prihlaseni', JSON.stringify({uid: this.uid, token: this.token, konec: this.konec, url: SERVER.url})); } catch (e) {}
+    const d = await o.json(); this.uloz(d.localId, d.idToken, d.expiresIn, d.refreshToken);
+  },
+  uloz(uid, token, platnost, obnova) { Object.assign(this, {uid, token, konec: Date.now() + platnost * 1000}); try { localStorage.setItem('sichta.prihlaseni', JSON.stringify({uid, token, konec: this.konec, obnova, url: SERVER.url})); } catch (e) {}
   },
   /* cesta začínající lomítkem vede od kořene databáze, ostatní do místností */
   adr(c) { return `${SERVER.url.replace(/\/+$/, '')}${c[0] === '/' ? c : '/mistnosti/' + c}.json?auth=${this.token}${SERVER.ns ? '&ns=' + SERVER.ns : ''}`; },
