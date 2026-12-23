@@ -66,7 +66,10 @@ function vyberZ(z, n, lekce) {
   return [...out, ...cas.slice(3), ...zbytek].filter(q => !q.gen || gen++ < 1).slice(0, n);
 }
 function zapis(q, ok, opravuje) {
-  const s = D.q[q.k] || [0, 0]; s[0] = ok ? Math.min(5, s[0] + 1) : 0; s[1] = den() + ODSTUP[s[0]]; D.q[q.k] = s;
+  const s = D.q[q.k] || [0, 0]; s[0] = ok ? Math.min(5, s[0] + 1) : 0; s[1] = den() + ODSTUP[s[0]];
+  /* pro připravenost: v kolika různých dnech za sebou byla odpověď správně a kdy naposledy */
+  if (!ok) s[2] = 0; else if (s[3] !== den()) { s[2] = (s[2] === undefined ? +(s[0] > 1) : s[2]) + 1; s[3] = den(); }
+  D.q[q.k] = s;
   if (!ok) D.vady[q.k] = q.f; else if (opravuje) delete D.vady[q.k];
 }
 /* převod otázky z banky na úlohu: výběr, pravdivost výroku, číslo, více možností */
@@ -172,11 +175,13 @@ const prijezd = krok => `<path d="M-112 -30H0V246H-112Z" fill="#c5d5cf"/><path d
 const dumSVG = (nal = '', krok = D.krok) => `<svg viewBox="${maAuto() ? '-112 -24 592' : '0 -24 480'} 334" role="img" aria-label="Tvůj dům, krok ${krok} ze 45">${dum(krok, D.volby, {veci: D.veci, vady: [...new Set(Object.values(D.vady))]})}${maAuto() ? prijezd(krok) : ''}<g class="jaf" role="button" tabindex="0" aria-label="Upravit postavu">${vnor(D.look, nal, 14, 188, 74)}<path d="M6 180h84v112H6z" fill="transparent"/></g></svg>`;
 function stavba() {
   tab = 'stavba'; const f = Math.min(8, Math.floor(D.krok / 5)), v = pocVad(), dn = D.dnes[0] === den() ? D.dnes[1] : 0, stop = v >= LIMIT_VAD;
-  ram(`<div class="scena">${dumSVG(D.krok >= 45 ? 'rad' : '')}</div>
+  const pp = pripr(BANKA), zk = pp.umi + pp.uci + pp.kol;
+  ram(`<div class="scena">${dumSVG(D.krok >= 45 ? 'rad' : '')}</div><div class="bub${maAuto() ? ' au' : ''}"><q>${esc(hlaskaDne())}</q></div>
   <div class="pas"><h2>${D.krok >= 45 ? 'Zkolaudováno' : esc(FN(f))}</h2><small>${D.krok ? `Naposledy: ${KROKY[Math.floor((D.krok - 1) / 5)][(D.krok - 1) % 5].toLowerCase()}` : 'Pozemek je vytyčený, můžeš kopat'}</small><span class="m">${D.krok}/45</span></div>
   ${stop ? `<div class="stop"><h2>Dozor zastavil stavbu</h2><p>Máš ${v} otevřených reklamací. Dokud neklesnou pod ${LIMIT_VAD}, dál se nestaví.</p><button class="b r" id="opr">Opravit reklamace</button></div>` : ''}
   <div class="smena"><div><h3>Dnešní šichta</h3><span>${dn >= 3 ? `Splněno, ${kc(MZDA.den)} navíc máš připsáno` : `Dokonči dnes ještě ${3 - dn} ${dn === 2 ? 'lekci' : 'lekce'} a k výplatě dostaneš ${kc(MZDA.den)} navíc`}</span></div><div class="k" role="img" aria-label="Hotovo ${Math.min(dn, 3)} ze 3"><b style="width:${Math.min(dn, 3) / 3 * 100}%"></b></div></div>
   <button class="tren" id="tren"><b>Trénink podle předmětu</b><span>Tepelná technika, LCA, TZB a další, výkresy s vadami i režim pro profíky</span>${ic('sip')}</button>
+  <div class="dlazd"><button id="pri"><b>Připravenost na zkoušku</b><span>${zk < MALO ? 'Zatím málo odpovědí' : `Umíš ${pp.umi} z ${BANKA.length} otázek`}</span></button><button id="sbi"><b>Sbírka průšvihů</b><span>${D.pr.m.length} z ${PRUSVIHY.length} karet</span>${D.pr.nov.length ? `<i>${D.pr.nov.length}</i>` : ''}</button></div>
   <ol class="cesta">${[...FID.keys()].sort((a, b) => (D.krok >= a * 5 + 5) - (D.krok >= b * 5 + 5) || a - b).map(i => { const id = FID[i]; const od = i * 5, h = D.krok >= od + 5, te = i === f && !h, zam = i > f;
     return `${h && i === 0 ? '<li class="hot"><h2>Hotové fáze</h2></li>' : ''}<li><button class="hl ${zam ? 'z' : ''}" data-f="${i}" ${zam ? 'disabled' : ''}>${ic(h ? 'fajfka' : zam ? 'zamek' : 'helma', h ? '#4f7d3a' : '')}<b>${esc(FN(i))}</b><span>${h ? 'procvičit' : zam ? OBLUDY[id].n : `${D.krok - od} z 5`}</span></button>
     ${te ? `<div class="uzly">${[0, 1, 2, 3].map(n => { const s = D.krok - od; return `<button class="uz ${s > n ? 'ho' : s === n ? 'te' : ''}" style="--dx:${[0, 54, 0, -54][n]}px" data-l="${n}" ${s === n && !stop ? '' : 'disabled'}><i>${ic(s > n ? 'fajfka' : s === n ? 'helma' : 'zamek', s === n ? '#fff' : '')}</i>${KROKY[i][n]}</button>`; }).join('')}
@@ -184,7 +189,7 @@ function stavba() {
       <button class="uz boss te" style="--dx:0px" id="boss" ${stop ? 'disabled' : ''}><i><svg viewBox="0 0 160 160">${obluda(id)}</svg></i>${OBLUDY[id].n}${D.krok - od < 4 ? '<small>Umíš to? Přeskoč rovnou sem</small>' : ''}</button></div>` : ''}</li>`; }).join('')}</ol>`);
   $$('[data-l]').forEach(b => b.onclick = () => lekce(f, +b.dataset.l));
   $$('[data-f]').forEach(b => b.onclick = () => { const i = +b.dataset.f; if (D.krok >= i * 5 + 5) lekce(i, 4, true); });
-  $('#tren').onclick = () => trenink();
+  $('#tren').onclick = () => trenink(); $('#pri').onclick = () => pripravenost(); $('#sbi').onclick = sbirka;
   if ($('#kontr')) $('#kontr').onclick = () => kontrola(FID[f], stavba);
   if ($('#boss')) $('#boss').onclick = () => boss(f);
   if ($('#opr')) $('#opr').onclick = () => oprava();
@@ -224,7 +229,7 @@ const CHVALA = ['Čistá práce', 'Sedí na milimetr', 'Jako podle vodováhy', '
 function zapoctiDen() { const d = den(); if (D.posl !== d) { D.serie = D.posl === d - 1 ? D.serie + 1 : 1; D.posl = d; } if (D.dnes[0] !== d) D.dnes = [d, 0]; return ++D.dnes[1] === 3; }
 /* krat = násobek výplaty, uzavira = správná odpověď zavře i starou reklamaci, cas = sekundy nebo funkce úlohy */
 function prubeh({sada, zivoty, cas, scena, krat = 1, uzavira, bossHP, zpet = stavba, hotovo}) {
-  let i = 0, kombo = 0, nejK = 0, dobre = 0, chyb = 0, chybPrvni = 0, zaklad = 0, rada = 0, hp = bossHP, stit = efekt('stit'), skrt = efekt('skrt'); const celkem = sada.length, zmax = zivoty;
+  let i = 0, kombo = 0, spatne = 0, nejK = 0, dobre = 0, chyb = 0, chybPrvni = 0, zaklad = 0, rada = 0, hp = bossHP, stit = efekt('stit'), skrt = efekt('skrt'); const celkem = sada.length, zmax = zivoty;
   jeviste(`<div class="hra"><div class="hud"><button class="zav" aria-label="Ukončit">${ic('kriz', '#1d1a18')}</button><div class="pr"><i style="width:0"></i></div><div class="ziv"></div></div>${cas ? '<div class="hud cas" style="padding-top:0"><div class="pr" style="height:8px"><i style="width:100%"></i></div></div>' : ''}<div class="jev"></div><div class="ot"></div></div>`);
   const jev = $('.jev'), ot = $('.ot');
   const kr = (nal, st) => { jev.innerHTML = scena({nal, st, dobre, celkem, hp, hpm: bossHP}) + (kombo > 1 ? `<div class="kb">${kombo}× za sebou</div>` : ''); $('.ziv').innerHTML = Array.from({length: zmax}, (_, j) => `<span class="${j < zivoty ? '' : 'off'}">${ic('helma')}</span>`).join(''); $('.pr i').style.width = 100 * (bossHP ? 1 - hp / bossHP : dobre / celkem) + '%'; };
@@ -236,12 +241,12 @@ function prubeh({sada, zivoty, cas, scena, krat = 1, uzavira, bossHP, zpet = sta
       stopCas(); let hlaska = pick(ok ? CHVALA : HANA), pozn = '';
       const vsechny = u.t === 'par' ? u.pary : [PODLE[u.k]]; if (!u.znovu || !ok) vsechny.forEach(q => zapis(q, ok || u.t === 'par' && q !== u.spatne, uzavira));
       let st;
-      if (ok) { kombo++; nejK = Math.max(nejK, kombo); dobre++; { const m = MZDA.odpoved * krat; zaklad += m; rada += m * (kombo >= 5 ? 1 : kombo >= 3 ? .5 : 0); } D.xp += Math.round(10 * (1 + efekt('body'))); ZV.ok(kombo); brnk(20);
+      if (ok) { kombo++; nejK = Math.max(nejK, kombo); dobre++; { const m = MZDA.odpoved * krat; zaklad += m; rada += m * (kombo >= 5 ? 1 : kombo >= 3 ? .5 : 0); } D.xp += Math.round(10 * (1 + efekt('body'))); ZV.ok(kombo); brnk(20); spatne = 0; if (!u.znovu) D.pr.n++;
         if (bossHP) { const z = kombo >= (efekt('krit') || 3) ? 2 : 1; hp = Math.max(0, hp - z); st = 'uder'; if (z > 1) hlaska = 'Dvojitý zásah'; } else st = 'pada'; }
-      else { kombo = 0; chyb++; if (!u.znovu) chybPrvni++; st = 'tres'; ZV.ne(); brnk([60, 40, 60]); if (stit > 0) { stit--; pozn = 'Parťák tě podržel, o život nepřicházíš.'; } else zivoty--; if (zivoty > 0) sada.push(Object.assign({}, u, {znovu: 1}, u.mz ? {mz: Q.michej(u.mz)} : {})); }
+      else { kombo = 0; spatne++; chyb++; if (!u.znovu) chybPrvni++; st = 'tres'; ZV.ne(); brnk([60, 40, 60]); if (stit > 0) { stit--; pozn = 'Parťák tě podržel, o život nepřicházíš.'; } else zivoty--; if (zivoty > 0) sada.push(Object.assign({}, u, {znovu: 1}, u.mz ? {mz: Q.michej(u.mz)} : {})); }
       kr(ok ? 'rad' : 'sad', st); uloz();
       const l = document.createElement('div'); l.className = `list ${ok ? 'ok' : 'ne'}`; l.setAttribute('role', 'status');
-      l.innerHTML = `<h2>${hlaska}</h2>${pozn ? `<b>${pozn}</b>` : ''}${ok && !(u.t === 'tf' && !u.pravda) ? '' : `<b>Správně: ${spravna(u)}</b>`}${u.q.x ? `<p>${u.q.x}</p>` : ''}<button class="b ${ok ? 'g' : 'r'}">Pokračovat</button>`;
+      l.innerHTML = `<h2>${hlaska}</h2>${pozn ? `<b>${pozn}</b>` : ''}${ok && !(u.t === 'tf' && !u.pravda) ? '' : `<b>Správně: ${spravna(u)}</b>`}${mistr(ok, kombo, spatne, u.znovu)}${u.q.x ? `<p>${u.q.x}</p>` : ''}<button class="b ${ok ? 'g' : 'r'}">Pokračovat</button>`;
       ot.after(l); const b = $('.b', l); b.focus({preventScroll: true});
       b.onclick = () => { l.remove(); i++; if (zivoty <= 0) konec(false); else if (bossHP && hp <= 0) konec(true); else dalsi(); };
     }, k => k ? skrt-- : skrt);
@@ -253,11 +258,11 @@ function prubeh({sada, zivoty, cas, scena, krat = 1, uzavira, bossHP, zpet = sta
     if (efekt('mzda')) plus(`Oblečení: +${Math.round(efekt('mzda') * 100)} %`, soucet() * efekt('mzda')); if (ok) plus('Příplatek na dopravu', efekt('cesta')); if (!ok) plus('Nedokončeno: polovina', -soucet() / 2);
     if (ok && zapoctiDen()) plus('Dnešní šichta splněna', MZDA.den);
     const mzda = soucet(); D.penize += mzda;
-    hotovo({ok, mzda, chyb, chybPrvni, nejK, dobre, radky}); uloz();
+    hotovo({ok, mzda, chyb, chybPrvni, nejK, dobre, radky, karty: noveKarty(sada[0] && sada[0].q.f)}); uloz();
   }
   dalsi();
 }
-const cisla = r => `<div class="cis"><div><b>${kc(r.mzda)}</b>výplata</div><div><b>${r.nejK}×</b>nejdelší řada</div><div><b>${r.chyb}</b>${r.chyb === 1 ? 'chyba' : r.chyb && r.chyb < 5 ? 'chyby' : 'chyb'}</div></div><ul class="vyp">${r.radky.map(([n, v]) => `<li><span>${n}</span><b>${v < 0 ? '−' : ''}${kc(Math.abs(v))}</b></li>`).join('')}</ul>`;
+const cisla = r => `<div class="cis"><div><b>${kc(r.mzda)}</b>výplata</div><div><b>${r.nejK}×</b>nejdelší řada</div><div><b>${r.chyb}</b>${r.chyb === 1 ? 'chyba' : r.chyb && r.chyb < 5 ? 'chyby' : 'chyb'}</div></div><ul class="vyp">${r.radky.map(([n, v]) => `<li><span>${n}</span><b>${v < 0 ? '−' : ''}${kc(Math.abs(v))}</b></li>`).join('')}</ul>${(r.karty || []).map(k => `<button class="nk" data-karta="${k.id}"><svg viewBox="0 0 160 90" aria-hidden="true">${k.o()}</svg><span>Nová karta ve sbírce průšvihů</span><b>${esc(k.n)}</b></button>`).join('')}`;
 /* postup lekcí: postava jde nebo jede po čáře k praporku */
 const trasa = l => ({nal, st, dobre, celkem}) => { const jede = l.auto && l.auto !== 'a0', A = jede ? 66 : 44, B = jede ? 300 : 346, P = 346, kr = (B - A) / celkem, x = A + kr * dobre;
   return `<svg viewBox="0 0 400 112"><path d="M0 97h400v15H0z" fill="#c0986c"/>${TPER.ink('M-6 97C100 95 300 99 406 97', 2.6)}<path d="M${A} 101H${B}" stroke="#fff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>${dobre ? `<path d="M${A} 101H${x}" stroke="#e9b93c" stroke-width="7" stroke-linecap="round"/>` : ''}
@@ -298,12 +303,70 @@ function trenink(otevri) {
 }
 const konecTreninku = (r, nadpis, znovu, zpet, navic = '') => {
   if (r.ok) { ZV.vyhra(); konfety(); }
-  jeviste(`<main class="kon"><h1>${r.ok ? nadpis : 'Konec tréninku'}</h1><div class="post">${figura(D.look, r.ok ? 'rad' : 'sad')}</div>${r.ok ? '' : '<p>Došly ti životy. Chyby čekají v reklamacích.</p>'}${navic}${cisla(r)}<button class="b" id="ok">Ještě jednou</button><button class="b w" id="dom">Zpět na trénink</button></main>`);
+  jeviste(`<main class="kon"><h1>${r.ok ? nadpis : 'Konec tréninku'}</h1><div class="post">${figura(D.look, r.ok ? 'rad' : 'sad')}</div>${r.ok ? '' : '<p>Došly ti životy. Chyby čekají v reklamacích.</p>'}${navic}${cisla(r)}<button class="b" id="ok">Ještě jednou</button><button class="b w" id="dom">Zpět</button></main>`);
   $('#ok').onclick = znovu; $('#dom').onclick = zpet; };
-function treninkLekce(i, id) {
+function treninkLekce(i, id, zpet = () => trenink(i)) {
   const tema = id === undefined ? zPredmetu(i) : zPrednasky(id); let s = vyberZ(tema, OT_LEKCE, 3);
   if (s.length < OT_LEKCE) s = s.concat(vyberZ(zPredmetu(i).filter(q => !tema.includes(q)), OT_LEKCE - s.length, 3));     // krátké téma doplní zbytek předmětu
-  prubeh({sada: s.map(q => uloha(q)), zivoty: 3 + efekt('zivot'), uzavira: true, scena: trasa(D.look), zpet: () => trenink(i), hotovo: r => konecTreninku(r, 'Natrénováno', () => treninkLekce(i, id), () => trenink(i))});
+  prubeh({sada: s.map(q => uloha(q)), zivoty: 3 + efekt('zivot'), uzavira: true, scena: trasa(D.look), zpet, hotovo: r => konecTreninku(r, 'Natrénováno', () => treninkLekce(i, id, zpet), zpet)});
+}
+/* ---------- hláška dne u postavy a komentáře mistra ---------- */
+function hlaskaDne() {
+  const d = den(), v = pocVad(), dt = new Date().getDay(), z = a => a[d % a.length];
+  if (D.posl && d - D.posl > 3) return z(HLASKY.navrat);
+  if (v >= 5 && d % 2) return HLASKY.vady[(d >> 1) % HLASKY.vady.length];
+  if (D.krok >= 45 && d % 3 === 0) return HLASKY.hotovo[d / 3 % HLASKY.hotovo.length];
+  const t = Math.floor((d + 3) / 7); if (t % 2 && dt === 1) return HLASKY.pondeli[(t >> 1) % 2]; if (t % 2 && dt === 5) return HLASKY.patek[(t >> 1) % 2];
+  return z(HLASKY.denni);
+}
+let mistrBylo = '';
+function mistr(ok, kombo, spatne, znovu) {
+  const sk = !ok ? (spatne > 1 ? 'chyba2' : 'chyba') : znovu ? 'znovu' : {3: 'rada3', 5: 'rada5', 8: 'rada8'}[kombo]; if (!sk) return '';
+  const a = HLASKY[sk].filter(x => x !== mistrBylo); mistrBylo = pick(a.length ? a : HLASKY[sk]);
+  return `<div class="mis"><svg viewBox="22 -16 116 128" aria-hidden="true">${postava(MISTR, ok ? 'rad' : 'sad')}</svg><q>${esc(mistrBylo)}</q></div>`;
+}
+/* ---------- připravenost na zkoušku: umíš = správně aspoň ve dvou různých dnech a naposledy bez chyby ---------- */
+const MALO = 30, MALO_PR = 8;
+const stavQ = q => { const s = D.q[q.k]; return !s ? 'nic' : !s[0] ? 'kol' : (s[2] === undefined ? +(s[0] > 1) : s[2]) > 1 ? 'umi' : 'uci'; };
+function pripr(a) { const o = {umi: 0, uci: 0, kol: 0, nic: 0, vse: a.length}; a.forEach(q => o[stavQ(q)]++); o.zk = o.vse - o.nic; o.sk = o.zk ? (o.umi + o.uci * .6) / o.zk : 1; return o; }
+const pruh = p => `<i class="pru">${['umi', 'uci', 'kol'].map(k => `<u class="${k}" style="width:${p[k] / p.vse * 100}%"></u>`).join('')}</i>`;
+/* nejslabší téma: z těch, kde už hráč něco zkusil a kde mu něco nejde */
+function nejslabsi(i) {
+  const t = PREDMETY.flatMap((P, j) => i === undefined || i === j ? P.p.map(([id, n]) => ({j, id, n: id ? n : P.n, p: pripr(zPrednasky(id))})) : []).filter(t => t.p.kol && t.p.zk > 1);
+  return t.sort((a, b) => a.p.sk - b.p.sk || b.p.kol - a.p.kol)[0];
+}
+function pripravenost(i) {
+  tab = 'stavba'; const P = PREDMETY[i], c = pripr(P ? zPredmetu(i) : BANKA), sl = nejslabsi(i), malo = c.zk < (P ? MALO_PR : MALO), dnes = BANKA.filter(q => D.q[q.k] && D.q[q.k][0] && D.q[q.k][1] <= den() && (!P || P.ids.has(prednaskaZ(q.k)))).length;
+  const rad = (n, a, data) => { const p = pripr(a); return `<button class="tr" ${data}><b>${esc(n)}</b><span>${p.zk ? `umíš ${p.umi} z ${p.vse}` : 'ještě nic'}</span>${pruh(p)}${p.kol ? `<em>Kolísá: ${p.kol}</em>` : ''}</button>`; };
+  ram(`<div class="str"><button class="b w s" id="zp">${P ? 'Všechny předměty' : 'Zpět na stavbu'}</button><h2>${P ? esc(P.n) : 'Připravenost na zkoušku'}</h2>
+  ${malo ? `<div class="prip"><b class="vel">Zatím málo odpovědí</b><p>Máš za sebou ${c.zk} z ${c.vse} otázek${P ? ' tohohle předmětu' : ''}. Až jich bude aspoň ${P ? MALO_PR : MALO}, dá se říct, jak na tom jsi.</p></div>` : `<div class="prip"><b class="vel">Umíš ${c.umi} z ${c.vse}</b>${pruh(c)}<p>${sl ? `Nejslabší je zatím <b>${esc(sl.n)}</b>.` : 'Žádné téma teď nekolísá. Pokračuj v tom, co ještě neznáš.'}${dnes ? ` Dnes je dobré zopakovat ${dnes} ${dnes === 1 ? 'otázku' : dnes < 5 ? 'otázky' : 'otázek'}.` : ''}</p></div>`}
+  <ul class="leg"><li class="umi"><b>${c.umi}</b>umíš<small>správně aspoň ve dvou různých dnech</small></li><li class="uci"><b>${c.uci}</b>učíš se<small>zatím správně jen v jednom dni</small></li><li class="kol"><b>${c.kol}</b>kolísá<small>naposledy špatně</small></li><li class="nic"><b>${c.nic}</b>nezkoušeno<small>čeká na tebe</small></li></ul>
+  ${sl ? `<button class="b" id="sla">Procvičit: ${esc(sl.n)}</button>` : `<button class="b" id="mix">${P ? 'Procvičit celý předmět' : 'Vybrat, co trénovat'}</button>`}
+  <h3>${P ? 'Podle tématu' : 'Podle předmětu'}</h3><p>${P ? 'Klepnutím téma rovnou procvičíš.' : 'Klepnutím otevřeš jednotlivá témata.'}</p>
+  <div class="trl">${P ? P.p.map(([id, n]) => { const a = zPrednasky(id); return a.length ? rad(n, a, `data-tema="${id}"`) : ''; }).join('') : PREDMETY.map((x, j) => rad(x.n, zPredmetu(j), `data-pr="${j}"`)).join('')}</div></div>`);
+  const zpet = () => pripravenost(i);
+  $('#zp').onclick = () => P ? pripravenost() : stavba(); if ($('#sla')) $('#sla').onclick = () => treninkLekce(sl.j, sl.id, zpet); if ($('#mix')) $('#mix').onclick = () => P ? treninkLekce(i, undefined, zpet) : trenink();
+  $$('[data-pr]').forEach(b => b.onclick = () => pripravenost(+b.dataset.pr)); $$('[data-tema]').forEach(b => b.onclick = () => treninkLekce(i, b.dataset.tema, zpet));
+}
+/* ---------- sbírka průšvihů: za každých deset správných odpovědí jedna karta, přednostně z fáze, která se právě hrála ---------- */
+const NA_KARTU = 10;
+function noveKarty(f) {
+  const out = []; while (D.pr.m.length < Math.min(PRUSVIHY.length, Math.floor(D.pr.n / NA_KARTU))) { const z = PRUSVIHY.filter(k => !D.pr.m.includes(k.id)), k = z.find(k => k.f === f) || z[0]; D.pr.m.push(k.id); D.pr.nov.push(k.id); out.push(k); } return out;
+}
+if (!D.pr) { D.pr = {n: Object.values(D.q).filter(s => s[0] > 0).length, m: [], nov: []}; noveKarty(); }     // kdo už hrál, dostane karty za dosavadní správné odpovědi
+const odkaz = z => z ? `<a href="${esc(z[1])}" target="_blank" rel="noopener">${esc(z[0])}</a>` : '';
+function karta(id) {
+  const k = PRUSVIHY.find(x => x.id === id); if (!k || !D.pr.m.includes(id)) return; const byla = D.pr.nov.includes(id); D.pr.nov = D.pr.nov.filter(x => x !== id); uloz();
+  dialog(`<div class="kar"><svg viewBox="0 0 160 90" aria-hidden="true">${k.o()}</svg><h2>${esc(k.n)}</h2><small>${esc(k.kde)}</small><h3>Co se stalo</h3><p>${esc(k.co)}</p><h3>Proč</h3><p>${esc(k.proc)}</p>${k.cena ? `<h3>Kolik to stálo</h3><p>${esc(k.cena)}</p>` : ''}<h3>Co si z toho vzít</h3><p>${esc(k.pou)}</p><small>Zdroj: ${odkaz(k.z)}${k.z2 ? ', ' + odkaz(k.z2) : ''}</small></div>`, [['Zavřít', '', () => byla && $('.karty') && sbirka()]]);
+  $('.dlg>div').scrollTop = 0;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-karta]'); if (b) karta(b.dataset.karta); });
+function sbirka() {
+  tab = 'stavba'; const m = D.pr.m, zb = NA_KARTU - D.pr.n % NA_KARTU, y = $('.karty') ? window.scrollY : 0;
+  ram(`<div class="str"><button class="b w s" id="zp">Zpět na stavbu</button><h2>Sbírka průšvihů</h2><p>Skutečné stavby, na kterých se něco nepovedlo. Za každých ${NA_KARTU} správných odpovědí se odemkne další karta.</p>
+  <p><b>${m.length} z ${PRUSVIHY.length}</b>${m.length < PRUSVIHY.length ? `, další za ${zb} ${zb === 1 ? 'správnou odpověď' : zb < 5 ? 'správné odpovědi' : 'správných odpovědí'}` : ', máš je všechny'}</p>
+  <div class="karty">${PRUSVIHY.map(k => m.includes(k.id) ? `<button class="ka" data-karta="${k.id}"><svg viewBox="0 0 160 90" aria-hidden="true">${k.o()}</svg><b>${esc(k.n)}</b><small>${esc(k.kde)}</small>${D.pr.nov.includes(k.id) ? '<i>nová</i>' : ''}</button>` : `<div class="ka zak"><span>${ic('zamek')}</span><b>Zamčeno</b><small>${esc(FN(FID.indexOf(k.f)))}</small></div>`).join('')}</div></div>`);
+  $('#zp').onclick = stavba; if (y) window.scrollTo(0, y);
 }
 /* ---------- kontrola stavby: výkres s pěti vadami na konci fáze i v tréninku ---------- */
 const KONTROLA = {nalez: 100, vedle: 50, napoveda: 50};
@@ -477,7 +540,7 @@ function jeden(tema) {
 
 /* ---------- start ---------- */
 function zHash() { if (location.hash === '#vykresy' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} trenink(); if ($('[data-kon]')) $('[data-kon]').scrollIntoView({block: 'center'}); return true; } if (location.hash === '#chyby' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} zPrednaskyLekce(); return true; } const m = location.hash.match(/^#s=([\w-]+)$/); if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (D.nick) prijmi(m[1]); else { cekaKod = m[1]; nastup(); } return true; }
-window.SICHTA = {get D() { return D; }, uloz, stavba, vybava, souboj, reklamace, lekce, boss, kontrola, trenink, profi, profiSada, narocnost, PREDMETY, zPredmetu, DUELOVE, JEDEN}; // pro testy
+window.SICHTA = {get D() { return D; }, uloz, stavba, vybava, souboj, reklamace, lekce, boss, kontrola, trenink, pripravenost, sbirka, karta, hlaskaDne, pripr, nejslabsi, noveKarty, profi, profiSada, narocnost, PREDMETY, zPredmetu, DUELOVE, JEDEN}; // pro testy
 window.addEventListener('hashchange', zHash);
 if (!zHash()) D.nick && D.look ? stavba() : nastup();
 })();
