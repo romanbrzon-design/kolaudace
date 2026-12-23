@@ -53,7 +53,7 @@ ROOMS.push({
   vady: [
     {
       id: 'm6-v1', nazev: 'Příliš strmé schodiště', cislice: 4, proc: 'ze 41°',
-      zona: [{x: 300, y: 480, w: 140, h: 80}],
+      zona: [{x: 300, y: 480, w: 140, h: 80}, {x: 165, y: 128, w: 135, h: 30}],
       oprava: 'Schodiště přeprojektovat na menší sklon (v RD max. 35°, při konstrukční výšce do 3,0 m nejvýše 41°), prodloužit rameno nebo přidat podestu.',
       otazky: [
         {k: 'P04-06', q: 'Schodiště v rodinném domě má sklon 45°. Jaký nejvyšší sklon smí mít, je-li konstrukční výška podlaží nejvýše 3,0 m?', n: 41, u: '°', r: [40, 41], x: 'V RD je obecně max. 35°, při KV do 3,0 m <b>až 41°</b>.'}
@@ -70,7 +70,7 @@ ROOMS.push({
     },
     {
       id: 'm6-v3', nazev: 'Nízko osazené madlo', cislice: 9, proc: 'z 900 mm',
-      zona: [{x: 30, y: 178, w: 240, h: 30}, {x: 470, y: 290, w: 70, h: 90}],
+      zona: [{x: 30, y: 178, w: 240, h: 30}, {x: 470, y: 290, w: 70, h: 90}, {x: 293, y: 431, w: 58, h: 62, skryta: 1}, {x: 351, y: 369, w: 58, h: 62, skryta: 1}, {x: 409, y: 307, w: 58, h: 62, skryta: 1}, {x: 467, y: 245, w: 58, h: 62, skryta: 1}, {x: 525, y: 183, w: 58, h: 62, skryta: 1}],
       oprava: 'Madlo osadit ve výšce 900–1 200 mm nad hranami stupňů (pro děti doplnit druhé madlo 400–700 mm).',
       otazky: [
         {k: 'P04-18', q: 'Madlo je 750 mm nad hranami stupňů. V jaké výšce se umisťuje madlo zábradlí schodiště (dospělí)?', c: ['900 až 1 200 mm', '700 až 900 mm', '1 000 až 1 500 mm', '400 až 700 mm'], x: 'Madlo je ve výšce <b>900–1 200 mm</b>, pro děti do 12 let 400–700 mm.'}
@@ -78,7 +78,7 @@ ROOMS.push({
     },
     {
       id: 'm6-v4', nazev: 'Potěr bez okrajové dilatace', cislice: 1, proc: 'z 10 mm',
-      zona: [{x: 1100, y: 250, w: 50, h: 45}, {x: 880, y: 340, w: 200, h: 170}],
+      zona: [{x: 1100, y: 250, w: 50, h: 45}, {x: 880, y: 340, w: 200, h: 170}, {x: 636, y: 80, w: 350, h: 30}],
       oprava: 'Potěr u stěny odříznout a po celém obvodu vložit okrajový dilatační pás aspoň 10 mm až k povrchu podlahy.',
       otazky: [
         {k: 'Z10-04', q: 'Potěr plovoucí podlahy se dotýká stěny. Jak silná musí být nejméně okrajová dilatační vrstva mezi plovoucím potěrem a stěnou?', n: 10, u: 'mm', x: 'Okrajový pás aspoň <b>10 mm</b> po celém obvodu až k povrchu podlahy.'}

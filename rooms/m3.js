@@ -59,7 +59,7 @@ ROOMS.push({
   vady: [
     {
       id: 'm3-v1', nazev: 'Krátké uložení ocelového překladu', cislice: 1, proc: 'ze 150 mm',
-      zona: [{x: 60, y: 172, w: 55, h: 62}, {x: 285, y: 172, w: 55, h: 62}],
+      zona: [{x: 60, y: 172, w: 55, h: 62}, {x: 285, y: 172, w: 55, h: 62}, {x: 36, y: 503, w: 425, h: 30}, {x: 115, y: 196, w: 170, h: 38}],
       oprava: 'Překlad vyměnit nebo prodloužit na uložení aspoň 150 mm na kvalitní zdivo nebo podložku, nosníky obetonovat nebo omítnout na pletivo.',
       otazky: [
         {k: 'Z04-04', q: 'Ocelový překlad je uložený jen 100 mm. Jaké je minimální uložení ocelového překladu (I nebo U profil)?', n: 150, u: 'mm', x: 'Ocelové nosníky se ukládají aspoň <b>150 mm</b> na kvalitní zdivo nebo beton.'},
@@ -68,7 +68,7 @@ ROOMS.push({
     },
     {
       id: 'm3-v2', nazev: 'Plochý překlad bez tlakové zóny', cislice: 7, proc: 'číslice za vadu',
-      zona: [{x: 370, y: 144, w: 260, h: 92}],
+      zona: [{x: 370, y: 144, w: 260, h: 92}, {x: 246, y: 528, w: 460, h: 30}],
       oprava: 'Nad plochými překlady vyzdít nadezdívku nebo vybetonovat tlakovou zónu podle tabulek výrobce, do té doby překlady podepřít.',
       otazky: [
         {k: 'Z04-07', q: 'Nad plochým překladem není nadezdívka ani nabetonávka. Kdy jsou ploché keramické překlady (KP 11,5) plně únosné?', c: ['až po spřažení s nadezdívkou nebo nabetonávkou', 'hned po osazení do malty, bez dalšího podepření', 'po 24 hodinách, kdy zatvrdne malta v uložení', 'nikdy, jsou to jen nenosné obkladové prvky'], x: 'Plochý překlad je jen tažená část – <b>tlakovou zónu tvoří nadezdívka</b>. Při montáži podepřít.'}
@@ -76,7 +76,7 @@ ROOMS.push({
     },
     {
       id: 'm3-v3', nazev: 'Slabý ztužující věnec', cislice: 4, proc: 'ze 4 prutů',
-      zona: [{x: 784, y: 252, w: 100, h: 48}, {x: 700, y: 245, w: 30, h: 62}],
+      zona: [{x: 784, y: 252, w: 100, h: 48}, {x: 700, y: 245, w: 30, h: 62}, {x: 736, y: 75, w: 290, h: 30}, {x: 56, y: 75, w: 145, h: 28}, {x: 42, y: 118, w: 620, h: 28}],
       oprava: 'Věnec navrhnout aspoň 150 mm vysoký se 4 pruty Ø 10–12 mm a třmínky, výztuž v rozích zatáhnout k protilehlému líci.',
       otazky: [
         {k: 'Z04-09', q: 'Věnec má jen 2 pruty. Jakou nejmenší výztuž má mít ztužující věnec?', c: ['4 pruty průměru 10–12 mm', '1 prut průměru 6 mm', 'jen KARI síť bez prutů', 'věnec se nevyztužuje'], x: 'Věnec má aspoň <b>4 pruty Ø 10–12 mm</b> a třmínky.'},
@@ -85,7 +85,7 @@ ROOMS.push({
     },
     {
       id: 'm3-v4', nazev: 'Krátké uložení nosníků POT', cislice: 5, proc: 'ze 125 mm',
-      zona: [{x: 876, y: 280, w: 48, h: 30}, {x: 870, y: 318, w: 60, h: 30}],
+      zona: [{x: 876, y: 280, w: 48, h: 30}, {x: 870, y: 318, w: 60, h: 30}, {x: 896, y: 125, w: 230, h: 30}, {x: 924, y: 272, w: 60, h: 30}],
       oprava: 'Nosníky POT uložit aspoň 125 mm do maltového lože, případně upravit polohu věnce.',
       otazky: [
         {k: 'P07-05', q: 'Nosník POT leží na zdi jen 80 mm. Jaké je minimální uložení nosníků POT na zdivo?', n: 125, u: 'mm', x: 'Nosníky POT se ukládají aspoň <b>125 mm</b> do malty na zdivo.'}
@@ -93,7 +93,7 @@ ROOMS.push({
     },
     {
       id: 'm3-v5', nazev: 'Tenká nadbetonávka nad MIAKO', cislice: 6, proc: 'ze 60 mm',
-      zona: [{x: 924, y: 248, w: 256, h: 22}, {x: 1135, y: 245, w: 30, h: 30}],
+      zona: [{x: 924, y: 248, w: 256, h: 22}, {x: 1135, y: 245, w: 30, h: 30}, {x: 956, y: 185, w: 170, h: 30}],
       oprava: 'Nadbetonávku zvětšit na aspoň 60 mm a vložit KARI síť.',
       otazky: [
         {k: 'P07-06', q: 'Nadbetonávka má jen 40 mm. Jak silná musí být nejméně nadbetonávka nad vložkami MIAKO?', n: 60, u: 'mm', x: 'Nad tvarovkami je monolitická deska aspoň <b>60 mm</b> s KARI sítí.'}
