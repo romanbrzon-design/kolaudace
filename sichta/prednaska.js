@@ -149,9 +149,9 @@ function odhal() {
 }
 /* pořadí: kdo vydržel déle, při shodě kdo odpovídal rychleji (v průměru stejný počet kol) */
 function vitezove() {
-  clearInterval(casovac); H.f = 'konec'; const rych = a => a.slice().sort((x, y) => (H.casy[x] ?? 1e12) - (H.casy[y] ?? 1e12)), por = [H.zive, ...H.vypadli].flatMap(rych).slice(0, N.vitezu), zv = {};
+  clearInterval(casovac); H.f = 'konec'; const rych = a => a.slice().sort((x, y) => (H.casy[x] ?? 1e12) - (H.casy[y] ?? 1e12)), cele = [H.zive, ...H.vypadli].flatMap(rych), por = cele.slice(0, N.vitezu), zv = {};
   const v = por.map((u, i) => { const k = String(1000 + Math.floor(Math.random() * 9000)); zv[u] = {m: i + 1, k}; return {u, k, m: i + 1}; });
-  posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena, r: H.r, h: lidi()}, zv).catch(() => {});
+  posli({f: 'konec', i: H.i, c: H.celkem, od: N.odmena, r: H.r, h: cele.map(u => [znacka(u), H.hraci[u].n, lookText(H.hraci[u].l), H.kolo[u] || 0])}, zv).catch(() => {});
   const vys = {1: '26vh', 2: '18vh', 3: '12vh'};
   app.innerHTML = `<div class="pl">${lista(`<b>${N.vitezu > 1 ? 'Vítězové' : 'Vítěz'}</b><span>${H.i + 1} ${sklon(H.i + 1, 'kolo', 'kola', 'kol')}, ${H.celkem} hráčů</span>`, [['nova', 'Zavřít místnost', 'w'], ['sin', 'Síň slávy']])}<div class="stup">${[2, 1, 3].map(m => v[m - 1]).filter(Boolean).map(x => `<div>${fig(H.hraci[x.u].l, 'rad')}${esc(H.hraci[x.u].n)}<small>kód ${x.k}</small><i style="--v:${vys[x.m]}">${x.m}</i></div>`).join('')}</div>
   <div class="pas" style="text-align:center;grid-template-columns:1fr"><h1>${N.odmena ? 'Odměna: ' + esc(N.odmena) : 'Gratulujeme'}</h1><span>Vítěz má na telefonu stejný kód jako na plátně. Podle něj si odměnu vyzvedne.</span><div id="sinz" role="status"></div></div></div>`;
@@ -163,6 +163,14 @@ function vitezove() {
   $('#nova').onclick = async () => { await zapsano; await sit.zavri(); uvod(); };
 }
 document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const b = $('#dal') || $('#start'); if (b && !b.disabled) b.click(); } });
+/* Plátna mají různé poměry stran: co se nevejde, zmenší se. Otázka, stupně vítězů a seznam vad přes --k, postavy přes --w; příliš malé postavy jsou bez jmen. */
+const vejde = e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('h1,.ob,.mo,.vyk,li,.stup svg,.dav>*')].every(x => { const q = x.getBoundingClientRect(); return !q.height || q.bottom <= r.bottom + 1 && q.top >= r.top - 1; }); };
+function srovnej() {
+  $$('.ota,.stup,.vykp ol.vady').forEach(e => { for (let k = 1; k >= .4; k -= .05) { e.style.setProperty('--k', k); if (vejde(e)) break; } });
+  $$('.pl .dav').forEach(e => { if (e.clientHeight) for (let w = 120; w >= 18; w -= 2) { e.style.setProperty('--w', w + 'px'); e.classList.toggle('bezj', w < 44); if (vejde(e)) break; } });
+}
+new MutationObserver(m => m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && !n.closest('svg'))) && srovnej()).observe(app, {childList: true, subtree: true});
+addEventListener('resize', srovnej); app.addEventListener('load', srovnej, true); document.fonts.ready.then(srovnej);
 window.SAL = {get H() { return H; }, get kod() { return sit.kod; }, POOL}; // pro testy
 uvod();
 })();

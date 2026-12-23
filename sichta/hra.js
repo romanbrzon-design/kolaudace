@@ -159,7 +159,7 @@ function nastup() {
 let tab = 'stavba';
 function ram(html) {
   const v = pocVad();
-  jeviste(`<header class="top"><span title="Šichty v řadě">${ic('ohen')}${serie()}</span><span title="Výplata">${ic('mince')}${kc(D.penize)}</span><span title="Hodnost">${esc(hodnost())} · ${uroven()}</span><button class="x" id="zv" aria-label="${D.zvuk ? 'Vypnout' : 'Zapnout'} zvuk">${ic(D.zvuk ? 'zvuk' : 'ticho')}</button></header>
+  jeviste(`<header class="top"><span title="Šichty v řadě">${ic('ohen')}${serie()}</span><span title="Výplata">${ic('mince')}${kc(D.penize)}</span><span class="hod" title="Hodnost"><u>${esc(hodnost())}</u> · ${uroven()}</span><button class="x" id="zv" aria-label="${D.zvuk ? 'Vypnout' : 'Zapnout'} zvuk">${ic(D.zvuk ? 'zvuk' : 'ticho')}</button></header>
   <main>${html}</main><nav class="nav">${[['stavba', 'dum', 'Stavba'], ['reklamace', 'klic', 'Reklamace'], ['postava', 'clovek', 'Výbava'], ['souboj', 'mec', 'Souboj']].map(([id, i, n]) => `<button data-t="${id}" class="${tab === id ? 'on' : ''}">${ic(i)}${n}${id === 'reklamace' && v ? `<i>${v}</i>` : ''}</button>`).join('')}</nav>`);
   $$('[data-t]').forEach(b => b.onclick = () => ({stavba, reklamace, postava: vybava, souboj})[b.dataset.t]());
   $$('.scena .jaf').forEach(g => { g.onclick = () => { sekce = 'vzhled'; vybava(); }; g.onkeydown = e => { if (e.key === 'Enter') g.onclick(); }; });
