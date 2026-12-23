@@ -1,6 +1,6 @@
 /* Síň slávy vyřazovačky: kdo se umístil, zůstává tu s postavou a přezdívkou. Čte každý přihlášený telefon,
    zapisuje a maže jen počítač, na kterém vyučující zadal svoje heslo (hlídají to pravidla databáze).
-   Stejné heslo otevírá i místnost pro studenty. */
+   Se zapnutým HESLO_MISTNOST (server.js) stejné heslo otevírá i místnost pro studenty. */
 const SinSlavy = (() => {
   const KLIC = 'sichta.sin', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const heslo = () => { try { return localStorage.getItem(KLIC) || ''; } catch (e) { return ''; } };
@@ -21,7 +21,7 @@ const SinSlavy = (() => {
   const smaz = async id => { await over(heslo()); await Sit.zapis('/sin/' + id, null); };
   /* zadání hesla; hotovo(true) znamená, že heslo vzniklo právě teď */
   function formular(box, hotovo) {
-    box.innerHTML = `<form class="sinh"><label>Heslo pro vyučující<input class="t" type="password" minlength="6" maxlength="60" required autocomplete="off"></label><button class="b s">Ověřit</button><p role="status">Otevírá místnost pro studenty a zapisuje vítěze do síně slávy. Na každém počítači ho stačí zadat jednou.</p></form>`;
+    box.innerHTML = `<form class="sinh"><label>${HESLO_MISTNOST ? 'Heslo pro vyučující' : 'Heslo k síni slávy'}<input class="t" type="password" minlength="6" maxlength="60" required autocomplete="off"></label><button class="b s">Ověřit</button><p role="status">Zadává ho jen vyučující, na každém počítači jednou. ${HESLO_MISTNOST ? 'Otevírá místnost pro studenty a zapisuje' : 'Zapisuje'} vítěze do síně slávy.</p></form>`;
     const f = box.querySelector('form'), p = f.querySelector('p'), b = f.querySelector('button');
     f.onsubmit = async e => { e.preventDefault(); b.disabled = true; p.textContent = 'Ověřuji…';
       try { if (!Sit.token) await Sit.prihlas(); hotovo(await over(f.querySelector('input').value, true)); } catch (x) { b.disabled = false; p.textContent = odmitnuto(x) ? 'Heslo nesedí.' : 'Spojení se nepovedlo. Zkuste to znovu.'; } };

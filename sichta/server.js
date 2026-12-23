@@ -5,6 +5,9 @@ const SERVER = window.SERVER_TEST || {
   url: 'https://sichta-7d2db-default-rtdb.europe-west1.firebasedatabase.app',
   klic: 'AIzaSyDJC-ccvJqwm-_tuenWP-ra2yEb1ligwoc'   // Web API Key (Nastavení projektu → Obecné)
 };
+/* Heslo k otevření místnosti pro studenty. Teď vypnuté, aby si hru mohl vyzkoušet každý. Zapnutí před ostrou přednáškou:
+   tady true, zveřejnit a po 10 minutách nahrát do Firebase pravidla-firebase-heslo.json (vypnutí opačně, první jdou pravidla-firebase.json). */
+const HESLO_MISTNOST = window.HESLO_TEST ?? false;
 const Sit = {
   uid: null, token: null, konec: 0,
   async prihlas() {

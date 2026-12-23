@@ -30,7 +30,7 @@ function nanecisto(cb) {
 }
 /* ---------- skutečná hra přes Firebase ---------- */
 async function zive(cb, spoj) {
-  await Sit.prihlas(); await SinSlavy.over(SinSlavy.heslo()); let kod;
+  await Sit.prihlas(); if (HESLO_MISTNOST) await SinSlavy.over(SinSlavy.heslo()); let kod;
   for (let i = 0; ; i++) { kod = String(10000 + Math.floor(Math.random() * 90000)); try { await Sit.zapis(kod, {host: Sit.uid, cas: NAC, stav: {f: 'lobby', i: -1}}); break; } catch (e) { if (i > 4 || !e.kod) throw e; } }
   const stop = Sit.sleduj(kod, t => cb(t || {}), spoj);
   return {kod, async stav(s, zv) { const o = await Sit.zapis(kod, Object.assign({stav: s}, zv ? {zive: zv} : {}), 'PATCH'); return o.stav && o.stav.t0; },
@@ -53,12 +53,14 @@ function uvod(chyba) {
   <div class="vyber"><h2>Obluda: vyučující</h2><div class="uvob">${vyucujiciSvg('')}<p>Na plátně stojí obří vyučující a každá správná odpověď mu ubere jeden život, od třetí v řadě dva. Zasahují i ti, kdo už vypadli, takže mají proč hrát dál. Životů má podle toho, kolik lidí se přihlásí: při třiceti hráčích 210. K tomu posílají na plátno nálepky a tipují vítěze.</p></div>
   <div class="dvo"><label>Síla obludy<select class="t ci" id="sil"><option value="7">Tvrdý soupeř, 7 životů na hráče</option><option value="5">Slabší, 5 životů na hráče</option><option value="10">Skoro neporazitelný, 10 na hráče</option><option value="0">Hrát bez obludy</option></select></label>
   <label>Jméno nad životy<input class="t" id="jmo" maxlength="24" placeholder="Vyučující" value="${esc(N.jmeno)}"></label><label>Odměna pro všechny, když ho porazí<input class="t" id="ods" maxlength="60" placeholder="může zůstat prázdné" value="${esc(N.odmenaS)}"></label></div></div>
-  <div class="vyber"><h2>Síň slávy</h2><p>Kdo se umístí, zůstane v síni slávy s postavou a přezdívkou. Po každé přednášce přibudou další.</p><a class="b w s" href="sin.html" style="text-decoration:none;justify-self:start">Otevřít síň slávy</a></div>
-  <div id="hesb"></div><button class="b" id="zive" ${jde ? '' : 'disabled'}>Otevřít místnost pro studenty</button>${jde ? '' : '<p class="poz">Server ještě není připojený, takže telefony se zatím nepřipojí. Zkouška nanečisto funguje.</p>'}
+  <div class="vyber"><h2>Síň slávy</h2><p>Kdo se umístí, zůstane v síni slávy s postavou a přezdívkou. Po každé přednášce přibudou další.</p>${HESLO_MISTNOST ? '' : '<div id="hesb"></div>'}<a class="b w s" href="sin.html" style="text-decoration:none;justify-self:start">Otevřít síň slávy</a></div>
+  ${HESLO_MISTNOST ? '<div id="hesb"></div>' : ''}<button class="b" id="zive" ${jde ? '' : 'disabled'}>Otevřít místnost pro studenty</button>${jde ? '' : '<p class="poz">Server ještě není připojený, takže telefony se zatím nepřipojí. Zkouška nanečisto funguje.</p>'}
   <button class="b w" id="zkus">Zkouška nanečisto se 40 hráči počítače</button></main>`;
-  /* místnost pro studenty otevře jen vyučující s heslem, zkouška nanečisto je volná; po ověření se rovnou pokračuje, když už na tlačítko klikl */
-  let chce = false; const hesB = nove => { $('#hesb').innerHTML = `<p><b>${nove === true ? 'Heslo je nastavené. Na jiném počítači zadejte stejné.' : 'Heslo pro vyučující je na tomto počítači zadané.'}</b></p>`; if (chce) start(false); };
-  if (jde) SinSlavy.heslo() ? hesB() : SinSlavy.formular($('#hesb'), hesB);
+  /* se zapnutým HESLO_MISTNOST místnost pro studenty otevře jen vyučující s heslem, zkouška nanečisto je volná; po ověření se rovnou pokračuje, když už na tlačítko klikl */
+  let chce = false; const hesB = nove => { $('#hesb').innerHTML = `<p><b>${nove === true ? 'Heslo je nastavené. Na jiném počítači zadejte stejné.' : HESLO_MISTNOST ? 'Heslo pro vyučující je na tomto počítači zadané.' : 'Vítězové se z tohoto počítače zapisují sami.'}</b></p>`; if (chce) start(false); };
+  const ptej = () => SinSlavy.formular($('#hesb'), hesB);
+  /* zapamatované heslo mohlo mezitím přestat platit, proto se ověří a případně se zeptá znovu */
+  if (jde && SinSlavy.heslo()) { const box = $('#hesb'); hesB(); Sit.prihlas().then(() => SinSlavy.over(SinSlavy.heslo())).catch(e => { if (e.heslo && box.isConnected) ptej(); }); } else if (jde) ptej();
   $('#vad').value = N.vady; if (!$('#vad').value) $('#vad').value = 3;
   $$('[data-nahl]').forEach(b => b.onclick = e => { e.preventDefault(); const n = b.closest('.vyn').querySelector('.nahl'); n.hidden = !n.hidden; b.textContent = n.hidden ? 'Zkontrolovat' : 'Zavřít'; n.innerHTML = n.hidden ? '' : `<div class="vykr">${Vykresy.svg(b.dataset.nahl, Vykresy.zony(b.dataset.nahl))}</div>${Vykresy.seznam(b.dataset.nahl)}`; });
   $('#sil').value = N.zivotu; if (!$('#sil').value) $('#sil').value = 7;
@@ -74,7 +76,7 @@ function uvod(chyba) {
     const p = POOL.filter(q => vyb.has(q.k)); H = {f: 'lobby', i: -1, vyk: null, vykresy: [], uz: [], hraci: {}, sada: Q.michej(p), vsechny: p, data: {}, zive: [], casy: {}, vypadli: [], spojeno: true, r: Math.random().toString(36).slice(2, 8), boti: {}, bodp: {}, kolo: {}, hp: 0, hpm: 0, zas: 0, rada: {}, tipy: {}, nal: new Set()};
     $$('button').forEach(b => b.disabled = true);
     try { sit = z ? nanecisto(prislo) : await zive(prislo, s => { if (H) { H.spojeno = s; const e = $('#spoj'); if (e) e.hidden = s; } }); lobby(); } catch (e) { uvod(e.heslo ? 'Heslo pro vyučující už neplatí, zadejte prosím nové.' : e.kod === 401 || e.kod === 403 ? 'Databáze odmítla místnost otevřít. Nejspíš v ní chybí pravidla: vložte do Firebase obsah souboru pravidla-firebase.json (Realtime Database, záložka Rules) a dejte Publish.' : 'Místnost se nepodařilo otevřít. Zkontrolujte připojení a nastavení serveru. ' + e.message); } };
-  $('#zive').onclick = () => { if (SinSlavy.heslo()) return start(false); chce = true; $('#hesb p').textContent = 'Místnost pro studenty otevřete po zadání hesla.'; $('#hesb input').focus(); }; $('#zkus').onclick = () => start(true);
+  $('#zive').onclick = () => { if (!HESLO_MISTNOST || SinSlavy.heslo()) return start(false); chce = true; $('#hesb p').textContent = 'Místnost pro studenty otevřete po zadání hesla.'; $('#hesb input').focus(); }; $('#zkus').onclick = () => start(true);
 }
 const lista = (t, tl) => `<header class="lis">${t}<span id="spoj" ${H.spojeno ? 'hidden' : ''}>Obnovuji spojení…</span><span class="v">${tl.map(([id, n, c]) => `<button class="b s ${c || ''}" id="${id}">${n}</button>`).join('')}</span></header>`;
 const sirka = (n, w, h) => { let s = 120; while (s > 26 && Math.floor(w / (s + 6)) * Math.floor(h / (s * 1.32 + 18)) < n) s -= 2; return s; };
