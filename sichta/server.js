@@ -15,7 +15,8 @@ const Sit = {
     const d = await o.json(); this.uid = d.localId; this.token = d.idToken; this.konec = Date.now() + d.expiresIn * 1000;
     try { localStorage.setItem('sichta.prihlaseni', JSON.stringify({uid: this.uid, token: this.token, konec: this.konec, url: SERVER.url})); } catch (e) {}
   },
-  adr(c) { return `${SERVER.url.replace(/\/+$/, '')}/mistnosti/${c}.json?auth=${this.token}${SERVER.ns ? '&ns=' + SERVER.ns : ''}`; },
+  /* cesta začínající lomítkem vede od kořene databáze, ostatní do místností */
+  adr(c) { return `${SERVER.url.replace(/\/+$/, '')}${c[0] === '/' ? c : '/mistnosti/' + c}.json?auth=${this.token}${SERVER.ns ? '&ns=' + SERVER.ns : ''}`; },
   async zapis(c, v, m = 'PUT') { const o = await fetch(this.adr(c), {method: v === null ? 'DELETE' : m, body: v === null ? undefined : JSON.stringify(v)}); if (!o.ok) throw Object.assign(new Error('Zápis odmítnut'), {kod: o.status}); return o.json(); },
   async cti(c) { const o = await fetch(this.adr(c)); if (!o.ok) throw Object.assign(new Error('Čtení odmítnuto'), {kod: o.status}); return o.json(); },
   /* živý odběr větve: drží kopii stromu a po každé změně zavolá cb(strom) */
