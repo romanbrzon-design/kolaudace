@@ -19,7 +19,14 @@ const VYBAVA = [
   {id: 'n0', t: 'nastroj', n: 'Lopata', cena: 0}, {id: 'n1', t: 'nastroj', n: 'Vodováha', cena: 2500, ef: 'Jednou za lekci škrtne dvě špatné odpovědi', skrt: 1},
   {id: 'n2', t: 'nastroj', n: 'Vrtačka', cena: 9000, ef: 'Dvojitý zásah obludy už od 2 správných za sebou', krit: 2}, {id: 'n3', t: 'nastroj', n: 'Rotační laser', cena: 18000, ef: 'Třikrát za lekci škrtne dvě špatné odpovědi', skrt: 3},
   {id: 'p0', t: 'zvire', n: 'Bez parťáka', cena: 0}, {id: 'p1', t: 'zvire', n: 'Holub z lešení', cena: 1500, ef: 'Jen dělá společnost'},
-  {id: 'p2', t: 'zvire', n: 'Stavební kocour', cena: 6000, ef: 'Odpustí první chybu v lekci', stit: 1}, {id: 'p3', t: 'zvire', n: 'Hlídací pes', cena: 14000, ef: 'Odpustí první dvě chyby v lekci', stit: 2}
+  {id: 'p2', t: 'zvire', n: 'Stavební kocour', cena: 6000, ef: 'Odpustí první chybu v lekci', stit: 1}, {id: 'p3', t: 'zvire', n: 'Hlídací pes', cena: 14000, ef: 'Odpustí první dvě chyby v lekci', stit: 2},
+  /* cas = sekundy navíc u obludy a v režimu Jsem profík, body = násobek bodů k hodnosti; ve vyřazovačce ani v souboji neplatí, tam mají všichni stejně */
+  {id: 't0', t: 'telefon', n: 'Bez telefonu', cena: 0}, {id: 't1', t: 'telefon', n: 'Tlačítkový telefon', cena: 1500, ef: '+5 sekund na otázku na čas', cas: 5},
+  {id: 't2', t: 'telefon', n: 'Odolný telefon', cena: 6000, ef: '+10 sekund a +10 % bodů', cas: 10, body: .1}, {id: 't3', t: 'telefon', n: 'Chytrý telefon', cena: 13000, ef: '+10 sekund a +20 % bodů', cas: 10, body: .2},
+  {id: 't4', t: 'telefon', n: 'Skládací telefon', cena: 28000, ef: '+15 sekund a +50 % bodů', cas: 15, body: .5},
+  /* cesta = Kč navíc za každou dokončenou lekci */
+  {id: 'a0', t: 'auto', n: 'Pěšky', cena: 0}, {id: 'a1', t: 'auto', n: 'Elektrokoloběžka', cena: 2000, ef: '+20 Kč za lekci', cesta: 20}, {id: 'a2', t: 'auto', n: 'Ojetý kombík', cena: 8000, ef: '+50 Kč za lekci', cesta: 50},
+  {id: 'a3', t: 'auto', n: 'Dodávka', cena: 16000, ef: '+100 Kč za lekci', cesta: 100}, {id: 'a4', t: 'auto', n: 'Pickup', cena: 30000, ef: '+150 Kč za lekci', cesta: 150}, {id: 'a5', t: 'auto', n: 'Kabriolet', cena: 60000, ef: '+250 Kč za lekci', cesta: 250}
 ];
 /* Hodnota vlastnosti. Starší postavy měly vousy a brýle dohromady v poli tvar (4 a 5 = brýle), nové je mají zvlášť. */
 const vlastnost = (l, k) => l[k] !== undefined ? l[k] | 0 : k === 'vousy' ? (l.tvar < 4 ? l.tvar | 0 : 0) : k === 'bryle' ? Math.max(0, (l.tvar | 0) - 3) : 0;
@@ -57,9 +64,15 @@ function nakresliPostavu(l, nalada) {
   const zapesti = {n0: [-88, 214], n1: [-88, 136], n2: [-86, 226], n3: [-88, 214]}[l.nastroj] || [-80, 226];
   if (nar) s += nar();
   s += ruka([-42, 82], l.nastroj === 'n1' ? [-82, 122] : [-78, 148], [zapesti[0], zapesti[1] - 14]) + pest(...zapesti);
-  // druhá ruka: radost = nahoru, smutek = visí, jinak v bok
-  const R2 = nalada === 'rad' ? [[42, 82], [106, 62], [118, -6]] : nalada === 'sad' ? [[42, 82], [58, 146], [58, 206]] : [[42, 82], [92, 138], [56, 188]];
-  if (nalada === 'rad') s += pest(121, -24) + ruka(...R2); else if (nalada === 'sad') s += ruka(...R2) + pest(58, 222); else s += ruka(...R2);
+  // druhá ruka: radost = nahoru, smutek = visí, jinak v bok nebo s telefonem před sebou
+  const TEL = {
+    t1: (x, y) => ink(`M${x + 12} ${y - 62}V${y - 84}`, 6) + sh(`M${x - 19} ${y - 64}H${x + 19}V${y + 14}H${x - 19}Z`, '#5d7486') + sh(`M${x - 12} ${y - 56}H${x + 12}V${y - 38}H${x - 12}Z`, '#cfe08a', 2.6) + [-30, -21].map(d => ink(`M${x - 11} ${y + d}h4M${x - 2} ${y + d}h4M${x + 7} ${y + d}h4`, 4.5)).join(''),
+    t2: (x, y) => sh(`M${x - 25} ${y - 74}H${x + 25}V${y + 14}H${x - 25}Z`, OR) + sh(`M${x - 17} ${y - 62}H${x + 17}V${y + 4}H${x - 17}Z`, '#39352f', 3) + ink(`M${x - 9} ${y - 32}L${x + 7} ${y - 52}`, 3, KR),
+    t3: (x, y) => sh(`M${x - 23} ${y - 78}H${x + 23}V${y + 14}H${x - 23}Z`, '#39352f') + sh(`M${x - 17} ${y - 71}H${x + 17}V${y + 6}H${x - 17}Z`, '#8fb6c4', 2) + ink(`M${x - 10} ${y - 60}H${x + 9}M${x - 10} ${y - 50}H${x + 4}M${x - 10} ${y - 40}H${x + 9}`, 3.4),
+    t4: (x, y) => sh(`M${x - 40} ${y - 72}L${x} ${y - 80}V${y + 10}L${x - 40} ${y + 4}Z`, '#8fb6c4') + sh(`M${x} ${y - 80}L${x + 40} ${y - 72}V${y + 4}L${x} ${y + 10}Z`, '#b9d3d6') + sh(`M${x + 9} ${y - 62}L${x + 31} ${y - 58}V${y - 34}L${x + 9} ${y - 36}Z`, ZL, 2.4) + ink(`M${x - 32} ${y - 60}L${x - 9} ${y - 64}M${x - 32} ${y - 50}L${x - 14} ${y - 53}M${x - 32} ${y - 40}L${x - 9} ${y - 43}`, 3)
+  }[l.telefon];
+  const R2 = nalada === 'rad' ? [[42, 82], [106, 62], [118, -6]] : nalada === 'sad' ? [[42, 82], [58, 146], [58, 206]] : TEL ? [[42, 82], [84, 152], [108, 100]] : [[42, 82], [92, 138], [56, 188]];
+  if (nalada === 'rad') s += (TEL ? TEL(121, -26) : '') + pest(121, -24) + ruka(...R2); else if (nalada === 'sad') s += ruka(...R2) + (TEL ? TEL(62, 262) : '') + pest(58, 222); else if (!TEL) s += ruka(...R2);
   s += sh(trup, lat);
   if (vr === 'v0') s += ink('M-20 57C-12 72 12 72 20 57', 3.4) + sraf('M26 96L46 90L44 208L20 208Z', .9, 8);
   if (vr === 'v1') { s += sh('M-19 58L-2 76L2 84L17 58L25 64L10 94L2 84L-8 94L-27 64Z', lat, 3) + sh('M-48 66L-25 59L-3 120L-3 206L-46 206C-48 152 -58 106 -48 66Z', OR) + sh('M46 66L23 59L3 120L3 206L46 206C46 152 54 102 46 66Z', OR);
@@ -69,9 +82,10 @@ function nakresliPostavu(l, nalada) {
   if (vr === 'v3') s += sh('M-32 58L-20 56L-14 118L-28 118Z', kal, 3.6) + sh('M30 58L18 56L14 118L28 118Z', kal, 3.6) + sh('M-34 114L34 114L44 208L-44 208Z', kal) + sh('M-18 128L18 128L18 156L-18 156Z', '#5d83a8', 3) + ink('M-6 122L-6 146M4 122L4 146', 3.4, '#c99a2c') + sh('M-22 116a4 4 0 1 0 .1 0Z', ZL, 2.4) + sh('M22 116a4 4 0 1 0 .1 0Z', ZL, 2.4) + sraf('M22 160L38 156L42 206L16 206Z', .9, 7);
   if (vr === 'v4') s += sh('M-20 57L20 57L2 158Z', KR, 3) + sh('M-6 66L6 66L10 118L1 136L-8 118Z', '#b8473a', 3) + sh('M-24 58L0 154L-14 154L-38 108L-30 100L-40 92Z', '#55636f', 3.6) + sh('M24 58L2 154L14 154L38 108L30 100L40 92Z', '#55636f', 3.6) + ink('M1 154L1 208', 3) + sh('M22 128L38 126L38 136L22 138Z', KR, 2.6) + sraf('M14 160L44 160L44 206L10 206Z', .9, 7, 2.4, '#15171a');
   if (vr !== 'v4') s += sh('M-46 201L46 201L46 218L-46 218Z', '#6b4a33') + sh('M-9 200L9 200L9 219L-9 219Z', ZL, 3.2); else s += ink('M-45 209L45 209', 5);
-  if (!nalada) s += pest(50, 200);
+  if (!nalada && !TEL) s += pest(50, 200);
   // hlava ve třičtvrtečním pohledu, větší kvůli čitelnosti na mobilu
   s += `<g transform="translate(${nalada === 'sad' ? '4 48) rotate(7' : '0 42'}) scale(1.8) translate(0 -42)">${hlava(l, nalada, sk)}</g>`;
+  if (!nalada && TEL) s += ruka(...R2) + TEL(116, 84) + pest(114, 86);
   return `<path d="${'M34 212C60 207 110 207 128 212C108 217 56 217 34 212Z'}" fill="${I}" opacity=".22"/><g class="telo"><g transform="translate(74 212) scale(.345) translate(0 -450)">${s}</g></g>${partak(l.zvire)}`;
 }
 function hlava(l, nalada, sk) {
@@ -127,6 +141,24 @@ function partak(z) {
   return wrap('translate(131 213) scale(.235)', PT.sh('M-96 -52C-118 -60 -130 -82 -128 -98C-120 -90 -112 -74 -92 -66Z', PS, 7) + noha(-68) + noha(38) + sh('M-100 -50C-98 -72 -70 -74 -40 -70C-10 -68 14 -72 34 -80L62 -104L82 -74C74 -52 66 -36 48 -30C10 -22 -50 -22 -82 -28C-94 -32 -100 -40 -100 -50Z', PS, 7) + noha(-84) + noha(54) + sraf('M-90 -38C-50 -28 20 -28 52 -38L48 -29C10 -22 -50 -22 -82 -27Z', .8, 9, 4) + sh('M42 -78L60 -58L68 -64L52 -86Z', '#d9693a', 5) + sh('M52 -112C56 -128 78 -132 90 -120L128 -104C134 -100 132 -90 124 -90L100 -88C96 -80 82 -78 72 -80C58 -84 50 -98 52 -112Z', PS, 7) + cerna(kr(126, -102, 7)) + ink('M124 -94C116 -90 108 -92 102 -96', 4) + cerna(kr(91, -112, 5, 6)) + sh('M62 -122C48 -118 42 -96 48 -76C56 -68 68 -78 70 -92C74 -104 74 -116 62 -122Z', '#7d4a2a', 6));
 }
 
+/* Čím hráč jezdí: šířka 170, země y = 0, předek vpravo. S postavou l sedí řidič uvnitř, bez ní vůz jen stojí. */
+const PA = TUS.pero(3.4, 3);
+function vozidlo(id, l, nalada = '') { return TUS.mez('voz' + id + nalada + (l ? lookText(l) : ''), () => nakresliVozidlo(id, l, nalada)); }
+function nakresliVozidlo(id, l, nalada) {
+  const {ink, sh, cerna, sraf, kr, plocha} = PA, ZL = '#e9b93c', KR = '#f2ead2', SK = '#cfe0de';
+  const kolo = (x, r = 18) => cerna(kr(x, -r, r)) + sh(kr(x, -r, r * .5), '#a9b0ac', 2.2) + cerna(kr(x, -r, 2.4));
+  const ridic = (x, y) => l ? `<g transform="translate(${x} ${y}) scale(.52)">${hlava(l, nalada, VZHLED.kuze[l.kuze | 0] || VZHLED.kuze[0])}</g>` : '';
+  // okno: sklo, řidič oříznutý tvarem okna, rám
+  const okno = (d, x, y) => plocha(d, SK) + (l && x ? `<clipPath id="ok-${id}"><path d="${d}"/></clipPath><g clip-path="url(#ok-${id})">${ridic(x, y)}</g>` : ink(d.replace(/^M([-\d.]+) ([-\d.]+).*/, (_, a, b) => `M${+a + 8} ${+b + 26}L${+a + 20} ${+b + 8}M${+a + 16} ${+b + 28}L${+a + 26} ${+b + 13}`), 2, '#ffffffcc')) + ink(d, 3);
+  const svetla = (x, y) => sh(`M${x - 9} ${y}H${x}V${y + 11}H${x - 9}Z`, '#f7e9a8', 2.4) + sh(`M4 ${y}H11V${y + 11}H4Z`, '#c8412e', 2.4);
+  if (id === 'a1') return (l ? `<g transform="translate(20 -140) scale(.6)">${postava(l, nalada)}</g>` : '') + kolo(34, 10) + kolo(134, 10) + sh('M30 -18H120V-10H30Z', '#39352f') + ink('M134 -10L120 -92', 7) + ink('M104 -92H132', 7) + sh('M122 -76H133L135 -64H125Z', ZL, 2.4);
+  if (id === 'a2') return ink('M34 -110H104M42 -104V-111M96 -104V-111', 3) + sh('M22 -118H122V-111H22Z', '#b98a52', 2.6) + sh('M4 -16V-46C4 -52 8 -54 14 -54L24 -96C26 -102 30 -104 36 -104H104C110 -104 114 -102 118 -96L136 -56L158 -50C166 -48 168 -42 168 -34V-16Z', '#a98f5c') + okno('M34 -96H62V-54H24Z') + okno('M70 -96H104L122 -54H70Z', 92, -78) + ink('M66 -102V-18M74 -40H84M132 -52V-26', 2.6) + plocha('M8 -26C16 -32 22 -24 18 -18H6ZM112 -20C118 -30 128 -26 126 -18Z', '#9c5a34') + sraf('M70 -50H128L126 -18H70Z', .6, 7, 1.6) + svetla(168, -44) + kolo(38) + kolo(132);
+  if (id === 'a3') return ink('M30 -134V-126M96 -134V-126M14 -134H112M14 -142H112M24 -142V-134M40 -142V-134M56 -142V-134M72 -142V-134M88 -142V-134M104 -142V-134', 3) + sh('M4 -16V-116C4 -122 8 -126 14 -126H108C116 -126 122 -122 126 -114L144 -66L160 -58C166 -55 168 -50 168 -42V-16Z', KR) + sh('M4 -52H78V-34H4Z', '#d9693a', 2.4) + okno('M84 -112H110L130 -62H84Z', 103, -82) + ink('M78 -124V-18M84 -50H94M40 -124V-18', 2.6) + sraf('M8 -34H76V-18H8Z', .6, 7, 1.6) + svetla(168, -50) + kolo(36) + kolo(132);
+  if (id === 'a4') return sh('M10 -62V-78H30V-62ZM30 -62V-78H50V-62Z', '#cf8560', 2.4) + sh('M20 -78V-92H42V-78Z', '#cf8560', 2.4) + sh('M2 -24V-62H62V-108C62 -112 66 -114 70 -114H110C116 -114 120 -112 124 -104L140 -66L160 -60C168 -58 170 -52 170 -44V-24Z', '#3f7f86') + okno('M72 -106H110L128 -64H72Z', 95, -87) + ink('M62 -62V-28M130 -60V-34M74 -50H86M8 -52H56', 2.6) + sraf('M66 -46H126L124 -26H66Z', .6, 7, 1.6) + svetla(170, -52) + kolo(36, 22) + kolo(134, 22);
+  if (id === 'a5') return (l ? sh('M62 -40C62 -58 72 -62 86 -62C100 -62 108 -58 110 -40Z', VZHLED.tricko[l.tricko | 0] || VZHLED.tricko[0]) + ridic(84, -84) : '') + sh('M52 -44V-68C54 -72 62 -72 64 -68V-44Z', '#6b4a33', 2.6) + sh('M4 -16V-34C8 -46 22 -50 46 -50H60L66 -42H108L114 -52C138 -50 160 -44 168 -32V-16Z', '#c8412e') + ink('M114 -52L100 -80', 5) + ink('M66 -42V-20M108 -42V-20M72 -34H82M20 -30H56', 2.6) + ink('M120 -44C138 -42 150 -38 158 -34', 2.2, KR) + sraf('M8 -28H164V-18H8Z', .6, 7, 1.6) + svetla(168, -34) + kolo(38) + kolo(132);
+  return '';
+}
+
 /* Obludy = závady na konci každé fáze. viewBox 0 0 160 160 */
 const OBLUDY = {
   m1: {n: 'Spodní voda', h: 'Teče ti do základů.', b: '#6f9fb8'}, m2: {n: 'Trhlina', h: 'Leze zdí a šíří se.', b: '#c4704c'},
@@ -158,11 +190,11 @@ function nakresliObludu(f, zranena) {
 /* vzhled jako krátký text pro přenos po síti; při čtení se každá hodnota ověří */
 const VN = ['vousy', 'bryle', 'detail'];
 const VZ = ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty'], VB = ['helma', 'vrch', 'nastroj', 'zvire'];
-const lookText = l => [...[...VZ, ...VB].map(k => k === 'tvar' ? l[k] | 0 : l[k]), l.tricko | 0, ...VN.map(k => vlastnost(l, k))].join('.');
-function lookZ(t) { const a = String(t).split('.'), l = {}; VZ.forEach((k, i) => l[k] = Math.min(6, Math.max(0, a[i] | 0))); VB.forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id); l.tricko = Math.min(6, Math.max(0, a[9] | 0)); VN.forEach((k, i) => { if (a[10 + i] !== undefined) l[k] = Math.min(6, Math.max(0, a[10 + i] | 0)); }); return l; }
-const nahodnyLook = () => { const n = m => Math.floor(Math.random() * m); return {kuze: n(5), vlasy: n(7), barva: n(7), tvar: 0, vousy: n(2) * n(7), bryle: n(2) * n(5), detail: n(2) * n(6), kalhoty: n(4), tricko: n(7), helma: ['h1', 'h1', 'h2'][n(3)], vrch: ['v0', 'v1', 'v2'][n(3)], nastroj: ['n0', 'n1'][n(2)], zvire: 'p0'}; };
+const lookText = l => [...[...VZ, ...VB].map(k => k === 'tvar' ? l[k] | 0 : l[k]), l.tricko | 0, ...VN.map(k => vlastnost(l, k)), l.telefon || 't0', l.auto || 'a0'].join('.');
+function lookZ(t) { const a = String(t).split('.'), l = {}; VZ.forEach((k, i) => l[k] = Math.min(6, Math.max(0, a[i] | 0))); VB.forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id); l.tricko = Math.min(6, Math.max(0, a[9] | 0)); VN.forEach((k, i) => { if (a[10 + i] !== undefined) l[k] = Math.min(6, Math.max(0, a[10 + i] | 0)); }); ['telefon', 'auto'].forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[13 + i]) || VYBAVA.find(v => v.t === k)).id); return l; }
+const nahodnyLook = () => { const n = m => Math.floor(Math.random() * m); return {kuze: n(5), vlasy: n(7), barva: n(7), tvar: 0, vousy: n(2) * n(7), bryle: n(2) * n(5), detail: n(2) * n(6), kalhoty: n(4), tricko: n(7), helma: ['h1', 'h1', 'h2'][n(3)], vrch: ['v0', 'v1', 'v2'][n(3)], nastroj: ['n0', 'n1'][n(2)], zvire: 'p0', telefon: ['t0', 't0', 't1', 't2', 't3'][n(5)], auto: 'a0'}; };
 /* vzhled, který má každý zdarma */
-const zakladniLook = () => Object.assign(nahodnyLook(), {helma: 'h1', vrch: 'v0', nastroj: 'n0'});
+const zakladniLook = () => Object.assign(nahodnyLook(), {helma: 'h1', vrch: 'v0', nastroj: 'n0', telefon: 't0'});
 const VOLNE = ['kuze', 'vlasy', 'barva', 'tvar', 'vousy', 'bryle', 'detail', 'kalhoty', 'tricko'];   // co jde měnit bez nákupu
 /* výběr vzhledu; tlačítka nesou data-k (vlastnost) a data-v (pořadí) */
 const editorVzhledu = l => { const ba = (k, n) => `<div class="sk"><b>${n}</b><div class="rad">${VZHLED[k].map((c, i) => `<button class="ba ${(l[k] | 0) === i ? 'on' : ''}" style="background:${c}" data-k="${k}" data-v="${i}" aria-label="${n} ${i + 1}"></button>`).join('')}</div></div>`;

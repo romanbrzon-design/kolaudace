@@ -106,7 +106,7 @@ svg{display:block}
 .sk{display:grid;gap:8px}.sk .rad{display:flex;flex-wrap:wrap;gap:8px}
 .ba{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}.ba.on{box-shadow:0 0 0 4px var(--ora)}
 .ci{min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:12px;font-weight:700;font-size:16px;background:var(--pap)}.ci.on{border-color:var(--ora);background:#f6dfc8}
-.sat{background:var(--sky);display:grid;place-items:center;padding:14px 0 0}.sat svg{height:230px;width:auto}
+.sat{background:var(--sky);display:grid;place-items:center;padding:14px 0 0}.sat svg{height:230px;width:auto;max-width:100%}
 .obch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .zb{border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:10px;display:grid;gap:4px;align-content:start;text-align:center;font-size:15px;line-height:1.25;background:var(--pap)}
 .zb>svg{height:96px;width:100%;background:#d5e0d8;border-radius:9px}.zb b{font-size:16px}.zb em{font-style:normal;color:var(--mute);font-size:14px}.zb .ce{margin-top:auto;font-weight:700;color:var(--ora2);display:flex;gap:5px;justify-content:center;align-items:center;padding-top:4px}
@@ -165,3 +165,6 @@ h1,h2,.uz.boss,.jev .kb{font-family:var(--k);font-weight:400;letter-spacing:.01e
 .napo{fill:#f2b90066;stroke:#c8412e;stroke-width:7;pointer-events:none}#radi:empty{display:none}
 ol.vady{margin:0;padding:0;list-style:none;counter-reset:v;display:grid;gap:10px;text-align:left}ol.vady li{counter-increment:v;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}ol.vady li:before{content:counter(v);grid-row:1/3;width:28px;height:28px;border-radius:50%;background:#35591f;color:#fff;display:grid;place-items:center;font-weight:700}ol.vady li b{align-self:center;line-height:1.25}ol.vady span{grid-column:2;font-size:15px;line-height:1.35}
 .kon .vykb,.str .vykb{display:grid;gap:10px}.kontr{padding:12px;display:grid;gap:12px;align-content:start;flex:1}.kontr .hla{display:flex;align-items:center;gap:12px}.kontr .hla h2{flex:1;line-height:1.05}.kontr .stv{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:700}
+
+.prij{animation:prij .9s cubic-bezier(.2,.7,.3,1)}@keyframes prij{from{transform:translateX(-120px)}}
+@media (prefers-reduced-motion:reduce){.prij{animation:none}}
