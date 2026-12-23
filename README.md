@@ -18,6 +18,7 @@ Složka `sichta/`, na webu `/kolaudace/sichta/`. Krátké lekce ve stylu Duoling
 - `sichta/dum.js` – dům v řezu, 45 kroků stavby
 - `sichta/postava.js` – vzhled postavy, výbava a obludy (SVG)
 - Souboj na dálku nepotřebuje server: odkaz `#s=…` nese otázky, odpovědi a časy vyzyvatele. Postup se ukládá jen v prohlížeči hráče.
+- **Trénink podle předmětu** je přístupný od začátku (předměty a témata z `sichta/prednasky.js`), režim „Jsem profík“ míchá těžší otázky ze všech předmětů na čas. Obtížnost odhaduje funkce `narocnost` v `sichta/hra.js`.
 - **Vyřazovačka na přednášce:** `sichta/prednaska.html` je na plátno (nastavení, výběr probraných přednášek, QR kód, otázky, vítězové), `sichta/hraj.html` do telefonu. Kdo odpoví špatně nebo nestihne limit (15 až 25 s podle složitosti), vypadává. „Zkouška nanečisto“ funguje bez serveru.
 - Připojení telefonů jde přes Firebase Realtime Database: adresa a webový klíč patří do `sichta/server.js`, pravidla z `sichta/pravidla-firebase.json` do konzole Firebase, zapnuté musí být anonymní přihlášení. Místnost se po zavření smaže.
 - Otázky: `src/banka.js`, převzetí nové sady popisuje `tools/banka/README.txt`.
