@@ -134,7 +134,7 @@ function ukaz(box, u, hotovo, skrty) {
 const spravna = u => u.t === 'par' ? u.pary.map(p => p.c[0]).join(', ') : u.t === 'tf' ? vyrok(u.q, u.q.c[0]) : Q.text(u.q);
 
 /* ---------- první spuštění a postava ---------- */
-const nahodny = () => ({kuze: ri(0, 4), vlasy: ri(0, 6), barva: ri(0, 6), tvar: ri(0, 5), kalhoty: ri(0, 3), tricko: ri(0, 6), helma: 'h1', vrch: 'v0', nastroj: 'n0', zvire: 'p0'});
+const nahodny = zakladniLook;
 const editor = editorVzhledu;
 function nastup() {
   if (!D.look) D.look = nahodny();
@@ -160,10 +160,11 @@ function ram(html) {
   jeviste(`<header class="top"><span title="Šichty v řadě">${ic('ohen')}${serie()}</span><span title="Výplata">${ic('mince')}${kc(D.penize)}</span><span title="Hodnost">${esc(hodnost())} · ${uroven()}</span><button class="x" id="zv" aria-label="${D.zvuk ? 'Vypnout' : 'Zapnout'} zvuk">${ic(D.zvuk ? 'zvuk' : 'ticho')}</button></header>
   <main>${html}</main><nav class="nav">${[['stavba', 'dum', 'Stavba'], ['reklamace', 'klic', 'Reklamace'], ['postava', 'clovek', 'Výbava'], ['souboj', 'mec', 'Souboj']].map(([id, i, n]) => `<button data-t="${id}" class="${tab === id ? 'on' : ''}">${ic(i)}${n}${id === 'reklamace' && v ? `<i>${v}</i>` : ''}</button>`).join('')}</nav>`);
   $$('[data-t]').forEach(b => b.onclick = () => ({stavba, reklamace, postava: vybava, souboj})[b.dataset.t]());
+  $$('.scena .jaf').forEach(g => { g.onclick = () => { sekce = 'vzhled'; vybava(); }; g.onkeydown = e => { if (e.key === 'Enter') g.onclick(); }; });
   $('#zv').onclick = () => { D.zvuk = D.zvuk ? 0 : 1; uloz(); $('#zv').innerHTML = ic(D.zvuk ? 'zvuk' : 'ticho'); };
 }
 const serie = () => D.posl >= den() - 1 ? D.serie : 0;
-const dumSVG = (nal = '', krok = D.krok) => `<svg viewBox="0 -24 480 334" role="img" aria-label="Tvůj dům, krok ${krok} ze 45">${dum(krok, D.volby, {veci: D.veci, vady: [...new Set(Object.values(D.vady))]})}${vnor(D.look, nal, 14, 188, 74)}</svg>`;
+const dumSVG = (nal = '', krok = D.krok) => `<svg viewBox="0 -24 480 334" role="img" aria-label="Tvůj dům, krok ${krok} ze 45">${dum(krok, D.volby, {veci: D.veci, vady: [...new Set(Object.values(D.vady))]})}<g class="jaf" role="button" tabindex="0" aria-label="Upravit postavu">${vnor(D.look, nal, 14, 188, 74)}<path d="M6 180h84v112H6z" fill="transparent"/></g></svg>`;
 function stavba() {
   tab = 'stavba'; const f = Math.min(8, Math.floor(D.krok / 5)), v = pocVad(), dn = D.dnes[0] === den() ? D.dnes[1] : 0, stop = v >= LIMIT_VAD;
   ram(`<div class="scena">${dumSVG(D.krok >= 45 ? 'rad' : '')}</div>
@@ -190,17 +191,18 @@ function reklamace() {
 }
 let sekce = 'nastroj';
 function vybava() {
-  tab = 'postava'; const T = {helma: 'Přilby', vrch: 'Oblečení', nastroj: 'Nářadí', zvire: 'Parťák', dum: 'Dům', vzhled: 'Vzhled'};
+  tab = 'postava'; const T = {vzhled: 'Vzhled', helma: 'Přilby', vrch: 'Oblečení', nastroj: 'Nářadí', zvire: 'Parťák', dum: 'Dům'};
   let h = '';
   if (sekce === 'vzhled') h = editor(D.look);
   else if (sekce === 'dum') h = Object.entries({krytina: 'Krytina', fasada: 'Fasáda', malba: 'Malba'}).map(([k, n]) => `<div class="sk"><b>${n}</b><div class="rad">${BARVY_DOMU[k].map((c, i) => `<button class="ba ${D.volby[k] === i ? 'on' : ''}" style="background:${c}" data-d="${k}" data-v="${i}" aria-label="${n} ${i + 1}"></button>`).join('')}</div></div>`).join('') +
     `<div class="obch">${DUM_VECI.map(v => { const m = D.veci.includes(v.id), z = D.krok < v.od; return `<button class="zb ${m ? 'on' : z || D.penize < v.cena ? 'ne' : ''}" data-vec="${v.id}"><b>${v.n}</b>${z ? `<em>Od kroku ${v.od}</em>` : ''}<span class="ce">${m ? 'Pořízeno' : ic('mince') + kc(v.cena)}</span></button>`; }).join('')}</div>`;
   else h = `<div class="obch">${VYBAVA.filter(v => v.t === sekce).map(v => { const m = D.mam.includes(v.id), on = D.look[sekce] === v.id; return `<button class="zb ${on ? 'on' : !m && D.penize < v.cena ? 'ne' : ''}" data-z="${v.id}">${`<svg viewBox="${{helma: '34 -4 92 78', vrch: '24 60 104 80', nastroj: '-50 72 180 144', zvire: '92 152 76 64'}[sekce]}">${postava(Object.assign({}, D.look, {[sekce]: v.id}))}</svg>`}<b>${v.n}</b>${v.ef ? `<em>${v.ef}</em>` : ''}<span class="ce">${on ? 'Aktuální' : m ? v.id === 'h0' ? 'Sundat přilbu' : v.id === 'p0' ? 'Nechat doma' : {helma: 'Nasadit', vrch: 'Obléct si', nastroj: 'Vzít do ruky', zvire: 'Vzít s sebou'}[sekce] : ic('mince') + kc(v.cena)}</span></button>`; }).join('')}</div>`;
   const y = $('.obch,.sk') ? window.scrollY : 0;
-  ram(`${sekce === 'dum' ? `<div class="scena">${dumSVG()}</div>` : `<div class="sat">${figura(D.look, '')}</div>`}<div class="str"><div><h2>${esc(D.nick)}</h2><span>${hodnost()}, úroveň ${uroven()}. Další za ${60 * uroven() ** 2 - D.xp} bodů.</span></div>
+  ram(`${sekce === 'dum' ? `<div class="scena">${dumSVG()}</div>` : `<div class="sat ${sekce === 'vzhled' ? 'drzi' : ''}" id="fig">${figura(D.look, '')}</div>`}<div class="str"><div><h2>${esc(D.nick)}</h2><span>${hodnost()}, úroveň ${uroven()}. Další za ${60 * uroven() ** 2 - D.xp} bodů.</span></div>
   <div class="sk"><div class="rad">${Object.entries(T).map(([k, n]) => `<button class="ci ${sekce === k ? 'on' : ''}" data-s="${k}">${n}</button>`).join('')}</div></div>${h}
   <details class="cenik"><summary>Jak se tu vydělává</summary><ul><li>Správná odpověď: ${kc(MZDA.odpoved)}, od třetí v řadě o polovinu víc, od páté dvojnásobek</li><li>Dokončená lekce: ${kc(MZDA.lekce)}, bez jediné chyby ještě ${kc(MZDA.cista)}</li><li>Tři dokončené lekce za den: ${kc(MZDA.den)} navíc</li><li>Oprava reklamace platí dvojnásobek, procvičování hotové fáze polovinu</li><li>Režim Jsem profík: výplata a půl</li></ul></details></div>`);
   window.scrollTo(0, y);
+  if ($('#fig')) $('#fig').onclick = () => { sekce = 'vzhled'; vybava(); };
   $$('[data-s]').forEach(b => b.onclick = () => { sekce = b.dataset.s; vybava(); });
   $$('[data-k]').forEach(b => b.onclick = () => { D.look[b.dataset.k] = +b.dataset.v; uloz(); ZV.klik(); vybava(); });
   $$('[data-d]').forEach(b => b.onclick = () => { D.volby[b.dataset.d] = +b.dataset.v; uloz(); ZV.klik(); vybava(); });
@@ -339,15 +341,13 @@ function rozluskni(t) {
   try {
     t = String(t).trim(); const m = t.match(/s=([\w-]+)/); if (m) t = m[1]; if (!/^[\w-]{20,4000}$/.test(t)) return null;
     const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
-    const hr = h => { if (!Array.isArray(h) || !Array.isArray(h[2]) || h[2].length !== OT_DUEL) return null; const L = {}; const a = h[1] || [];
-      ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty'].forEach((k, i) => L[k] = Math.min(6, Math.max(0, a[i] | 0))); ['helma', 'vrch', 'nastroj', 'zvire'].forEach((k, i) => L[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id);
-      L.tricko = Math.min(6, Math.max(0, a[9] | 0));
+    const hr = h => { if (!Array.isArray(h) || !Array.isArray(h[2]) || h[2].length !== OT_DUEL) return null; const L = lookZ((Array.isArray(h[1]) ? h[1] : []).join('.'));
       return {nick: String(h[0]).slice(0, 16), look: L, r: h[2].map(x => [x && x[0] ? 1 : 0, Math.min(CAS_DUEL, Math.max(0, +((x || [])[1]) || 0))])}; };
     if (o[0] !== 1 || !/^\w{4,12}$/.test(o[1]) || !Array.isArray(o[3]) || o[3].length !== OT_DUEL || !o[3].every(k => PODLE[k] && PODLE[k].c)) return null;
     const A = hr(o[4]), B = o[5] ? hr(o[5]) : null; return A ? {id: o[1], tema: FID.includes(o[2]) ? o[2] : '*', ks: o[3], A, B} : null;
   } catch (e) { return null; }
 }
-const lookPole = l => [l.kuze, l.vlasy, l.barva, l.tvar, l.kalhoty, l.helma, l.vrch, l.nastroj, l.zvire, l.tricko | 0];
+const lookPole = l => lookText(l).split('.').map(x => isNaN(x) ? x : +x);
 const hrac = h => [h.nick, lookPole(h.look), h.r];
 const bodu = x => x && x[0] ? 100 + Math.round(100 * (1 - x[1] / CAS_DUEL)) : 0, soucet = r => r.reduce((a, x) => a + bodu(x), 0);
 const DUELOVE = BANKA.filter(q => q.c && q.c.length === 4 && !q.gen && delka(q) < 260);

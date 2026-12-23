@@ -69,3 +69,6 @@
 .sinh{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:center;text-align:left}.sinh label{display:grid;gap:4px;font-weight:700}.sinh .b{margin:0;width:auto}.sinh p{flex:1 1 100%;font-size:16px}.nas2 .sinh{justify-content:start}
 .pas .sinh input{color:var(--ink)}
 .sins .b[hidden]{display:none}
+
+.tel .post{cursor:pointer}.tel.uprava .post{position:sticky;top:0;z-index:3;background:var(--bg);margin:0 -16px;padding:6px 0;border-bottom:2px solid var(--ink)}.tel.uprava .post svg{height:min(30vh,210px)}
+.sin header .rad{display:flex;gap:10px}

@@ -37,7 +37,7 @@ function prehledHtml(h) {
   const k = pocita(h), ne = Object.values(h.kola).filter(o => o.ne), sp = k.filter(o => o.moje !== o.ok), do_ = k.filter(o => o.moje === o.ok), sk = {}; if (!k.length) return '';
   sp.forEach(o => sk[tema(o.k)] = (sk[tema(o.k)] || 0) + 1); const nej = Object.entries(sk).sort((a, b) => b[1] - a[1]);
   return `<section class="preh"><h2>Tvoje odpovědi: ${do_.length} z ${k.length} správně</h2>${nej.length ? `<p>Zopakuj si hlavně: <b>${nej.slice(0, 3).map(([n, c]) => `${esc(n)} (${c}×)`).join(', ')}</b></p><a class="b" href="./#chyby" style="text-decoration:none">Procvičit moje chyby</a><h3>Co nevyšlo a proč</h3>${sp.map(otazkaP).join('')}` : '<p>Bez jediné chyby. Klobouk dolů.</p>'}
-    ${do_.length ? `<details><summary>Co ti vyšlo (${do_.length})</summary>${do_.map(otazkaP).join('')}</details>` : ''}${ne.length ? `<details><summary>Otázky, ze zbytku hry, bez tvého tipu (${ne.length})</summary>${ne.map(otazkaP).join('')}</details>` : ''}</section>`;
+    ${do_.length ? `<details><summary>Co ti vyšlo (${do_.length})</summary>${do_.map(otazkaP).join('')}</details>` : ''}${ne.length ? `<details><summary>Otázky ze zbytku hry bez tvého tipu (${ne.length})</summary>${ne.map(otazkaP).join('')}</details>` : ''}</section>`;
 }
 const kdy = h => new Date(h.kdy).toLocaleDateString('cs-CZ', DNY);
 function historie() {
@@ -52,10 +52,10 @@ function vstup(chyba, uprav = !znam && !D.look) {
   <input class="t kodv" id="kod" inputmode="numeric" maxlength="5" placeholder="kód" aria-label="Kód místnosti" value="${esc(kod)}" ${kod ? 'hidden' : ''}>
   ${uprav ? `<input class="t" id="nick" maxlength="16" autocomplete="off" placeholder="Přezdívka" aria-label="Přezdívka" value="${esc(nick)}">` : ''}<button class="b" id="jdu">Jdu do hry</button>
   ${uprav ? `<button class="b w" id="nah">Náhodná postava</button><div style="display:grid;gap:14px;text-align:left">${editorVzhledu(look)}</div>` : '<button class="b w" id="upr">Upravit postavu</button>'}${maHist ? '<button class="b w" id="his">Minulé přednášky</button>' : ''}${SIN}
-  <p style="font-size:15px;color:var(--mute)">${dal ? 'Postavu si telefon zapamatuje i na příště. ' : ''}Stačí přezdívka, jméno nepiš. Přehled odpovědí zůstane jen v tomhle telefonu. Kdo se umístí, zůstane s postavou a přezdívkou v síni slávy, kterou vidí všichni.</p>`, uprav ? 'horni' : '');
+  <p style="font-size:15px;color:var(--mute)">${dal ? 'Postavu si telefon zapamatuje i na příště. ' : ''}Stačí přezdívka, jméno nepiš. Přehled odpovědí zůstane jen v tomhle telefonu. Kdo se umístí, zůstane s postavou a přezdívkou v síni slávy, kterou vidí všichni.</p>`, uprav ? 'horni uprava' : '');
   const drz = () => { if ($('#nick')) nick = $('#nick').value; kod = $('#kod').value.trim(); };
-  if ($('#nah')) $('#nah').onclick = () => { drz(); const n = zakladniLook(); ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty', 'tricko'].forEach(k => look[k] = n[k]); vstup('', true); };
-  if ($('#upr')) $('#upr').onclick = () => { drz(); vstup('', true); }; if ($('#his')) $('#his').onclick = () => { drz(); historie(); };
+  if ($('#nah')) $('#nah').onclick = () => { drz(); const n = zakladniLook(); VOLNE.forEach(k => look[k] = n[k]); vstup('', true); };
+  if ($('#upr')) $('#upr').onclick = $('.post').onclick = () => { drz(); vstup('', true); }; if ($('#his')) $('#his').onclick = () => { drz(); historie(); };
   $$('[data-k]').forEach(b => b.onclick = () => { const y = window.scrollY; drz(); look[b.dataset.k] = +b.dataset.v; vstup('', true); window.scrollTo(0, y); });
   $('#jdu').onclick = () => { drz(); jdi(uprav); };
 }
@@ -64,7 +64,7 @@ async function jdi(uprav) {
   ulozPostavu(); if (!SERVER.url) return vstup('Server pro přednášku ještě není zapnutý.', uprav);
   if ($('#jdu')) { $('#jdu').disabled = true; $('#jdu').textContent = 'Připojuji…'; }
   try { await Sit.prihlas(); ja = Sit.uid.slice(-7); const s = await Sit.cti(kod + '/stav'); if (!s) { kod = ''; return vstup('Taková místnost teď neběží. Zkontroluj kód.', uprav); }
-    if (s.f === 'lobby') await Sit.zapis(`${kod}/hraci/${Sit.uid}`, {n: nick, l: lookText(look), z: SinSlavy.ja()}); else if (!await Sit.cti(`${kod}/hraci/${Sit.uid}`)) return vstup('Hra už běží. Počkej na další.', uprav);
+    if (s.f === 'lobby') await Sit.zapis(`${kod}/hraci/${Sit.uid}`, zaznam()); else if (!await Sit.cti(`${kod}/hraci/${Sit.uid}`)) return vstup('Hra už běží. Počkej na další.', uprav);
     try { sessionStorage.setItem('sichta.mistnost', kod); } catch (e) {} stop && stop(); posl = ''; stop = Sit.sleduj(kod + '/stav', stav); } catch (e) { vstup(e.kod === 401 || e.kod === 403 ? 'Hra právě začala, už se nedá připojit.' : 'Spojení se nepovedlo. Zkus to znovu.', uprav); }
 }
 /* soupeři na telefonu: kdo hraje, a kdo právě padá */
@@ -72,12 +72,25 @@ function souperi(s, padaji = true) {
   const h = Array.isArray(s.h) ? s.h : []; if (!h.length) return ''; const zije = h.filter(x => !x[3]), pada = padaji && s.f === 'odhal' ? h.filter(x => x[3] === s.i + 1) : [], v = [...zije, ...pada].sort((a, b) => a[0] < b[0] ? -1 : 1);
   return `<div class="sou"><div class="dav ${v.length < 13 ? 'malo-l' : ''}">${v.map(x => `<div class="${x[3] ? 'pad' : ''} ${x[0] === ja ? 'ja' : ''}">${figurka(lookZ(x[2]), x[3] ? 'sad' : '')}<span>${x[0] === ja ? 'ty' : esc(x[1])}</span></div>`).join('')}</div></div>`;
 }
+/* Úprava postavy v čekárně. Každá změna se hned uloží do telefonu a za chvilku ukáže na plátně; po startu hry už databáze změnu nepřijme. */
+let posCas, lobby = {}; const zaznam = () => ({n: nick, l: lookText(look), z: SinSlavy.ja()});
+const posliPostavu = () => { ulozPostavu(); clearTimeout(posCas); posCas = setTimeout(() => Sit.zapis(`${kod}/hraci/${Sit.uid}`, zaznam()).catch(() => {}), 700); };
+function cekarna(s) {
+  strana(`<h1>Jsi na stavbě</h1><div class="post">${fig(look, 'rad')}</div><h2>${esc(nick)}</h2><button class="b w" id="upr">Upravit postavu</button><p><b id="kolik">${kolik(s)}</b></p><p>Tohle jsou tvoji soupeři. Čekej na začátek.</p><div id="sou">${souperi(s)}</div>`, 'horni');
+  $('#upr').onclick = $('.post').onclick = () => { upravaVCekarne(); window.scrollTo(0, 0); };
+}
+function upravaVCekarne() {
+  strana(`<div class="post">${fig(look, 'rad')}</div><button class="b" id="hot">Hotovo</button><p>Můžeš ladit, dokud hra nezačne.</p><div style="display:grid;gap:14px;text-align:left">${editorVzhledu(look)}</div>`, 'horni uprava');
+  $$('[data-k]').forEach(b => b.onclick = () => { const y = window.scrollY; look[b.dataset.k] = +b.dataset.v; posliPostavu(); upravaVCekarne(); window.scrollTo(0, y); });
+  $('#hot').onclick = () => { cekarna(lobby); window.scrollTo(0, 0); };
+}
 const kolik = s => s.h ? `Na stavbě je vás ${s.h.length}` : '';
 async function stav(s) {
+  if (s && s.f === 'lobby') lobby = s;
   const id = s ? s.f + s.i : 'nic'; if (s && s.f === 'lobby' && id === posl) { const e = $('#sou'); if (e) { e.innerHTML = souperi(s); $('#kolik').textContent = kolik(s); } return; }
   if (id === posl) return; posl = id; if (s && s.r) prehledHry(s.r);
   if (!s) { stop && stop(); try { sessionStorage.removeItem('sichta.mistnost'); } catch (e) {} const p = hra ? prehledHtml(hra) : ''; return strana(`<h1>Místnost je zavřená</h1>${p || `<div class="post">${fig(look)}</div><p>Díky za hru. Otázky si můžeš dál trénovat doma a stavět si vlastní dům.</p>`}${SIN}<a class="b w" href="./" style="text-decoration:none">Hrát Šichtu</a>`, p ? 'horni' : ''); }
-  if (s.f === 'lobby') return strana(`<h1>Jsi na stavbě</h1><div class="post">${fig(look, 'rad')}</div><h2>${esc(nick)}</h2><p><b id="kolik">${kolik(s)}</b></p><p>Tohle jsou tvoji soupeři. Čekej na začátek.</p><div id="sou">${souperi(s)}</div>`, 'horni');
+  if (s.f === 'lobby') return cekarna(s);
   let zv; for (let i = 0; i < 4; i++) try { zv = await Sit.cti(`${kod}/zive/${Sit.uid}`); break; } catch (e) { await new Promise(r => setTimeout(r, 600)); }
   if (posl !== id) return; ven = zv === null; // undefined = nepodařilo se zjistit, hraje se dál
   if (s.f === 'otazka') return otazka(s);

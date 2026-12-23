@@ -3,7 +3,9 @@ const VZHLED = {
   kuze: ['#f3d3b0', '#e6b58c', '#c98f5e', '#96633f', '#6a4630'],
   vlasy: ['krátké', 'patka', 'culík', 'dlouhé', 'kudrny', 'drdol', 'pleška'],
   barva: ['#2b1d16', '#6f4529', '#bb8440', '#e3c876', '#ad4a30', '#a3a69f', '#cf6f8e'],
-  tvar: ['nic', 'strniště', 'plnovous', 'knír', 'brýle', 'ochranné brýle'],
+  vousy: ['bez vousů', 'strniště', 'plnovous', 'knír', 'bradka', 'dlouhé vousy', 'kotlety'],
+  bryle: ['bez brýlí', 'brýle', 'ochranné', 'kulaté', 'sluneční'],
+  detail: ['nic', 'pihy', 'řasy', 'líčka', 'náplast', 'náušnice'],
   kalhoty: ['#5d7486', '#7a6c5c', '#c4713a', '#6d8259'],
   tricko: ['#5f97ad', '#b8473a', '#6d8b4e', '#d8a53a', '#8a6b9c', '#e6dfca', '#4a4f56']
 };
@@ -19,13 +21,15 @@ const VYBAVA = [
   {id: 'p0', t: 'zvire', n: 'Bez parťáka', cena: 0}, {id: 'p1', t: 'zvire', n: 'Holub z lešení', cena: 1500, ef: 'Jen dělá společnost'},
   {id: 'p2', t: 'zvire', n: 'Stavební kocour', cena: 6000, ef: 'Odpustí první chybu v lekci', stit: 1}, {id: 'p3', t: 'zvire', n: 'Hlídací pes', cena: 14000, ef: 'Odpustí první dvě chyby v lekci', stit: 2}
 ];
+/* Hodnota vlastnosti. Starší postavy měly vousy a brýle dohromady v poli tvar (4 a 5 = brýle), nové je mají zvlášť. */
+const vlastnost = (l, k) => l[k] !== undefined ? l[k] | 0 : k === 'vousy' ? (l.tvar < 4 ? l.tvar | 0 : 0) : k === 'bryle' ? Math.max(0, (l.tvar | 0) - 3) : 0;
 const VEC = id => VYBAVA.find(v => v.id === id);
 const tmav = (hex, k = .8) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
 /* postava(l, nalada) → obsah SVG, viewBox 0 0 160 220; nalada: '', 'rad' (radost), 'sad' (smutek).
    Kreslí se tuší (tus.js) ve vlastních souřadnicích: 0,0 = krk, chodidla y = 450. */
 const PT = TUS.pero(5, 5), PH = TUS.pero(3.7, 3);
-function postava(l = {}, nalada = '') { return TUS.mez('fig' + nalada + ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty', 'helma', 'vrch', 'nastroj', 'zvire', 'tricko'].map(k => l[k]).join(), () => nakresliPostavu(l, nalada)); }
+function postava(l = {}, nalada = '') { return TUS.mez('fig' + nalada + lookText(l), () => nakresliPostavu(l, nalada)); }
 function nakresliPostavu(l, nalada) {
   const {ink, sh, cerna, sraf, ud, plocha} = PT, I = TUS.INK, g = (o, i) => o[i | 0] || o[0];
   const sk = g(VZHLED.kuze, l.kuze), kal = l.vrch === 'v3' ? '#4d7196' : g(VZHLED.kalhoty, l.kalhoty), vr = l.vrch || 'v0', ZL = '#e9b93c', OR = '#d9693a', KR = '#f2ead2';
@@ -54,8 +58,8 @@ function nakresliPostavu(l, nalada) {
   if (nar) s += nar();
   s += ruka([-42, 82], l.nastroj === 'n1' ? [-82, 122] : [-78, 148], [zapesti[0], zapesti[1] - 14]) + pest(...zapesti);
   // druhá ruka: radost = nahoru, smutek = visí, jinak v bok
-  const R2 = nalada === 'rad' ? [[42, 82], [88, 54], [92, -12]] : nalada === 'sad' ? [[42, 82], [58, 146], [58, 206]] : [[42, 82], [92, 138], [56, 188]];
-  if (nalada === 'rad') s += pest(94, -30) + ruka(...R2); else if (nalada === 'sad') s += ruka(...R2) + pest(58, 222); else s += ruka(...R2);
+  const R2 = nalada === 'rad' ? [[42, 82], [106, 62], [118, -6]] : nalada === 'sad' ? [[42, 82], [58, 146], [58, 206]] : [[42, 82], [92, 138], [56, 188]];
+  if (nalada === 'rad') s += pest(121, -24) + ruka(...R2); else if (nalada === 'sad') s += ruka(...R2) + pest(58, 222); else s += ruka(...R2);
   s += sh(trup, lat);
   if (vr === 'v0') s += ink('M-20 57C-12 72 12 72 20 57', 3.4) + sraf('M26 96L46 90L44 208L20 208Z', .9, 8);
   if (vr === 'v1') { s += sh('M-19 58L-2 76L2 84L17 58L25 64L10 94L2 84L-8 94L-27 64Z', lat, 3) + sh('M-48 66L-25 59L-3 120L-3 206L-46 206C-48 152 -58 106 -48 66Z', OR) + sh('M46 66L23 59L3 120L3 206L46 206C46 152 54 102 46 66Z', OR);
@@ -67,11 +71,11 @@ function nakresliPostavu(l, nalada) {
   if (vr !== 'v4') s += sh('M-46 201L46 201L46 218L-46 218Z', '#6b4a33') + sh('M-9 200L9 200L9 219L-9 219Z', ZL, 3.2); else s += ink('M-45 209L45 209', 5);
   if (!nalada) s += pest(50, 200);
   // hlava ve třičtvrtečním pohledu, větší kvůli čitelnosti na mobilu
-  s += `<g transform="translate(${nalada === 'sad' ? '4 48) rotate(7' : '0 42'}) scale(1.42) translate(0 -42)">${hlava(l, nalada, sk)}</g>`;
-  return `<path d="${'M34 212C60 207 110 207 128 212C108 217 56 217 34 212Z'}" fill="${I}" opacity=".22"/><g class="telo"><g transform="translate(74 212) scale(.372) translate(0 -450)">${s}</g></g>${partak(l.zvire)}`;
+  s += `<g transform="translate(${nalada === 'sad' ? '4 48) rotate(7' : '0 42'}) scale(1.8) translate(0 -42)">${hlava(l, nalada, sk)}</g>`;
+  return `<path d="${'M34 212C60 207 110 207 128 212C108 217 56 217 34 212Z'}" fill="${I}" opacity=".22"/><g class="telo"><g transform="translate(74 212) scale(.345) translate(0 -450)">${s}</g></g>${partak(l.zvire)}`;
 }
 function hlava(l, nalada, sk) {
-  const {ink, sh, cerna, sraf, ud, kr, plocha} = PH, I = TUS.INK, vl = VZHLED.barva[l.barva | 0] || VZHLED.barva[0], v = l.vlasy | 0, t = l.tvar | 0, h = l.helma || 'h1', ph = h !== 'h0', ZL = '#e9b93c';
+  const {ink, sh, cerna, sraf, ud, kr, plocha} = PH, I = TUS.INK, vl = VZHLED.barva[l.barva | 0] || VZHLED.barva[0], v = l.vlasy | 0, t = vlastnost(l, 'vousy'), br = vlastnost(l, 'bryle'), de = vlastnost(l, 'detail'), h = l.helma || 'h1', ph = h !== 'h0', ZL = '#e9b93c';
   let s = '';
   if (v === 3) s += sh('M-28 -34C-50 -6 -50 44 -42 66C-28 74 -8 68 -4 50L22 50C32 36 34 8 30 -14Z', vl) + ink('M-38 10C-38 30 -36 46 -34 60M-30 14C-30 34 -28 50 -26 62', 2);
   if (v === 2) s += ud([[-26, -20, 8], [-48, -14, 12], [-56, 12, 10], [-48, 38, 3]], vl) + ink('M-42 -12C-50 0 -52 14 -50 28', 2);
@@ -86,6 +90,12 @@ function hlava(l, nalada, sk) {
   // vousy
   if (t === 1) s += sraf('M-22 14C-18 28 -6 40 8 43C18 44 24 36 26 22C18 34 6 36 -4 28C-12 26 -18 20 -22 14Z', .9, 3.4, 1.5);
   if (t === 2) s += sh('M-26 8C-29 34 -16 48 2 53C18 56 30 44 30 20C24 14 16 16 10 18C2 16 -10 20 -17 10Z', vl) + ink('M-12 28C-8 38 -2 44 4 46M20 40C24 36 26 32 26 28', 2, '#00000088');
+  if (t === 4) s += sh('M3 35C1 46 7 56 14 56C22 56 26 45 24 34C18 40 10 41 3 35Z', vl, 2.8) + ink('M10 45L12 52M17 45L16 52', 1.8, '#00000088');
+  if (t === 5) s += sh('M-26 8C-34 40 -16 76 8 82C30 74 36 44 30 20C24 14 16 16 10 18C2 16 -10 20 -17 10Z', vl) + ink('M-14 32C-12 50 -4 64 4 72M2 46C4 58 8 66 10 72M22 42C22 54 18 64 14 70', 2, '#00000088');
+  if (t === 6) s += sh('M-25 0C-29 18 -23 32 -11 37C-10 28 -15 16 -17 3Z', vl, 2.8);
+  if (de === 1) s += [[-8, 10], [-3, 14], [-10, 16], [23, 9], [25, 14]].map(([x, y]) => plocha(kr(x, y, 1.5), '#8a4b28')).join('');
+  if (de === 3) s += plocha(kr(-6, 13, 6, 4.5) + kr(24, 12, 3.5, 4), '#d9584a66');
+  if (de === 5) s += sh(kr(-28, 22, 3.6), ZL, 2.4);
   // oči, obočí, nos, ústa
   s += nalada === 'rad' ? ink('M-3 -1C0 -8 6 -8 9 -1M16 -1C19 -7 24 -7 26 -1', 3.6) : `<g class="oci" style="transform-origin:10px -4px">${cerna(kr(4, -4, 3.3, 5))}${cerna(kr(20.5, -4, 2.9, 4.8))}</g>`;
   s += nalada === 'sad' ? ink('M-5 -10C0 -14 5 -17 10 -17M16 -17C21 -17 25 -14 28 -10', 3.8) : ink('M-5 -13C0 -18 6 -17 10 -14M17 -15C20 -17 24 -16 27 -12', 3.8);
@@ -93,8 +103,12 @@ function hlava(l, nalada, sk) {
   if (t === 3) s += sh('M13 18C4 16 -4 20 -7 28C2 30 10 28 14 24C18 28 24 28 29 25C26 18 20 16 13 18Z', vl, 2.6);
   s += nalada === 'rad' ? sh('M0 23C8 27 16 26 23 21C24 34 16 38 11 37C5 36 1 31 0 23Z', '#7a2a26', 3) + plocha('M3 25C10 28 16 27 21.500 24L21 28C15 31 8 31 4 29Z', '#f7efda') : nalada === 'sad' ? ink('M3 32C8 25 16 25 21 29', 3.2) : t === 3 ? ink('M6 32C10 34 14 34 18 32', 2.8) : ink('M2 25C8 30 16 29 22 22', 3.2) + ink('M8 33C11 35 14 35 17 33', 2.2);
   if (t < 2) s += ink('M0 21C-2 24 -2 27 0 29', 2);
-  if (t === 4) s += plocha(kr(3, -3, 10) + kr(22, -3, 8.5, 10), '#ffffff55') + ink(kr(3, -3, 10) + kr(22, -3, 8.5, 10) + 'M-7 -4L-24 -2', 2.8);
-  if (t === 5) s += plocha('M-10 -14L31 -14L31 0C31 9 20 9 15 5C10 10 -10 10 -10 0Z', '#ecd78a99') + ink('M-10 -14L31 -14L31 0C31 9 20 9 15 5C10 10 -10 10 -10 0Z', 3) + ink('M-10 -8L-28 -4', 5);
+  if (br === 1) s += plocha(kr(3, -3, 10) + kr(22, -3, 8.5, 10), '#ffffff55') + ink(kr(3, -3, 10) + kr(22, -3, 8.5, 10) + 'M-7 -4L-24 -2', 2.8);
+  if (br === 2) s += plocha('M-10 -14L31 -14L31 0C31 9 20 9 15 5C10 10 -10 10 -10 0Z', '#ecd78a99') + ink('M-10 -14L31 -14L31 0C31 9 20 9 15 5C10 10 -10 10 -10 0Z', 3) + ink('M-10 -8L-28 -4', 5);
+  if (br === 3) s += plocha(kr(3, -3, 10.5) + kr(23, -3, 8.5, 10), '#ffffff44') + ink(kr(3, -3, 10.5) + kr(23, -3, 8.5, 10) + 'M-7 -4L-24 -2', 4.2);
+  if (br === 4) s += cerna('M-10 -12L14 -12C15 0 10 7 3 7C-5 7 -10 0 -10 -12ZM16 -12L33 -12C33 0 29 7 24 7C19 7 16 0 16 -12Z') + ink('M12 -11L18 -11M-9 -9L-26 -4', 3.6) + ink('M-4 -7L1 0M21 -7L25 0', 2.2, '#ffffffaa');
+  if (de === 2 && br !== 4) s += ink('M-1 -8L-6 -12M2 -9L-1 -14M23 -8L27 -12M20 -9L22 -14', 2.4);
+  if (de === 4) s += `<g transform="rotate(-24 -6 15)">${sh('M-15 11H3V19H-15Z', '#f2dcb4', 2.2)}${ink('M-9 11V19M-3 11V19', 1.6)}</g>`;
   // přilby
   const hel = (c, c2) => sh('M-36 -13C-39 -45 -19 -62 3 -62C28 -61 38 -41 36 -14C14 -24 -14 -23 -36 -13Z', c) + ink('M-3 -61C-10 -51 -12 -36 -11 -21M10 -61C16 -51 18 -36 17 -19', 3) + sh('M-39 -14C-17 -25 20 -25 52 -8C52 -3 45 -2 37 -5C14 -15 -14 -14 -38 -5Z', c2 || c) + sraf('M-34 -19C-36 -42 -27 -53 -16 -57C-24 -44 -26 -33 -24 -21Z', 1.1, 5, 2);
   if (h === 'h1') s += hel(ZL); if (h === 'h2') s += hel('#d9693a');
@@ -142,16 +156,18 @@ function nakresliObludu(f, zranena) {
 }
 
 /* vzhled jako krátký text pro přenos po síti; při čtení se každá hodnota ověří */
+const VN = ['vousy', 'bryle', 'detail'];
 const VZ = ['kuze', 'vlasy', 'barva', 'tvar', 'kalhoty'], VB = ['helma', 'vrch', 'nastroj', 'zvire'];
-const lookText = l => [...[...VZ, ...VB].map(k => l[k]), l.tricko | 0].join('.');
-function lookZ(t) { const a = String(t).split('.'), l = {}; VZ.forEach((k, i) => l[k] = Math.min(6, Math.max(0, a[i] | 0))); VB.forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id); l.tricko = Math.min(6, Math.max(0, a[9] | 0)); return l; }
-const nahodnyLook = () => { const n = m => Math.floor(Math.random() * m); return {kuze: n(5), vlasy: n(7), barva: n(7), tvar: n(6), kalhoty: n(4), tricko: n(7), helma: ['h1', 'h1', 'h2'][n(3)], vrch: ['v0', 'v1', 'v2'][n(3)], nastroj: ['n0', 'n1'][n(2)], zvire: 'p0'}; };
+const lookText = l => [...[...VZ, ...VB].map(k => k === 'tvar' ? l[k] | 0 : l[k]), l.tricko | 0, ...VN.map(k => vlastnost(l, k))].join('.');
+function lookZ(t) { const a = String(t).split('.'), l = {}; VZ.forEach((k, i) => l[k] = Math.min(6, Math.max(0, a[i] | 0))); VB.forEach((k, i) => l[k] = (VYBAVA.find(v => v.t === k && v.id === a[5 + i]) || VYBAVA.find(v => v.t === k)).id); l.tricko = Math.min(6, Math.max(0, a[9] | 0)); VN.forEach((k, i) => { if (a[10 + i] !== undefined) l[k] = Math.min(6, Math.max(0, a[10 + i] | 0)); }); return l; }
+const nahodnyLook = () => { const n = m => Math.floor(Math.random() * m); return {kuze: n(5), vlasy: n(7), barva: n(7), tvar: 0, vousy: n(2) * n(7), bryle: n(2) * n(5), detail: n(2) * n(6), kalhoty: n(4), tricko: n(7), helma: ['h1', 'h1', 'h2'][n(3)], vrch: ['v0', 'v1', 'v2'][n(3)], nastroj: ['n0', 'n1'][n(2)], zvire: 'p0'}; };
 /* vzhled, který má každý zdarma */
 const zakladniLook = () => Object.assign(nahodnyLook(), {helma: 'h1', vrch: 'v0', nastroj: 'n0'});
+const VOLNE = ['kuze', 'vlasy', 'barva', 'tvar', 'vousy', 'bryle', 'detail', 'kalhoty', 'tricko'];   // co jde měnit bez nákupu
 /* výběr vzhledu; tlačítka nesou data-k (vlastnost) a data-v (pořadí) */
 const editorVzhledu = l => { const ba = (k, n) => `<div class="sk"><b>${n}</b><div class="rad">${VZHLED[k].map((c, i) => `<button class="ba ${(l[k] | 0) === i ? 'on' : ''}" style="background:${c}" data-k="${k}" data-v="${i}" aria-label="${n} ${i + 1}"></button>`).join('')}</div></div>`;
-  const ci = (k, n) => `<div class="sk"><b>${n}</b><div class="rad">${VZHLED[k].map((c, i) => `<button class="ci ${l[k] === i ? 'on' : ''}" data-k="${k}" data-v="${i}">${c}</button>`).join('')}</div></div>`;
-  return ba('kuze', 'Pleť') + ci('vlasy', 'Vlasy') + ba('barva', 'Barva vlasů') + ci('tvar', 'Obličej') + (l.vrch === 'v0' ? ba('tricko', 'Tričko') : '') + ba('kalhoty', 'Kalhoty'); };
+  const ci = (k, n) => `<div class="sk"><b>${n}</b><div class="rad">${VZHLED[k].map((c, i) => `<button class="ci ${vlastnost(l, k) === i ? 'on' : ''}" data-k="${k}" data-v="${i}">${c}</button>`).join('')}</div></div>`;
+  return ba('kuze', 'Pleť') + ci('vlasy', 'Vlasy') + ba('barva', 'Barva vlasů') + ci('vousy', 'Vousy') + ci('bryle', 'Brýle') + ci('detail', 'Detail obličeje') + (l.vrch === 'v0' ? ba('tricko', 'Tričko') : '') + ba('kalhoty', 'Kalhoty'); };
 /* postava jako obrázek: když jich je na stránce čtyřicet, prohlížeč každou vykreslí jen jednou */
 const FIGURKY = {};
 function figurka(l, nalada = '') { const k = lookText(l) + nalada; return `<img alt="" src="${FIGURKY[k] = FIGURKY[k] || URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -8 172 226" width="172" height="226">${postava(l, nalada)}</svg>`], {type: 'image/svg+xml'}))}">`; }
