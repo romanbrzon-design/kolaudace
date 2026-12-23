@@ -469,21 +469,23 @@ function michejS(a, s) { a = a.slice(); let h = 7; for (const c of s) h = (h * 3
 function souboj() {
   tab = 'souboj';
   ram(`<div class="vs"><div>${figura(D.look)}${esc(D.nick)}</div><b>vs.</b><div>${figura({kuze: 2, vlasy: 0, barva: 1, tvar: 2, kalhoty: 1, helma: 'h2', vrch: 'v2', nastroj: 'n1', zvire: 'p0'})}?</div></div>
-  <div class="str"><p>Oba dostanete stejných ${OT_DUEL} otázek. Kdo odpoví správně a rychleji, staví vyšší věž. Bilance: <b>${D.v} výher, ${D.p} proher</b>.</p>
+  <div class="str"><p>Všichni dostanete stejných ${OT_DUEL} otázek. Kdo odpoví správně a rychleji, staví vyšší věž. Bilance ve dvou: <b>${D.v} výher, ${D.p} proher</b>.</p>
   <label class="sk"><b>Téma</b><select class="t ci" id="tema" style="width:100%">${temata()}</select></label>
-  <button class="b" id="vyzva">Vyzvat kamaráda</button><p style="font-size:15px;color:var(--mute)">Zahraješ svoje kolo a pošleš odkaz nebo kód přes WhatsApp, Teams, cokoli. Soupeř hraje, kdy má čas, proti tvému záznamu.</p>
+  <button class="b" id="parta">Vyzvat partu</button><p style="font-size:15px;color:var(--mute)">Jeden odkaz pro všechny, třeba do skupinového chatu. Každý hraje, kdy má čas, a výsledky uvidíte ve společném žebříčku.</p>
+  <div id="moje"></div>
+  <button class="b w" id="vyzva">Vyzvat jednoho kamaráda</button><p style="font-size:15px;color:var(--mute)">Zahraješ svoje kolo a pošleš odkaz nebo kód přes WhatsApp, Teams, cokoli. Soupeř hraje, kdy má čas, proti tvému záznamu.</p>
   <button class="b m" id="jeden">Dva na jednom telefonu</button>
   <button class="b w" id="franta">Cvičně proti počítači</button>
   <a class="b w" href="hraj.html" style="text-decoration:none">Vyřazovačka na přednášce</a>
   <div class="sk"><b>Přišel ti kód?</b><textarea class="t" id="kod" rows="2" aria-label="Kód od soupeře" placeholder="Vlož sem odkaz nebo kód"></textarea><button class="b w" id="vloz">Otevřít</button></div></div>`);
   const nova = () => { const t = $('#tema').value, p = pickN(DUELOVE.filter(q => t === '*' || q.f === t), OT_DUEL); return {id: Math.random().toString(36).slice(2, 10), tema: t, ks: p.map(q => q.k)}; };
-  $('#vyzva').onclick = () => duel(nova(), null);
+  $('#vyzva').onclick = () => duel(nova(), null); $('#parta').onclick = () => zalozPartu(nova()); mojeParty();
   $('#franta').onclick = () => { const d = nova(); d.stroj = 1; d.A = {nick: 'Počítač', look: {kuze: 2, vlasy: 0, barva: 1, tvar: 2, kalhoty: 1, helma: 'h2', vrch: 'v2', nastroj: 'n1', zvire: 'p0'}, r: d.ks.map(() => [Math.random() < .62 ? 1 : 0, 5 + Math.random() * 9])}; duel(d, d.A); };
   $('#jeden').onclick = () => jeden($('#tema').value);
   $('#vloz').onclick = () => prijmi($('#kod').value);
 }
 function prijmi(t) {
-  cekaKod = null; const d = rozluskni(t); if (!d) { souboj(); return toast('Tenhle kód nejde přečíst. Zkopíruj ho prosím celý.'); }
+  cekaKod = null; const pa = String(t).match(/#p=([a-z0-9]{10,16})(?![\w-])/); if (pa) return parta(pa[1]); const d = rozluskni(t); if (!d) { souboj(); return toast('Tenhle kód nejde přečíst. Zkopíruj ho prosím celý.'); }
   if (d.B) return vysledek(d, d.A, d.B, 'A');
   if (D.duely[d.id]) { souboj(); return toast('Tenhle souboj už máš odehraný.'); }
   jeviste(`<main class="kon"><h1>${esc(d.A.nick)} tě vyzývá</h1><div class="post">${figura(d.A.look, 'rad')}</div><p>${OT_DUEL} otázek, ${esc(nazTema(d.tema))}. Na každou máš ${CAS_DUEL} sekund.</p><button class="b" id="ano">Přijmout výzvu</button><button class="b w" id="ne">Teď ne</button></main>`);
@@ -503,9 +505,62 @@ function duel(d, soup) {
     const box = $('.ot'), k = ukaz(box, u, ok => { stopCas(); r.push([ok ? 1 : 0, Math.min(CAS_DUEL, Math.round((Date.now() - t0) / 100) / 10)]); zapis(q, ok); D.xp += ok ? 10 : 0; ok ? ZV.ok(i) : ZV.ne(); brnk(ok ? 20 : 80); kr(ok ? 'rad' : 'sad', true); i++; setTimeout(() => box.isConnected && dalsi(), ok ? 1100 : 1900); });
     casovac = setInterval(() => { const z = CAS_DUEL - (Date.now() - t0) / 1000; p.style.width = Math.max(0, z / CAS_DUEL * 100) + '%'; if (z <= 0) { stopCas(); k.vyprsi(); } }, 100);
   };
-  const konec = () => { const ja = {nick: D.nick, look: D.look, r}; D.duely[d.id] = soup ? 2 : 1; uloz();
+  const konec = () => { const ja = {nick: D.nick, look: D.look, r}; D.duely[d.id] = soup ? 2 : 1; uloz(); if (d.hotovo) return d.hotovo(r);
     if (soup) vysledek(d, soup, ja, 'B'); else odesli([1, d.id, d.tema, d.ks, hrac(ja)], `<h1>Tvoje věž: ${soucet(r)} bodů</h1><div class="post">${figura(D.look, 'rad')}</div><p>Teď pošli výzvu. Soupeř dostane stejné otázky a uvidí, jak rychle rosteš.</p>`, `${D.nick} tě vyzývá na souboj ve hře Šichta. Přijmeš?`); };
   dalsi();
+}
+/* ---------- souboj party: jeden odkaz pro víc lidí, výsledky se sbírají v databázi (větev parta) ----------
+   z = zadání {q otázky, m téma, t kdy}, h = výsledky podle hráčů {n, l, r, t}; každý smí svůj výsledek zapsat jen jednou */
+const poleR = r => r.map(x => x.join(',')).join(';');
+const zPole = t => { const a = String(t).split(';').map(x => x.split(',')); return a.length === OT_DUEL ? a.map(x => [x[0] === '1' ? 1 : 0, Math.min(CAS_DUEL, Math.max(0, +x[1] || 0))]) : null; };
+const pamatujPartu = (id, m) => { D.party = [{id, m, t: Date.now()}, ...(D.party || []).filter(p => p.id !== id)].slice(0, 8); uloz(); };
+const potiz = e => e.kod === 401 || e.kod === 403 ? 'Souboj party databáze ještě nepovoluje. Zkus to prosím později.' : 'Spojení se nepovedlo. Zkontroluj internet a zkus to znovu.';
+const poradiParty = h => { const a = Object.entries(h || {}).map(([u, x]) => ({u, n: String(x.n).slice(0, 16), l: lookZ(x.l), r: zPole(x.r), t: +x.t || 0})).filter(x => x.r).map(x => Object.assign(x, {b: soucet(x.r)})).sort((a, b) => b.b - a.b || a.t - b.t); a.forEach(x => x.m = 1 + a.filter(y => y.b > x.b).length); return a; };
+async function zalozPartu(d) {
+  const b = $('#parta'), id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join(''); b.disabled = true; b.textContent = 'Zakládám…';
+  try { await Sit.prihlas(); await Sit.zapis(`/parta/${id}/z`, {q: d.ks.join(','), m: d.tema, t: {'.sv': 'timestamp'}}); if (!b.isConnected) return; pamatujPartu(id, d.tema); parta(id); } catch (e) { if (b.isConnected) { b.disabled = false; b.textContent = 'Vyzvat partu'; toast(potiz(e)); } }
+}
+/* přehled posledních soubojů party na kartě Souboj, i s aktuálním umístěním */
+async function mojeParty() {
+  const e = $('#moje'), p = D.party || []; if (!p.length) return;
+  e.innerHTML = `<div class="sk"><b>Souboje party</b><div class="trl">${p.map((x, i) => `<button class="tr" data-party="${i}"><b>${esc(nazTema(x.m).replace(/^./, c => c.toUpperCase()))}</b><span>${new Date(x.t).toLocaleDateString('cs-CZ', {day: 'numeric', month: 'numeric'})}</span></button>`).join('')}</div></div>`;
+  $$('[data-party]', e).forEach(b => b.onclick = () => parta(p[+b.dataset.party].id));
+  try { await Sit.prihlas(); await Promise.all(p.map(async (x, i) => { const t = await Sit.cti('/parta/' + x.id), s = $(`[data-party="${i}"] span`, e); if (!t || !t.z) { D.party = D.party.filter(y => y.id !== x.id); return; }
+    if (t.z.t < Date.now() - 91 * 864e5) { await Sit.zapis('/parta/' + x.id, null).catch(() => {}); D.party = D.party.filter(y => y.id !== x.id); return; }
+    const a = poradiParty(t.h), ja = a.find(y => y.u === Sit.uid); if (s) s.textContent = ja ? `${ja.m}. z ${a.length}` : 'ještě nehráno'; })); uloz(); } catch (err) {}
+}
+const korunka = `<g transform="translate(4 14)">${TPER.sh('M52 -10L46 -38L64 -24L80 -44L96 -24L114 -38L108 -10Z', '#e9b93c') + TPER.ink('M54 -16H106', 1.8)}</g>`;
+/* poražený v žebříčku: jen hlava a ramena, ať je vidět, že brečí */
+const smutny = l => `<svg viewBox="22 -8 120 112" aria-hidden="true">${postava(l, 'sad')}${TPER.sh('M74 60C70 66 70 71 74 72C78 71 78 66 74 60Z', '#8fb6d4', 1.6)}${TPER.sh('M99 62C95 68 95 73 99 74C103 73 103 68 99 62Z', '#8fb6d4', 1.6)}</svg>`;
+/* žebříček: vítěz velký na stupínku, ostatní pod ním smutní; obnovuje se sám, dokud je otevřený */
+async function parta(id) {
+  jeviste('<main class="kon"><h1>Souboj party</h1><p>Načítám…</p></main>'); const misto = $('.kon'); let t = null, stop = () => {};
+  const konec = h => { stop(); jeviste(`<main class="kon"><h1>Souboj party</h1><p>${h}</p><button class="b" id="zno">Zkusit znovu</button><button class="b w" id="dom">Zpět</button></main>`); $('#zno').onclick = () => parta(id); $('#dom').onclick = souboj; };
+  try {
+    await Sit.prihlas(); t = await Sit.cti('/parta/' + id); if (!misto.isConnected) return;
+    if (!t || !t.z) return konec('Tenhle souboj už neexistuje. Starší než tři měsíce se mažou.');
+    /* výsledek, který se minule nepodařilo odeslat */
+    const ceka = (D.pceka || {})[id]; if (ceka && !(t.h || {})[Sit.uid]) { await Sit.zapis(`/parta/${id}/h/${Sit.uid}`, {n: D.nick, l: lookText(D.look), r: ceka, t: {'.sv': 'timestamp'}}); t = await Sit.cti('/parta/' + id); } if (ceka) { delete D.pceka[id]; uloz(); }
+  } catch (e) { return misto.isConnected && konec(potiz(e)); }
+  if (!misto.isConnected) return; const ks = String(t.z.q).split(','), tema = FID.includes(t.z.m) ? t.z.m : '*'; if (ks.length !== OT_DUEL || !ks.every(k => PODLE[k] && PODLE[k].c)) return konec('Zadání tohohle souboje se nedá přečíst.'); pamatujPartu(id, tema);
+  const web = /^https?:$/.test(location.protocol), odkaz = location.href.split('#')[0] + '#p=' + id, zprava = `${D.nick} vyzývá celou partu na souboj ve hře Šichta. Kdo postaví nejvyšší věž?`; let videt = '';
+  const kresli = () => {
+    const a = poradiParty(t.h), ja = a.find(x => x.u === Sit.uid), v = a[0], ost = a.slice(1), stav = a.map(x => x.u + x.b).join(); if (stav === videt && $('.zebr')) return; videt = stav; const y = $('.zebr') ? window.scrollY : 0;
+    const kdo = x => `${esc(x.n)}${x === ja ? ' <em>ty</em>' : ''}`;
+    jeviste(`<main class="kon zebr"><h1>Souboj party</h1><p>${OT_DUEL} otázek, ${esc(nazTema(tema))}. ${a.length ? `Odehráno: <b>${a.length}</b>` : 'Zatím nikdo nehrál.'}</p>
+    ${v ? `<div class="vitz"><svg viewBox="-6 -38 172 256" role="img" aria-label="Vede ${esc(v.n)}">${postava(v.l, 'rad')}${korunka}</svg><div class="stupe"><b>${kdo(v)}</b><span>${v.b} bodů</span></div></div>` : ''}
+    ${ost.length ? `<ol class="porz">${ost.map(x => `<li class="${x === ja ? 'ja' : ''}"><i>${x.m}.</i>${smutny(x.l)}<b>${kdo(x)}</b><span>${x.b} bodů</span></li>`).join('')}</ol>` : v ? '<p>Zatím bez soupeře. Pošli odkaz dál, ať má kdo smutnit.</p>' : ''}
+    ${ja ? '' : `<button class="b" id="hraju">Zahrát svoje kolo</button><p>Na každou otázku máš ${CAS_DUEL} sekund. Hraje se jen jednou.</p>`}
+    ${web && navigator.share ? `<button class="b ${ja ? '' : 'w'}" id="sd">Poslat odkaz partě</button>` : ''}<button class="b ${ja && !(web && navigator.share) ? '' : 'w'}" id="kp">Zkopírovat odkaz</button><input class="t odk" readonly aria-label="Odkaz na souboj" value="${esc(odkaz)}">
+    ${ja ? `<ul class="vys">${ks.map((k, i) => { const ok = a.filter(x => x.r[i][0]).length; return `<li><em style="color:${ja.r[i][0] ? 'var(--ok2)' : 'var(--bad2)'}">${bodu(ja.r[i])}</em>${PODLE[k].q}<small>${PODLE[k].c[0]}</small><span class="dalo">Správně ${ok} z ${a.length}</span></li>`; }).join('')}</ul>` : ''}
+    <button class="b w" id="dom">Zpět</button><p class="pozn">Přezdívku, postavu a body uvidí každý, kdo má odkaz.</p></main>`); if (y) window.scrollTo(0, y);
+    $('#kp').onclick = async () => { try { await navigator.clipboard.writeText(`${zprava}\n${odkaz}`); toast('Zkopírováno, vlož to do zprávy'); } catch (e) { $('.odk').select(); toast('Označeno, zkopíruj ručně'); } };
+    if ($('#sd')) $('#sd').onclick = () => navigator.share({text: zprava, url: odkaz}).catch(() => {});
+    $('#dom').onclick = () => { stop(); souboj(); };
+    if ($('#hraju')) $('#hraju').onclick = () => { stop(); duel({id, tema, ks, hotovo: async r => {
+      D.pceka = Object.assign({}, D.pceka, {[id]: poleR(r)}); D.penize += 200; uloz(); const pred = poradiParty(t.h), b = soucet(r); if (!pred.some(x => x.b >= b)) { ZV.vyhra(); konfety(); } toast(`${b} bodů, výplata ${kc(200)}`); parta(id); }}, v ? {nick: v.n, look: v.l, r: v.r} : null); };
+  };
+  kresli(); stop = Sit.sleduj('/parta/' + id, x => { if (!$('.zebr')) return stop(); if (x && x.z) { t = x; kresli(); } });
 }
 function odesli(o, html, zprava, navic = '') {
   const k = kod(o), web = /^https?:$/.test(location.protocol) && /github\.io$|^localhost$|^127\./.test(location.hostname), odkaz = web ? location.href.split('#')[0] + '#s=' + k : k;
@@ -539,7 +594,7 @@ function jeden(tema) {
 }
 
 /* ---------- start ---------- */
-function zHash() { if (location.hash === '#vykresy' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} trenink(); if ($('[data-kon]')) $('[data-kon]').scrollIntoView({block: 'center'}); return true; } if (location.hash === '#chyby' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} zPrednaskyLekce(); return true; } const m = location.hash.match(/^#s=([\w-]+)$/); if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (D.nick) prijmi(m[1]); else { cekaKod = m[1]; nastup(); } return true; }
+function zHash() { if (location.hash === '#vykresy' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} trenink(); if ($('[data-kon]')) $('[data-kon]').scrollIntoView({block: 'center'}); return true; } if (location.hash === '#chyby' && D.nick && D.look) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} zPrednaskyLekce(); return true; } const m = location.hash.match(/^#(?:s=([\w-]+)|p=[a-z0-9]{10,16})$/), cely = location.hash; if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (D.nick) prijmi(cely); else { cekaKod = cely; nastup(); } return true; }
 window.SICHTA = {get D() { return D; }, uloz, stavba, vybava, souboj, reklamace, lekce, boss, kontrola, trenink, pripravenost, sbirka, karta, hlaskaDne, pripr, nejslabsi, noveKarty, profi, profiSada, narocnost, PREDMETY, zPredmetu, DUELOVE, JEDEN}; // pro testy
 window.addEventListener('hashchange', zHash);
 if (!zHash()) D.nick && D.look ? stavba() : nastup();
