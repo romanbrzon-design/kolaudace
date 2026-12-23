@@ -52,7 +52,7 @@ ROOMS.push({
   vady: [
     {
       id: 'm8-v1', nazev: 'Desky lepené jen na terče', cislice: 4, proc: 'ze 40 % plochy',
-      zona: [{x: 890, y: 90, w: 220, h: 130}, {x: 355, y: 100, w: 20, h: 420}],
+      zona: [{x: 890, y: 90, w: 220, h: 130}, {x: 355, y: 100, w: 20, h: 420}, {x: 236, y: 66, w: 290, h: 28}, {x: 890, y: 80, w: 220, h: 12}],
       oprava: 'Desky lepit metodou obvodový rámeček + terče na aspoň 40 % plochy (u MW s lamelami celoplošně), aby za izolantem nevznikal komínový efekt.',
       otazky: [
         {k: 'Z03-02', q: 'Desky jsou přilepené jen terči bez rámečku. Jak se lepí izolační desky ETICS bodově?', c: ['obvodový rámeček a terče, aspoň 40 % plochy', 'jen terče uprostřed desky, asi 10 % plochy', 'jen souvislý rámeček po obvodu desky', 'jen hmoždinkami, bez použití lepidla'], x: 'Bodové lepení = <b>rámeček + buchty, min. 40 %</b>.'}
@@ -60,7 +60,7 @@ ROOMS.push({
     },
     {
       id: 'm8-v2', nazev: 'Málo hmoždinek', cislice: 6, proc: 'ze 6 ks/m²',
-      zona: [{x: 890, y: 260, w: 220, h: 230}],
+      zona: [{x: 890, y: 260, w: 220, h: 230}, {x: 890, y: 250, w: 235, h: 20}],
       oprava: 'Doplnit hmoždinky podle kotevního plánu, v ploše aspoň 6 ks/m², v nárožních oblastech víc.',
       otazky: [
         {k: 'Z03-03', q: 'Kotevní plán má 4 hmoždinky na m². Kolik nejméně hmoždinek na m² se dává v ploše fasády ETICS?', c: ['6 ks/m²', '2 ks/m²', '12 ks/m²', 'žádné'], x: 'V ploše aspoň <b>6 ks/m²</b>, na nárožích víc – podle kotevního plánu.'}
@@ -68,7 +68,7 @@ ROOMS.push({
     },
     {
       id: 'm8-v3', nazev: 'Mělce kotvená hmoždinka', cislice: 3, proc: 'z 35 mm',
-      zona: [{x: 325, y: 230, w: 55, h: 85}, {x: 560, y: 208, w: 290, h: 28}],
+      zona: [{x: 325, y: 230, w: 55, h: 85}, {x: 560, y: 208, w: 290, h: 28}, {x: 335, y: 293, w: 195, h: 18}],
       oprava: 'Použít delší hmoždinky kotvené do únosné části nosné stěny aspoň 35 mm (podle typu podkladu a výtažné zkoušky).',
       otazky: [
         {k: 'Z03-04', q: 'Hmoždinka vstupuje do zdiva jen 20 mm. Kam musí být ukotvena hmoždinka ETICS?', c: ['do únosného materiálu nosné stěny (min. 35 mm)', 'jen do původní omítky stěny (min. 10 mm)', 'jen do izolantu, aby nevznikl tepelný most', 'do vrstvy lepidla mezi izolantem a stěnou'], x: 'Kotví se <b>do nosné konstrukce</b>, ne do omítky.'}
@@ -76,7 +76,7 @@ ROOMS.push({
     },
     {
       id: 'm8-v4', nazev: 'Síťka nalepená nasucho', cislice: 1, proc: 'číslice za vadu',
-      zona: [{x: 560, y: 378, w: 300, h: 28}],
+      zona: [{x: 560, y: 378, w: 300, h: 28}, {x: 526, y: 100, w: 8, h: 420}],
       oprava: 'Výztužnou vrstvu provést znovu: stěrku nanést na izolant a síťku vtlačit „mokrý do mokrého“ do horní třetiny vrstvy.',
       otazky: [
         {k: 'Z03-05', q: 'Síťka leží přímo na izolantu a stěrka je až na ní. Jak se do základní vrstvy ETICS vkládá výztužná síťka?', c: ['„mokrý do mokrého“ – do čerstvé stěrky', 'nasucho na izolant a pak se natře stěrkou', 'pod izolační desky na lepidlo', 'až po úplném zaschnutí stěrky'], x: 'Síťka se vtlačí <b>do čerstvé stěrky</b>.'}

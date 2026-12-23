@@ -53,7 +53,7 @@ ROOMS.push({
   vady: [
     {
       id: 'm4-v1', nazev: 'Nízké ústí komína nad hřebenem', cislice: 6, proc: 'z 650 mm',
-      zona: [{x: 480, y: 120, w: 170, h: 86}],
+      zona: [{x: 480, y: 120, w: 170, h: 86}, {x: 696, y: 125, w: 140, h: 30}, {x: 480, y: 84, w: 170, h: 36}],
       oprava: 'Komín nadezdít tak, aby ústil aspoň 650 mm nad hřebenem (komín je blíž než 2 m od hřebene).',
       otazky: [
         {k: 'Z06-12', q: 'Komín je 0,8 m od hřebene a ústí jen 300 mm nad ním. Jak vysoko nad hřebenem musí ústit komín, který je od hřebene šikmé střechy blíž než 2 m?', n: 650, u: 'mm', x: 'Do 2 m od hřebene: <b>650 mm nad hřebenem</b>. Dál od hřebene se uplatní větrný úhel 10°.'},
@@ -62,7 +62,7 @@ ROOMS.push({
     },
     {
       id: 'm4-v2', nazev: 'Dřevo příliš blízko komína', cislice: 5, proc: 'z 50 mm',
-      zona: [{x: 480, y: 250, w: 30, h: 70}],
+      zona: [{x: 480, y: 250, w: 30, h: 70}, {x: 526, y: 335, w: 245, h: 30}, {x: 480, y: 320, w: 30, h: 18}, {x: 368, y: 338, w: 34, h: 66}],
       oprava: 'Výměnu odsadit aspoň 50 mm od omítnutého líce komína a mezeru vyplnit nehořlavou izolací.',
       otazky: [
         {k: 'Z06-15', q: 'Výměna krovu je 20 mm od komína. Jaká je nejmenší vzdálenost dřevěného prvku od omítnutého líce komína?', c: ['50 mm', '0 mm', '5 mm', '1 000 mm'], x: 'Dřevo musí být od omítnutého komína aspoň <b>50 mm</b>.'}
@@ -70,7 +70,7 @@ ROOMS.push({
     },
     {
       id: 'm4-v3', nazev: 'Strop pevně spojený s komínem', cislice: 2, proc: 'číslice za vadu',
-      zona: [{x: 370, y: 470, w: 140, h: 60}],
+      zona: [{x: 370, y: 470, w: 140, h: 60}, {x: 496, y: 520, w: 320, h: 30}],
       oprava: 'Mezi stropem a komínem vytvořit dilataci 20–30 mm vyplněnou nehořlavou minerální vlnou, strop nesmí na komín přenášet zatížení.',
       otazky: [
         {k: 'Z06-14', q: 'Stropní deska je zabetonovaná ke komínu. Smí být komínové těleso spojeno se stropní konstrukcí?', c: ['ne, musí být oddilatováno (spára vyplněná minerální vlnou)', 'ano, strop se do komínového tělesa pevně kotví', 'ano, pokud je strop betonový a komín je postavený z cihel', 'jen u nerezových komínů, u zděných ne'], x: 'Strop se nesmí o komín opírat – <b>dilatace 2–3 cm</b> vyplněná nehořlavou vlnou.'}
@@ -78,7 +78,7 @@ ROOMS.push({
     },
     {
       id: 'm4-v4', nazev: 'Tenká krycí deska komínové hlavy', cislice: 8, proc: 'z 80 mm',
-      zona: [{x: 384, y: 130, w: 112, h: 28}],
+      zona: [{x: 384, y: 130, w: 112, h: 28}, {x: 36, y: 95, w: 320, h: 28}],
       oprava: 'Krycí desku komínové hlavy provést aspoň 80 mm tlustou ve spádu od průduchu s okapničkou.',
       otazky: [
         {k: 'Z06-19', q: 'Krycí deska komínové hlavy má 50 mm. Jak silná musí být nejméně betonová krycí deska komínové hlavy?', n: 80, u: 'mm', x: 'Deska komínové hlavy aspoň <b>80 mm</b>, ve spádu od průduchu.'}
@@ -86,7 +86,7 @@ ROOMS.push({
     },
     {
       id: 'm4-v5', nazev: 'Zaměněné popisy krokve a vaznice', cislice: 9, proc: 'číslice za vadu',
-      zona: [{x: 890, y: 222, w: 150, h: 30}, {x: 940, y: 392, w: 190, h: 34}, {x: 110, y: 412, w: 150, h: 34}],
+      zona: [{x: 890, y: 222, w: 150, h: 30}, {x: 940, y: 392, w: 190, h: 34}, {x: 110, y: 412, w: 150, h: 34}, {x: 250, y: 432, w: 40, h: 48}, {x: 988, y: 432, w: 42, h: 48}, {x: 885, y: 285, w: 50, h: 50}, {x: 990, y: 365, w: 40, h: 27}],
       oprava: 'Opravit popisy ve výkresu: šikmé prvky ve spádu jsou krokve, vodorovné podélné nosníky pod nimi jsou vaznice.',
       otazky: [
         {k: '29', q: 'Ve výkresu jsou prvky krovu popsané obráceně. Jaký je rozdíl mezi krokví a vaznicí?', c: ['krokev je šikmá ve spádu střechy, vaznice je vodorovný nosník pod krokvemi', 'krokev je vodorovný nosník pod vaznicemi, vaznice je šikmá ve spádu střechy', 'krokev je ocelový nosník, vaznice dřevěný trám ve stejném směru', 'obojí jsou svislé sloupky krovu, liší se jen průřezem a délkou'], x: '<b>Krokev</b> jde šikmo po spádu střechy. <b>Vaznice</b> leží vodorovně podél domu a krokve podpírá.'}

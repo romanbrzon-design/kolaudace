@@ -61,7 +61,7 @@ ROOMS.push({
     },
     {
       id: 'm7-v2', nazev: 'Podlaha bez spádu k vpusti', cislice: 0, proc: 'z 0,5 %',
-      zona: [{x: 290, y: 398, w: 330, h: 28}, {x: 240, y: 476, w: 340, h: 20}],
+      zona: [{x: 290, y: 398, w: 330, h: 28}, {x: 240, y: 476, w: 340, h: 20}, {x: 620, y: 476, w: 140, h: 20}],
       oprava: 'Potěr vyspádovat 0,5–2 % k podlahové vpusti, teprve pak provést stěrku a dlažbu.',
       otazky: [
         {k: 'Z10-02', q: 'Potěr je vodorovný. Jaký spád mají mít podlahy k podlahovým vpustem?', c: ['0,5–2 %', '5–8 %', '0 % (vodorovně)', '10–12 %'], x: 'Spád <b>0,5–2 %</b>, hydroizolace vytažená na stěny 200 mm.'}
@@ -77,7 +77,7 @@ ROOMS.push({
     },
     {
       id: 'm7-v4', nazev: 'Tlustá vrstva lepidla pod dlažbou', cislice: 5, proc: 'z 5 mm',
-      zona: [{x: 290, y: 358, w: 220, h: 28}, {x: 690, y: 440, w: 50, h: 40}],
+      zona: [{x: 290, y: 358, w: 220, h: 28}, {x: 690, y: 440, w: 50, h: 40}, {x: 180, y: 460, w: 565, h: 13}],
       oprava: 'Nerovnosti vyrovnat v podkladu a dlažbu lepit do tmele nejvýše 5 mm.',
       otazky: [
         {k: 'Z10-15', q: 'Dlažba je v lepidle 15 mm. Jak silná je nejvýše vrstva lepidla pod keramickou dlažbou?', c: ['5 mm', '1 mm', '20 mm', '50 mm'], x: 'Dlažba se lepí do tmele <b>max. 5 mm</b>, do malty 5–15 mm.'},
@@ -86,7 +86,7 @@ ROOMS.push({
     },
     {
       id: 'm7-v5', nazev: 'Úzké dveře do koupelny', cislice: 7, proc: 'ze 700 mm',
-      zona: [{x: 940, y: 330, w: 80, h: 70}, {x: 1030, y: 415, w: 145, h: 30}],
+      zona: [{x: 940, y: 330, w: 80, h: 70}, {x: 1030, y: 415, w: 145, h: 30}, {x: 940, y: 280, w: 80, h: 50}, {x: 955, y: 392, w: 50, h: 20}],
       oprava: 'Dveřní otvor rozšířit tak, aby dveře do koupelny měly aspoň 700 mm (lépe 800 mm).',
       otazky: [
         {k: 'P03-08', q: 'Dveře do koupelny mají 600 mm. Jakou nejmenší šířku musí mít dveře do koupelny nebo WC?', n: 700, u: 'mm', x: 'Dveře do hygienických prostor mají aspoň <b>700 mm</b>.'}

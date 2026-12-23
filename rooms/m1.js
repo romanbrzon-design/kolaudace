@@ -12,7 +12,7 @@ ROOMS.push({
   vady: [
     {
       id: 'm1-v1', nazev: 'Hydroizolace nevytažená nad terén', cislice: 3, proc: 'ze 300 mm',
-      zona: [{x: 330, y: 200, w: 90, h: 58}],
+      zona: [{x: 330, y: 200, w: 90, h: 58}, {x: 165, y: 165, w: 175, h: 28}],
       oprava: 'Navázat pás a vytáhnout hydroizolaci po líci zdiva aspoň 300 mm nad upravený terén, chránit ji soklovou izolací a ukončit lištou.',
       otazky: [
         {k: '27', q: 'Hydroizolace končí ve spáře pod zdivem, jen 165 mm nad terénem. Jaká je minimální výška vytažení hydroizolace nad terén?', n: 300, u: 'mm', x: 'Chrání zdivo před odstřikující vodou a sněhem, proto se vytahuje aspoň <b>300 mm</b> nad terén.'},
@@ -30,7 +30,7 @@ ROOMS.push({
     },
     {
       id: 'm1-v3', nazev: 'Mělké založení', cislice: 2, proc: '2 kritéria: nezámrzná hloubka a typ zeminy',
-      zona: [{x: 395, y: 335, w: 200, h: 50}, {x: 285, y: 280, w: 30, h: 80}],
+      zona: [{x: 395, y: 335, w: 200, h: 50}, {x: 285, y: 280, w: 30, h: 80}, {x: 8, y: 474, w: 420, h: 32}, {x: 557, y: 305, w: 78, h: 30}, {x: 596, y: 405, w: 245, h: 30}],
       oprava: 'Prohloubit základ pod nezámrznou hloubku podle lokality a zeminy (podbetonování), v jílech hlouběji podle geologického průzkumu.',
       otazky: [
         {k: '5', q: 'Základová spára je jen 0,49 m pod terénem. Do jaké hloubky je nutné zakládat stavbu?', m: ['dle nezámrzné hloubky', 'dle typu zeminy'], w: ['500 mm', '800 mm', '1 000 mm'], x: 'Jedno číslo pro všechny stavby neexistuje. Rozhoduje, <b>kam až půda promrzá</b> a <b>jaká zemina</b> pod stavbou je.'},
@@ -48,7 +48,7 @@ ROOMS.push({
     },
     {
       id: 'm1-v5', nazev: 'Oxidovaný asfaltový pás ve spodní stavbě', cislice: 7, proc: 'číslice za vadu',
-      zona: [{x: 670, y: 98, w: 330, h: 30}],
+      zona: [{x: 670, y: 98, w: 330, h: 30}, {x: 460, y: 231, w: 740, h: 10, skryta: 1}],
       oprava: 'Hydroizolaci spodní stavby provést z pásů typu S z modifikovaného asfaltu (SBS, APP).',
       otazky: [
         {k: 'Z11-02', q: 'V popisu je hydroizolace z oxidovaného asfaltového pásu. Jaké pásy se používají na hydroizolaci spodní stavby?', c: ['pásy typu S z modifikovaného asfaltu (SBS, APP)', 'pásy typu A z oxidovaného asfaltu s lepenkou', 'pásy typu R se skelným rounem, bez kotvení', 'jakékoli asfaltové pásy, typ nerozhoduje'], x: 'Spodní stavba = <b>typ S, modifikované</b>, oxidované spíš ne.'}

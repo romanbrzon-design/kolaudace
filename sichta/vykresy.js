@@ -16,7 +16,7 @@ const Vykresy = (() => {
     return uznane.some(u => Math.hypot(u[0] - x, u[1] - y) <= KRUH) ? 'uz' : -1;
   }
   const znacka = (x, y) => cislo(x) && cislo(y) ? `<g class="zam" transform="translate(${x} ${y})"><circle r="20"/><path d="M-32 0H-10M10 0H32M0 -32V-10M0 10V32"/></g>` : '';
-  const zony = (id, jen) => vady(id).map((v, i) => !jen || jen.includes(i) ? v.zona.map((z, n) => `<rect class="zo" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="5"/>${n ? '' : `<g class="zc" transform="translate(${z.x} ${z.y})"><circle r="15"/><text y="7">${i + 1}</text></g>`}`).join('') : '').join('');
+  const zony = (id, jen) => vady(id).map((v, i) => !jen || jen.includes(i) ? v.zona.map((z, n) => z.skryta ? '' : `<rect class="zo" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="5"/>${n ? '' : `<g class="zc" transform="translate(${z.x} ${z.y})"><circle r="15"/><text y="7">${i + 1}</text></g>`}`).join('') : '').join('');
   const kruhy = uz => (uz || []).map(u => `<circle class="uzn" cx="${+u[0]}" cy="${+u[1]}" r="${KRUH}"/>`).join('');
   /* body = klepnutí hráčů [[x, y, trefa]] */
   const tecky = b => b.map(([x, y, ok]) => `<circle class="kl ${ok ? 'ok' : ''}" cx="${x}" cy="${y}" r="9"/>`).join('');
@@ -27,9 +27,13 @@ const Vykresy = (() => {
   function platno(box, id, klep, navic = '') {
     box.innerHTML = `<div class="vykr">${svg(id, navic)}</div><button class="b w s" type="button" data-lupa>Přiblížit</button>`;
     const okno = box.querySelector('.vykr'), s = okno.querySelector('svg'), lupa = box.querySelector('[data-lupa]'); let stred = null;
+    const naStred = () => { const [x, y] = stred || [600, 300]; okno.scrollLeft = x / 1200 * okno.scrollWidth - okno.clientWidth / 2; okno.scrollTop = (y - OREZ[1]) / OREZ[3] * okno.scrollHeight - okno.clientHeight / 2; };
     s.addEventListener('click', e => { const b = bod(s, e); stred = b; klep(...b); });
-    lupa.onclick = () => { const z = okno.classList.toggle('zblizka'); lupa.textContent = z ? 'Celý výkres' : 'Přiblížit'; if (z) { const [x, y] = stred || [600, 300]; okno.scrollLeft = x / 1200 * okno.scrollWidth - okno.clientWidth / 2; okno.scrollTop = (y - OREZ[1]) / OREZ[3] * okno.scrollHeight - okno.clientHeight / 2; } };
-    return h => s.querySelector('.navic').innerHTML = h;
+    lupa.onclick = () => { const z = okno.classList.toggle('zblizka'); lupa.textContent = z ? 'Celý výkres' : 'Přiblížit'; if (z) naStred(); };
+    const znac = h => s.querySelector('.navic').innerHTML = h;
+    /* posune přiblížený výkres i stránku na dané místo, aby nápověda nezůstala mimo obrazovku */
+    znac.ukaz = (x, y) => { stred = [x, y]; naStred(); okno.scrollIntoView({block: 'nearest'}); };
+    return znac;
   }
   /* klepnutí počítačového hráče: ok = do některé vady, jinak náhodně */
   function tip(id, ok) { const v = vady(id); if (!ok || !v.length) return [Math.floor(40 + Math.random() * 1120), Math.floor(60 + Math.random() * 500)]; const z = v[Math.floor(Math.random() * v.length)].zona[0]; return [Math.round(z.x + z.w * (.2 + Math.random() * .6)), Math.round(z.y + z.h * (.2 + Math.random() * .6))]; }

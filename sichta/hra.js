@@ -303,13 +303,14 @@ function treninkLekce(i, id) {
 /* ---------- kontrola stavby: výkres s pěti vadami na konci fáze i v tréninku ---------- */
 const KONTROLA = {nalez: 100, vedle: 50, napoveda: 50};
 function kontrola(id, zpet) {
-  const M = Vykresy.najdi(id), V = M.vady, nal = [], poprve = !(D.kontroly || {})[id]; let vedle = 0, napov = 0, svit = '';
+  const NAP = `Napovědět za ${kc(KONTROLA.napoveda)}`, M = Vykresy.najdi(id), V = M.vady, nal = [], poprve = !(D.kontroly || {})[id]; let vedle = 0, napov = 0, svit = '', rada = null;
   jeviste(`<main class="kontr"><div class="hla"><button class="zav" aria-label="Ukončit">${ic('kriz', '#1d1a18')}</button><h2>Kontrola: ${esc(M.nazev)}</h2></div><p>Než přijde dozor, najdi na výkresu ${V.length} vad a klepni na ně. Za vadu dostaneš ${kc(KONTROLA.nalez)}, klepnutí vedle stojí ${kc(KONTROLA.vedle)}.</p>
-  <div class="stv"><span id="nal"></span><span id="ved"></span></div><div class="vykb"></div><button class="b w" id="nap">Napovědět za ${kc(KONTROLA.napoveda)}</button><button class="b w" id="vzd">Ukázat zbytek a skončit</button></main>`);
+  <div class="stv"><span id="nal"></span><span id="ved"></span></div><p id="radi" role="status"></p><div class="vykb"></div><button class="b w" id="nap">${NAP}</button><button class="b w" id="vzd">Ukázat zbytek a skončit</button></main>`);
   const znac = Vykresy.platno($('.vykb'), id, klep), stav = () => { $('#nal').textContent = `Nalezeno ${nal.length} z ${V.length}`; $('#ved').textContent = vedle ? `Vedle ${vedle}×` : ''; znac(Vykresy.zony(id, nal) + svit); };
   function klep(x, y) {
-    if ($('.list')) return; const v = Vykresy.vada(id, x, y, [], nal); if (nal.includes(v)) return; svit = '';
+    if ($('.list')) return; const v = Vykresy.vada(id, x, y, [], nal); if (nal.includes(v)) return;
     if (v === -1) { vedle++; ZV.ne(); brnk([40, 30, 40]); stav(); return toast('Tady žádná z pěti vad není.'); }
+    if (rada && rada.v === v) { rada = null; svit = ''; $('#nap').textContent = NAP; $('#radi').textContent = ''; }
     nal.push(v); ZV.ok(nal.length); brnk(20); stav();
     const l = document.createElement('div'); l.className = 'list ok'; l.setAttribute('role', 'status'); l.innerHTML = `<h2>${esc(V[v].nazev)}</h2><p><b>Oprava:</b> ${esc(V[v].oprava)}</p><button class="b g">${nal.length === V.length ? 'Dokončit' : 'Hledat dál'}</button>`;
     $('.kontr').after(l); const b = $('.b', l); b.focus({preventScroll: true}); b.onclick = () => { l.remove(); if (nal.length === V.length) konec(); };
@@ -325,7 +326,13 @@ function kontrola(id, zpet) {
   }
   $('.zav').onclick = () => dialog('<h2>Odejít z kontroly?</h2><p>Nalezené vady se nezapočítají.</p>', [['Zůstat', ''], ['Odejít', 'w', zpet]]);
   $('#vzd').onclick = konec;
-  $('#nap').onclick = () => { const v = V.findIndex((_, i) => !nal.includes(i)), z = V[v].zona[0], cx = z.x + z.w / 2, cy = z.y + z.h / 2; napov++; svit = `<circle class="napo" cx="${cx + (cx < 600 ? 40 : -40)}" cy="${cy}" r="130"/>`; stav(); };
+  /* první nápověda ukáže oblast, druhá k téže vadě i její název; další klepnutí už jen vrátí pohled na kruh */
+  $('#nap').onclick = () => {
+    if (!rada) { const v = V.findIndex((_, i) => !nal.includes(i)), z = V[v].zona[0], cx = z.x + z.w / 2; rada = {v, x: cx + (cx < 600 ? 40 : -40), y: z.y + z.h / 2, n: 0}; svit = `<circle class="napo" cx="${rada.x}" cy="${rada.y}" r="130"/>`; }
+    if (rada.n < 2) { rada.n++; napov++; }
+    $('#radi').innerHTML = rada.n === 1 ? 'Vada je ve žlutém kruhu.' : `Ve žlutém kruhu hledej: <b>${esc(V[rada.v].nazev)}</b>`; $('#nap').textContent = rada.n === 1 ? `Prozradit název vady za ${kc(KONTROLA.napoveda)}` : 'Ukázat kruh znovu';
+    stav(); znac.ukaz(rada.x, rada.y);
+  };
   stav();
 }
 const kontrolyTr = () => `<h2>Najdi vadu na výkresu</h2><p>Osm výkresů ze stavby, na každém je pět vad.</p><div class="trl">${Vykresy.VSE.map(m => `<button class="tr" data-kon="${m.id}"><b>${esc(m.nazev)}</b><span>${(D.kontroly || {})[m.id] ? 'zkontrolováno' : '5 vad'}</span></button>`).join('')}</div>`;
