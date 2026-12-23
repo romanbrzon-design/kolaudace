@@ -28,6 +28,33 @@
         "$jine": { ".validate": false }
       }
     },
+    "parta": {
+      "$p": {
+        ".validate": "$p.matches(/^[a-z0-9]{10,16}$/)",
+        ".read": "auth != null",
+        ".write": "auth != null && !newData.exists() && data.child('z/t').val() < now - 7776000000",
+        "z": {
+          ".write": "auth != null && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['q', 'm', 't'])",
+          "q": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+          "m": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "t": { ".validate": "newData.val() === now" },
+          "$jine": { ".validate": false }
+        },
+        "h": {
+          "$u": {
+            ".write": "auth != null && auth.uid === $u && !data.exists() && newData.exists() && root.child('parta/' + $p + '/z').exists()",
+            ".validate": "newData.hasChildren(['n', 'l', 'r', 't'])",
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16" },
+            "l": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "r": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+            "t": { ".validate": "newData.val() === now" },
+            "$jine": { ".validate": false }
+          }
+        },
+        "$jine": { ".validate": false }
+      }
+    },
     "mistnosti": {
       "$r": {
         ".validate": "$r.matches(/^[0-9]{5}$/)",
