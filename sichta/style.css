@@ -185,6 +185,7 @@ g.zam{pointer-events:none}g.zam circle{stroke:#c8281e;stroke-width:6;fill:#c8281
 .uzn{fill:#e9b93c55;stroke:#a87b14;stroke-width:4}.kl{fill:#c8281e;stroke:#fff;stroke-width:2.5}.kl.ok{fill:#35591f}
 .napo{fill:#f2b90066;stroke:#c8412e;stroke-width:7;pointer-events:none}#radi:empty{display:none}
 ol.vady{margin:0;padding:0;list-style:none;counter-reset:v;display:grid;gap:10px;text-align:left}ol.vady li{counter-increment:v;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}ol.vady li:before{content:counter(v);grid-row:1/3;width:28px;height:28px;border-radius:50%;background:#35591f;color:#fff;display:grid;place-items:center;font-weight:700}ol.vady li b{align-self:center;line-height:1.25}ol.vady span{grid-column:2;font-size:15px;line-height:1.35}
+.foto svg{width:100%;height:auto;max-height:62vh;border:2px solid var(--ink);border-radius:6px;background:#1d1a18;cursor:crosshair;touch-action:manipulation}.foto small{display:block;margin-top:4px;font-size:13px;color:var(--mute)}.foto a{color:inherit}.foto .zo{fill:#4f7d3a26;stroke:#8fd06a;stroke-width:7}.proc{display:grid;gap:10px}.proc[hidden],.b[hidden]{display:none}
 .kon .vykb,.str .vykb{display:grid;gap:10px}.kontr{padding:12px;display:grid;gap:12px;align-content:start;flex:1}.kontr .hla{display:flex;align-items:center;gap:12px}.kontr .hla h2{flex:1;line-height:1.05}.kontr .stv{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:700}
 
 .prij{animation:prij .9s cubic-bezier(.2,.7,.3,1)}@keyframes prij{from{transform:translateX(-120px)}}
