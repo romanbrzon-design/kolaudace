@@ -369,10 +369,10 @@ function sbirka() {
   $('#zp').onclick = stavba; if (y) window.scrollTo(0, y);
 }
 /* ---------- kontrola stavby: výkres s pěti vadami na konci fáze i v tréninku ---------- */
-const KONTROLA = {nalez: 100, vedle: 50, napoveda: 50};
+const KONTROLA = {nalez: 100, duvod: 50, vedle: 50, napoveda: 50};
 function kontrola(id, zpet) {
-  const NAP = `Napovědět za ${kc(KONTROLA.napoveda)}`, M = Vykresy.najdi(id), V = M.vady, nal = [], poprve = !(D.kontroly || {})[id]; let vedle = 0, napov = 0, svit = '', rada = null;
-  jeviste(`<main class="kontr"><div class="hla"><button class="zav" aria-label="Ukončit">${ic('kriz', '#1d1a18')}</button><h2>Kontrola: ${esc(M.nazev)}</h2></div><p>Než přijde dozor, najdi na výkresu ${V.length} vad a klepni na ně. Za vadu dostaneš ${kc(KONTROLA.nalez)}, klepnutí vedle stojí ${kc(KONTROLA.vedle)}.</p>
+  const NAP = `Napovědět za ${kc(KONTROLA.napoveda)}`, M = Vykresy.najdi(id), V = M.vady, nal = [], proc = [], poprve = !(D.kontroly || {})[id]; let vedle = 0, napov = 0, svit = '', rada = null;
+  jeviste(`<main class="kontr"><div class="hla"><button class="zav" aria-label="Ukončit">${ic('kriz', '#1d1a18')}</button><h2>Kontrola: ${esc(M.nazev)}</h2></div><p>Než přijde dozor, najdi na výkresu ${V.length} vad a klepni na ně. Za vadu dostaneš ${kc(KONTROLA.nalez)}, ${V[0].volby ? `za správný důvod ${kc(KONTROLA.duvod)}, ` : ''}klepnutí vedle stojí ${kc(KONTROLA.vedle)}.</p>
   <div class="stv"><span id="nal"></span><span id="ved"></span></div><p id="radi" role="status"></p><div class="vykb"></div><button class="b w" id="nap">${NAP}</button><button class="b w" id="vzd">Ukázat zbytek a skončit</button></main>`);
   const znac = Vykresy.platno($('.vykb'), id, klep), stav = () => { $('#nal').textContent = `Nalezeno ${nal.length} z ${V.length}`; $('#ved').textContent = vedle ? `Vedle ${vedle}×` : ''; znac(Vykresy.zony(id, nal) + svit); };
   function klep(x, y) {
@@ -380,13 +380,20 @@ function kontrola(id, zpet) {
     if (v === -1) { vedle++; ZV.ne(); brnk([40, 30, 40]); stav(); return toast('Tady žádná z pěti vad není.'); }
     if (rada && rada.v === v) { rada = null; svit = ''; $('#nap').textContent = NAP; $('#radi').textContent = ''; }
     nal.push(v); ZV.ok(nal.length); brnk(20); stav();
-    const l = document.createElement('div'); l.className = 'list ok'; l.setAttribute('role', 'status'); l.innerHTML = `<h2>${esc(V[v].nazev)}</h2><p><b>Oprava:</b> ${esc(V[v].oprava)}</p><button class="b g">${nal.length === V.length ? 'Dokončit' : 'Hledat dál'}</button>`;
-    $('.kontr').after(l); const b = $('.b', l); b.focus({preventScroll: true}); b.onclick = () => { l.remove(); if (nal.length === V.length) konec(); };
+    const l = document.createElement('div'), vada = V[v]; l.className = 'list ok'; l.setAttribute('role', 'status'); $('.kontr').after(l);
+    const vysvetli = (nadpis, ok) => {
+      l.className = 'list ' + (ok ? 'ok' : 'ne'); l.innerHTML = `<h2>${nadpis}</h2>${vada.duvod ? `<p>${esc(vada.duvod)}</p>` : ''}<p><b>Oprava:</b> ${esc(vada.oprava)}</p><button class="b ${ok ? 'g' : 'r'}">${nal.length === V.length ? 'Dokončit' : 'Hledat dál'}</button>`;
+      const b = $('.b', l); b.focus({preventScroll: true}); b.onclick = () => { l.remove(); if (nal.length === V.length) konec(); };
+    };
+    if (!vada.volby) return vysvetli(esc(vada.nazev), true);
+    /* nejdřív důvod: název vady se ukáže až po odpovědi, aby nenapovídal */
+    const mz = Q.michej(vada.volby); l.innerHTML = `<h2>Trefa! Proč je to špatně?</h2><div class="od">${mz.map(o => `<button class="o">${esc(o)}</button>`).join('')}</div>`;
+    $$('.o', l).forEach((b, i) => b.onclick = () => { const ok = mz[i] === vada.volby[0]; proc.push(ok); if (ok) ZV.ok(nal.length); else { ZV.ne(); brnk([40, 30, 40]); } vysvetli(`${ok ? 'Přesně tak' : 'Tímhle to není'}: ${esc(vada.nazev)}`, ok); });
   }
   function konec() {
     const vse = nal.length === V.length, radky = [], plus = (n, k) => { k = Math.round(k); if (k) radky.push([n, k]); }, soucet = () => radky.reduce((a, x) => a + x[1], 0), krat = poprve ? 1 : .5;
-    plus(`Nalezené vady: ${nal.length}`, nal.length * KONTROLA.nalez * krat); plus(`Klepnutí vedle: ${vedle}`, -Math.min(vedle * KONTROLA.vedle * krat, soucet())); plus(`Nápovědy: ${napov}`, -Math.min(napov * KONTROLA.napoveda * krat, soucet()));
-    if (vse) { plus('Dokončeno', MZDA.lekce * krat); if (!vedle && !napov) plus('Bez jediné chyby', MZDA.cista * krat); if (zapoctiDen()) plus('Dnešní šichta splněna', MZDA.den); D.kontroly = Object.assign({}, D.kontroly, {[id]: 1}); ZV.vyhra(); konfety(); }
+    plus(`Nalezené vady: ${nal.length}`, nal.length * KONTROLA.nalez * krat); plus(`Správné důvody: ${proc.filter(Boolean).length} z ${proc.length}`, proc.filter(Boolean).length * KONTROLA.duvod * krat); plus(`Klepnutí vedle: ${vedle}`, -Math.min(vedle * KONTROLA.vedle * krat, soucet())); plus(`Nápovědy: ${napov}`, -Math.min(napov * KONTROLA.napoveda * krat, soucet()));
+    if (vse) { plus('Dokončeno', MZDA.lekce * krat); if (!vedle && !napov && proc.every(Boolean)) plus('Bez jediné chyby', MZDA.cista * krat); if (zapoctiDen()) plus('Dnešní šichta splněna', MZDA.den); D.kontroly = Object.assign({}, D.kontroly, {[id]: 1}); ZV.vyhra(); konfety(); }
     D.penize += soucet(); uloz();
     jeviste(`<main class="kon"><h1>${vse ? 'Stavba zkontrolovaná' : `Nalezeno ${nal.length} z ${V.length}`}</h1><div class="post">${figura(D.look, vse ? 'rad' : '')}</div><div class="cis"><div><b>${kc(soucet())}</b>výplata</div><div><b>${nal.length}</b>nalezeno</div><div><b>${vedle}</b>vedle</div></div><ul class="vyp">${radky.map(([n, k]) => `<li><span>${n}</span><b>${k < 0 ? '−' : ''}${kc(Math.abs(k))}</b></li>`).join('')}</ul>
     <button class="b" id="dom">Pokračovat</button><button class="b w" id="ok">Projít znovu</button><div class="vykr">${Vykresy.svg(id, Vykresy.zony(id))}</div>${Vykresy.seznam(id)}</main>`);
@@ -403,7 +410,7 @@ function kontrola(id, zpet) {
   };
   stav();
 }
-const kontrolyTr = () => `<h2>Najdi vadu na výkresu</h2><p>Osm výkresů ze stavby, na každém je pět vad.</p><div class="trl">${Vykresy.VSE.map(m => `<button class="tr" data-kon="${m.id}"><b>${esc(m.nazev)}</b><span>${(D.kontroly || {})[m.id] ? 'zkontrolováno' : '5 vad'}</span></button>`).join('')}</div>`;
+const kontrolyTr = () => `<h2>Najdi vadu na výkresu</h2><p>${Vykresy.VSE.length} výkresů ze stavby, na každém je pět vad. U některých se po nalezení vady ptáme i proč je to špatně.</p><div class="trl">${Vykresy.VSE.map(m => `<button class="tr" data-kon="${m.id}"><b>${esc(m.nazev)}</b><span>${(D.kontroly || {})[m.id] ? 'zkontrolováno' : '5 vad'}</span></button>`).join('')}</div>`;
 /* chyby z přednáškové vyřazovačky: přehledy ukládá hraj.js do stejného telefonu */
 const PREHLEDY = 'sichta.prednasky';
 const chybyZPrednasky = () => { try { const p = JSON.parse(localStorage.getItem(PREHLEDY)) || [], u = new Set(); p.forEach(h => Object.values(h.kola || {}).forEach(o => o.moje !== o.ok && !o.ne && PODLE[o.k] && !(D.q[o.k] && D.q[o.k][0] > 0) && u.add(o.k))); return [...u]; } catch (e) { return []; } };
