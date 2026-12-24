@@ -28,7 +28,7 @@ const mojeVada = s => { const b = moje[s.i]; return Array.isArray(b) ? Vykresy.v
 /* kolo s výkresem převede na stejný tvar jako otázku: 0 = trefa, 1 = vedle */
 function koloVykres(s) {
   const v = mojeVada(s), V = Vykresy.vady(s.vy), nz = Vykresy.najdi(s.vy).nazev;
-  return {k: '', tm: 'Výkresy: ' + nz, t: `Najdi vadu na výkresu: ${nz}`, moje: s.i in moje ? (v === -1 ? 1 : 0) : -1, ok: 0, mojeT: 'klepnutí mimo vadu', okT: V.map(x => x.nazev).join(', '), x: V.map(x => `<b>${x.nazev}:</b> ${x.oprava}`).join(' '), im: '', kr: ''};
+  return {k: '', tm: 'Výkresy: ' + nz, t: `Najdi vadu na výkresu: ${nz}`, moje: s.i in moje ? (v === -1 ? 1 : 0) : -1, ok: 0, mojeT: 'klepnutí mimo vadu', okT: V.map(x => x.nazev).join(', '), x: V.map(x => `<b>${x.nazev}:</b> ${x.duvod ? x.duvod + ' ' : ''}${x.oprava}`).join(' '), im: '', kr: ''};
 }
 function zapisKolo(s) {
   const o = s.o || [], m = s.vy ? 0 : s.i in moje ? moje[s.i] : -1; if (!hra || hra.kola[s.i]) return;

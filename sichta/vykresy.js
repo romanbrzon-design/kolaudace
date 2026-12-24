@@ -1,4 +1,4 @@
-/* Výkresy s vadami z únikovky (rooms/m1–m8, scény podle ČSN): kreslení, zóny vad a vyhodnocení klepnutí.
+/* Výkresy s vadami z únikovky (rooms/m1–m8) a další detaily (rooms/detaily.js, d1–d6), scény podle ČSN: kreslení, zóny vad a vyhodnocení klepnutí.
    Souřadnice jsou v jednotkách výkresu 1200 × 720. Používá je vyřazovačka i Šichta. */
 const Vykresy = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -21,7 +21,8 @@ const Vykresy = (() => {
   /* body = klepnutí hráčů [[x, y, trefa]] */
   const tecky = b => b.map(([x, y, ok]) => `<circle class="kl ${ok ? 'ok' : ''}" cx="${x}" cy="${y}" r="9"/>`).join('');
   const svg = (id, navic = '') => SCENES[id + 'csn'] ? SCENES[id + 'csn']().replace('viewBox="0 0 1200 720"', `viewBox="${OREZ.join(' ')}"`).replace(/<\/svg>\s*$/, `<g class="navic">${navic}</g></svg>`) : '';
-  const seznam = (id, oprava = true) => `<ol class="vady">${vady(id).map(v => `<li><b>${esc(v.nazev)}</b>${oprava ? `<span>${esc(v.oprava)}</span>` : ''}</li>`).join('')}</ol>`;
+  /* oprava: true = důvod i oprava, 'kratce' = jen jedno z nich (na plátno), false = jen názvy vad */
+  const seznam = (id, oprava = true) => `<ol class="vady">${vady(id).map(v => `<li><b>${esc(v.nazev)}</b>${oprava ? `<span>${!v.duvod ? esc(v.oprava) : oprava === 'kratce' ? esc(v.duvod) : `${esc(v.duvod)} <b>Oprava:</b> ${esc(v.oprava)}`}</span>` : ''}</li>`).join('')}</ol>`;
   const bod = (s, e) => { const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(s.getScreenCTM().inverse()); return [Math.round(q.x), Math.round(q.y)]; };
   /* Výkres na dotyk s přiblížením. klep(x, y) dostane místo na výkresu; vrací funkci, která překreslí značky. */
   function platno(box, id, klep, navic = '') {
